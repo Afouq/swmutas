@@ -73,7 +73,7 @@ function renderHeader() {
 function renderChips() {
   let list;
   if (view === 'finals') list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]);
-  else if (view === 'home' || view === 'news') list = [];
+  else if (view === 'home' || view === 'news' || view === 'plan') list = [];
   else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
@@ -148,7 +148,7 @@ const loadingOr = t => (!configured || ready) ? t : 'جاري التحميل…'
 function render() {
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
-  const lbl = { home: 'اسأل سؤال', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  const lbl = { home: 'اسأل سؤال', plan: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
   if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
@@ -157,6 +157,7 @@ function render() {
   const m = $('#main');
   const list = (ty, msg) => { const l = posts.filter(p => p.type === ty).filter(matchPost); return l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr(msg)); };
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
+  else if (view === 'plan') m.innerHTML = planView();
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries') m.innerHTML = '<h2>الملخصات والشروحات</h2>' + list('summary', 'ما في ملخصات للحين. أول ملخص يكون منك؟');
   else if (view === 'files') m.innerHTML = '<h2>الملفات</h2><p class="meta">شاركوا روابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + list('file', 'ما في ملفات للحين.');
@@ -166,7 +167,7 @@ function render() {
     const qs = posts.filter(p => p.type === 'question' && !p.solved).filter(matchPost).slice(0, 4);
     const ss = posts.filter(p => p.type === 'summary').filter(matchPost).slice(0, 3);
     const an = posts.filter(p => p.type === 'announcement').slice(0, 2);
-    m.innerHTML = (an.length ? '<h2>آخر الإعلانات</h2><div class="grid">' + an.map(card).join('') + '</div><button class="lnk" data-go="news">كل الإعلانات</button>' : '') + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div>' + planView() + '<h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    m.innerHTML = '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + (an.length ? '<h2>آخر الإعلانات</h2><div class="grid">' + an.map(card).join('') + '</div><button class="lnk" data-go="news">كل الإعلانات</button>' : '') + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
 }
 
@@ -188,17 +189,19 @@ const LV_START = [1, 0.8, 0.5, 0.3, 0.2];
 const lvOf = c => { const v = planCfg.lv && planCfg.lv[c]; return v >= 0 && v <= 4 ? v : 2; };
 let planCfg = (() => { try { return Object.assign({ spd: 2, n: {} }, JSON.parse(localStorage.getItem(PK) || '{}')); } catch (e) { return { spd: 2, n: {} }; } })();
 let planAll = false;
+const selCodes = () => Array.isArray(planCfg.courses) ? planCfg.courses : [...new Set(myRows().filter(r => r.d >= today()).map(r => r.c))];
+const planRows = () => selCodes().map(c => TT.find(r => r.c === c)).filter(r => r && r.d >= today()).sort((a, b) => a.d.localeCompare(b.d));
 const sumDone = () => { try { return JSON.parse(localStorage.getItem('done') || '{}'); } catch (e) { return {}; } };
 const addDay = (ds, k) => { const d = toDate(ds); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 async function savePlan() {
   try { localStorage.setItem(PK, JSON.stringify(planCfg)); } catch (e) { }
-  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { spd: planCfg.spd, n: planCfg.n, lv: planCfg.lv || {} } }, { merge: true }); } catch (e) { } }
+  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { spd: planCfg.spd, n: planCfg.n, lv: planCfg.lv || {}, courses: selCodes(), shown: !!planCfg.shown } }, { merge: true }); } catch (e) { } }
 }
 // يوزّع المحاضرات بالتساوي على الأيام اللي قبل كل اختبار، مع يوم مراجعة قبل كل اختبار
 function makePlan() {
   const t = today(), spd = Math.min(3, Math.max(1, +planCfg.spd || 2)), done = sumDone();
   const seen = new Set(), C = [];
-  for (const r of myRows()) {
+  for (const r of planRows()) {
     if (r.d < t || seen.has(r.c)) continue; seen.add(r.c);
     const k = UNITS[r.c];
     const all = k ? k.u.map(([id, l]) => ({ l, href: 'summaries/#' + k.sid + '-' + id, done: !!done[k.sid + '-' + id] }))
@@ -240,15 +243,23 @@ function makePlan() {
   return { C, days, spd, late: C.filter(x => x.left.length && x.lv < 3) };
 }
 function planView() {
+  if (!TT.length) return '<h2>خطة المذاكرة</h2>' + empty('جاري تحميل المواد…');
+  const t = today(), sel = new Set(selCodes());
+  const all = [...new Map(TT.filter(r => r.d >= t).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || a.c.localeCompare(b.c));
+  let h = '<h2>خطة المذاكرة</h2><p class="meta">أربع خطوات، والموقع يوزّع المحاضرات بالتساوي لين يوم كل اختبار، مع يوم مراجعة قبل كل اختبار. تشتغل بدون تسجيل دخول.</p><div class="plan">';
+  h += '<section class="pstep"><h3>1. المواد</h3>' + (myRows().length && !Array.isArray(planCfg.courses) ? '<p class="meta">اخترنا مواد "اختباراتي" مبدئيًا.</p>' : '') + '<input type="search" data-pf placeholder="بحث برمز المادة أو اسمها…" aria-label="بحث في المواد"><div class="pcl">' +
+    all.map(r => '<label class="pc" data-k="' + esc((r.c + ' ' + r.n).toLowerCase()) + '"><input type="checkbox" data-pc="' + esc(r.c) + '"' + (sel.has(r.c) ? ' checked' : '') + '><span><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + '</span><small class="meta"> ' + esc(fmtDate(r.d, { day: 'numeric', month: 'short' })) + '</small></span></label>').join('') + '</div></section>';
   const p = makePlan();
-  if (!p) return '<h2>خطة مذاكرة مقترحة</h2><div class="empty">اختاروا موادكم من جدول الفاينل، والموقع يقترح لكم جدول مذاكرة يوزّع المحاضرات بالتساوي لين يوم الاختبار.</div><button class="lnk" data-go="finals">جدول الفاينل</button>';
+  if (!p) return h + '<section class="pstep"><h3>2. مستوى الفهم</h3>' + empty('اختاروا مادة وحدة على الأقل.') + '</section></div>';
+  h += '<section class="pstep"><h3>2. مستوى الفهم لكل مادة</h3><div class="plv">' + p.C.map(x => '<label><b>' + esc(x.name) + '</b> <select data-lv="' + esc(x.c) + '">' + LV.map((l, i) => '<option value="' + i + '"' + (i === x.lv ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>').join('') +
+    p.C.filter(x => !x.known).map(x => '<label>عدد محاضرات ' + esc(x.c) + ' <input type="number" min="1" max="30" inputmode="numeric" data-units="' + esc(x.c) + '" value="' + x.total + '"></label>').join('') +
+    '<small class="meta">المادة الأضعف تاخذ جلسات أكثر وتبدأ بدري، والمادة المفهومة تاخذ مراجعة أخف.' + (p.C.some(x => !x.known) ? ' للمواد اللي ما لها شروحات في الموقع، اكتبوا عدد محاضراتها.' : '') + '</small></div></section>';
+  h += '<section class="pstep"><h3>3. جلسات المذاكرة في اليوم</h3><div class="pset">' + [1, 2, 3].map(n => '<button class="pick" data-spd="' + n + '" aria-pressed="' + (p.spd === n) + '">' + n + '</button>').join('') + '<small class="meta">الجلسة تقريبًا ساعة ونص: شرح، بعده أسئلة، بعده تسميع.</small></div></section>';
+  h += '<section class="pstep"><button class="add pgo" data-planshow>📅 اعرض الجدول</button></section>';
+  if (!planCfg.shown) return h + '</div>';
   const units = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u').length, 0), studyN = p.days.filter(d => d.it.some(i => i.k === 'u')).length;
-  let h = '<h2>خطة مذاكرة مقترحة</h2><div class="plan"><div class="pset"><span>جلسات المذاكرة في اليوم:</span>' + [1, 2, 3].map(n => '<button class="pick" data-spd="' + n + '" aria-pressed="' + (p.spd === n) + '">' + n + '</button>').join('') + '<small class="meta">الجلسة تقريبًا ساعة ونص: شرح، بعده أسئلة، بعده تسميع.</small></div>';
-  h += '<div class="plv"><span>مستوى الفهم لكل مادة:</span>' + p.C.map(x => '<label><b>' + esc(x.name) + '</b> <select data-lv="' + esc(x.c) + '">' + LV.map((l, i) => '<option value="' + i + '"' + (i === x.lv ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>').join('') + '<small class="meta">المادة الأضعف تاخذ جلسات أكثر وتبدأ بدري، والمادة المفهومة تاخذ مراجعة أخف.</small></div>';
-  const unk = p.C.filter(x => !x.known);
-  if (unk.length) h += '<div class="pset">' + unk.map(x => '<label>عدد محاضرات ' + esc(x.c) + ' <input type="number" min="1" max="30" inputmode="numeric" data-units="' + esc(x.c) + '" value="' + x.total + '"></label>').join('') + '</div>';
-  h += '<p class="meta">' + units + ' جلسة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
-  for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل محاضرات ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة). زيدوا جلسة في اليوم، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
+  h += '<div id="pres"><h2>جدولكم</h2><p class="meta">' + units + ' جلسة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
+  for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة). زيدوا جلسة في اليوم، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
   const shown = planAll ? p.days : p.days.slice(0, 7);
   h += '<div class="pdays">' + shown.map(dy => {
     const li = dy.it.map(i => i.k === 'exam' ? '<li class="pex">اختبار ' + esc(i.x.name) + ' · بالتوفيق 🍀</li>'
@@ -257,9 +268,8 @@ function planView() {
     return '<div class="pday' + (dy.d === today() ? ' now' : '') + '"><h3>' + esc(fmtDate(dy.d)) + ' <span class="meta">' + esc(inDays(daysTo(dy.d))) + '</span></h3><ul>' + (li || '<li class="rest">يوم خفيف: راحة أو تسميع سريع لآخر محاضرة 🌿</li>') + '</ul></div>';
   }).join('') + '</div>';
   if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
-  return h + '</div>';
+  return h + '</div></div>';
 }
-
 /* ---------- dialogs ---------- */
 const dlg = $('#dlg'), frm = $('#frm');
 let ctx = null;
@@ -375,7 +385,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = ['news', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+function route() { const h = location.hash.slice(1); view = ['news', 'plan', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
 addEventListener('hashchange', route);
 $('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; render(); } });
@@ -395,6 +405,7 @@ $('#main').addEventListener('click', async e => {
   if (d.go) { location.hash = d.go; return; }
   if (d.spd) { planCfg.spd = +d.spd; savePlan(); render(); return; }
   if ('planall' in d) { planAll = !planAll; render(); return; }
+  if ('planshow' in d) { planCfg.shown = true; savePlan(); render(); const r = $('#pres'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.exam) { toggleExam(d.exam); return; }
   if (d.open) { openSum = openSum === d.open ? null : d.open; render(); return; }
   if (d.q) { openQ.has(d.q) ? openQ.delete(d.q) : openQ.add(d.q); render(); return; }
@@ -404,7 +415,8 @@ $('#main').addEventListener('click', async e => {
   if (d.solve) { const p = posts.find(x => x.id === d.solve); if (p) try { await fb.updateDoc(fb.doc(fb.db, 'posts', p.id), { solved: !p.solved }); } catch (er) { note(fail(er)); } }
 });
 
-$('#main').addEventListener('change', e => { const l = e.target.closest('[data-lv]'); if (l) { planCfg.lv = { ...(planCfg.lv || {}), [l.dataset.lv]: Math.min(4, Math.max(0, +l.value || 0)) }; savePlan(); render(); return; } const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
+$('#main').addEventListener('input', e => { const f = e.target.closest('[data-pf]'); if (!f) return; const q = f.value.trim().toLowerCase(); document.querySelectorAll('.pc').forEach(l => { l.hidden = !!q && !l.dataset.k.includes(q); }); });
+$('#main').addEventListener('change', e => { const c = e.target.closest('[data-pc]'); if (c) { const set = new Set(selCodes()); c.checked ? set.add(c.dataset.pc) : set.delete(c.dataset.pc); planCfg.courses = [...set]; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const l = e.target.closest('[data-lv]'); if (l) { planCfg.lv = { ...(planCfg.lv || {}), [l.dataset.lv]: Math.min(4, Math.max(0, +l.value || 0)) }; savePlan(); render(); return; } const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
 
 /* ---------- start ---------- */
 route();
