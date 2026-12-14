@@ -61,7 +61,7 @@ body:`
 <tr><td><code>&lt;q&gt;</code></td><td>اقتباس قصير (يحط علامات تنصيص)</td><td><q>Text</q></td></tr>
 <tr><td><code>&lt;sup&gt;</code></td><td>Superscript: فوق السطر</td><td>x<sup>2</sup></td></tr>
 <tr><td><code>&lt;sub&gt;</code></td><td>Subscript: تحت السطر</td><td>H<sub>2</sub>O</td></tr></tbody></table>
-<div class="box ex"><b>فرق دقيق 🔸</b>strong و b شكلهم واحد، بس strong معناه "مهم" (semantic) و b بس شكل. نفس الشي em (تأكيد) و i (شكل). و del و s الاثنين يشطبون، بس del معناه انحذف من الوثيقة، و s معناه النص ما عاد صحيح. للامتحان: احفظي أي tag يسوي أي شكل.</div>
+<div class="box ex"><b>فرق دقيق 🔸</b>strong و b شكلهم واحد، بس strong معناه "مهم" (semantic) و b بس شكل. نفس الشي em (تأكيد) و i (شكل). و del و s الاثنين يشطبون، بس del معناه انحذف من الوثيقة، و s معناه النص ما عاد صحيح. للامتحان: احفظوا أي tag يسوي أي شكل.</div>
 <pre>&lt;p&gt;Area = r&lt;sup&gt;2&lt;/sup&gt; x 3.14&lt;/p&gt;
 &lt;p&gt;Water is H&lt;sub&gt;2&lt;/sub&gt;O&lt;/p&gt;
 &lt;p&gt;Price: &lt;del&gt;20 OMR&lt;/del&gt; &lt;ins&gt;15 OMR&lt;/ins&gt;&lt;/p&gt;
@@ -77,9 +77,9 @@ body:`
 <tr><td>Trademark</td><td><code>&amp;trade;</code></td><td>™</td></tr>
 <tr><td>Phone</td><td><code>&amp;phone;</code></td><td>☎</td></tr>
 <tr><td>Non breaking space</td><td><code>&amp;nbsp;</code></td><td>مسافة ما ينكسر عندها السطر</td></tr></tbody></table>
-<div class="box ex"><b>🔸 إضافة مفيدة</b>المتصفح يدمج المسافات الكثيرة في مسافة وحدة، فلو تبين 3 مسافات اكتبي <code>&amp;nbsp;&amp;nbsp;&amp;nbsp;</code>. وأشهر رمزين بعد: <code>&amp;lt;</code> = &lt; و <code>&amp;gt;</code> = &gt; (عشان تكتبين tag كنص بدون ما ينفذ).</div>
+<div class="box ex"><b>🔸 إضافة مفيدة</b>المتصفح يدمج المسافات الكثيرة في مسافة وحدة، فلو تبين 3 مسافات اكتبوا <code>&amp;nbsp;&amp;nbsp;&amp;nbsp;</code>. وأشهر رمزين بعد: <code>&amp;lt;</code> = &lt; و <code>&amp;gt;</code> = &gt; (عشان تكتبون tag كنص بدون ما ينفذ).</div>
 
-<div class="box key"><b>تمرين 🔸</b>اكتبي صفحة عنوان تبويبها "My CV"، فيها h1 باسمك، وفقرة فيها كلمة عريضة وكلمة مظللة، وسطر "© 2026".<pre>&lt;!DOCTYPE html&gt;
+<div class="box key"><b>تمرين 🔸</b>اكتبوا صفحة عنوان تبويبها "My CV"، فيها h1 باسمك، وفقرة فيها كلمة عريضة وكلمة مظللة، وسطر "© 2026".<pre>&lt;!DOCTYPE html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
 &lt;meta charset="UTF-8"&gt;

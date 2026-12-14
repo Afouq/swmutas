@@ -42,7 +42,7 @@ body:`
 <tr><td>سطر جديد</td><td>يبدأ دايما في <b>سطر جديد</b></td><td><b>ما يبدأ</b> بسطر جديد</td></tr>
 <tr><td>أمثلة السلايد</td><td>&lt;p&gt;، &lt;h1&gt;...&lt;h6&gt;، &lt;ol&gt;، &lt;ul&gt; (و &lt;hr&gt;)</td><td>&lt;a&gt;، &lt;img&gt;</td></tr></tbody></table>
 <p><code>&lt;hr&gt;</code> يرسم <b>خط أفقي</b> عرض الصفحة. والقاعدة المهمة: <b>Block يقدر يحتوي Inline، والعكس ما يصير</b>.</p>
-<div class="box ex"><b>مثال من الحياة 🔸</b>Block مثل رف في الدولاب: كل رف ياخذ عرض الدولاب كامل، والرف اللي بعده تحته. Inline مثل الكتب على الرف: تتصف جنب بعض وكل كتاب ياخذ عرضه بس. تقدرين تحطين كتب على رف، بس ما تحطين رف داخل كتاب.</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b>Block مثل رف في الدولاب: كل رف ياخذ عرض الدولاب كامل، والرف اللي بعده تحته. Inline مثل الكتب على الرف: تتصف جنب بعض وكل كتاب ياخذ عرضه بس. تقدرون تحطون كتب على رف، بس ما تحطون رف داخل كتاب.</div>
 
 <h1>3.4 الروابط</h1>
 <h2>المصطلحات <span class="sl">سلايد 16 و17</span></h2>
@@ -66,13 +66,13 @@ body:`
 <tr><td><code>&lt;img src="images/picture.jpg"&gt;</code></td><td>الملف في مجلد <b>images</b> داخل المجلد الحالي</td></tr>
 <tr><td><code>&lt;img src="/images/picture.jpg"&gt;</code></td><td>الملف في مجلد images في <b>جذر (root)</b> الموقع</td></tr>
 <tr><td><code>&lt;img src="../picture.jpg"&gt;</code></td><td>الملف في المجلد اللي <b>فوق المجلد الحالي بمستوى</b></td></tr></tbody></table>
-<div class="box ex"><b>تمرين 🔸</b>عندك: <code>site/pages/about.html</code> و <code>site/img/logo.png</code>. من داخل about.html كيف توصلين للشعار؟ تطلعين من pages لفوق (..) وتدخلين img: <code>&lt;img src="../img/logo.png"&gt;</code>.</div>
+<div class="box ex"><b>تمرين 🔸</b>عندك: <code>site/pages/about.html</code> و <code>site/img/logo.png</code>. من داخل about.html كيف توصلون للشعار؟ تطلعون من pages لفوق (..) وتدخلون img: <code>&lt;img src="../img/logo.png"&gt;</code>.</div>
 
 <h2>target: وين ينفتح الرابط <span class="sl">سلايد 27 و28</span></h2>
 <table class="stack"><thead><tr><th>القيمة</th><th>المعنى</th><th>المثال</th></tr></thead><tbody>
 <tr><td><b>_blank</b></td><td>تبويب أو نافذة <b>جديدة</b> (حسب إعداد المستخدم)</td><td><code>&lt;a href="example.com" target="_blank"&gt;Text Here&lt;/a&gt;</code></td></tr>
 <tr><td><b>_self</b></td><td><b>نفس</b> التبويب/النافذة 🔸 (وهو الافتراضي)</td><td><code>&lt;a href="example.com" target="_self"&gt;Text Here&lt;/a&gt;</code></td></tr></tbody></table>
-<div class="box warn"><b>🔸 انتبهي</b>في أمثلة السلايد href="example.com" بدون https://، فالمتصفح يعتبره ملف داخل الموقع (relative). عشان يكون absolute لازم <code>href="https://example.com"</code>.</div>
+<div class="box warn"><b>🔸 انتبهوا</b>في أمثلة السلايد href="example.com" بدون https://، فالمتصفح يعتبره ملف داخل الموقع (relative). عشان يكون absolute لازم <code>href="https://example.com"</code>.</div>
 
 <h1>3.5 القوائم <span class="sl">سلايد 30 إلى 34</span></h1>
 <p><b>List</b> = يرتب النص في شكل عناصر (itemized). ثلاث أنواع:</p>
@@ -97,7 +97,7 @@ body:`
   &lt;dd&gt;Second definition - part 1&lt;/dd&gt;
   &lt;dd&gt;Second definition - part 2&lt;/dd&gt;
 &lt;/dl&gt;</pre>
-<p>لاحظي في dl: المصطلح الواحد ممكن يكون له أكثر من dd.</p>
+<p>لاحظوا في dl: المصطلح الواحد ممكن يكون له أكثر من dd.</p>
 
 <h1>3.6 القائمة المتداخلة <span class="sl">سلايد 36</span></h1>
 <p><b>Nested list</b> = قائمة داخل قائمة. مثال السلايد:</p>

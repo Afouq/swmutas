@@ -3,7 +3,7 @@ src:'المصدر: Topic 5 (54 سلايد). الأكواد في السلايدا
 body:`
 <h2>1. شنو هي الدالة؟ <span class="sl">سلايد 2 و3</span></h2>
 <p><b>Function</b> = بلوك كود <b>يتنفذ لما نناديه</b>. كود <b>نعيد استخدامه reusable</b> لمهمة معينة، أو <b>مهمة فرعية sub task</b>. هي <b>سلسلة جمل لها اسم</b> تسوي حساب.</p>
-<div class="box ex"><b>تشبيه</b>الدالة مثل وصفة الكيك: تكتبينها مرة وحدة، وكل ما تبين كيك "تنادين" الوصفة. والمقادير اللي تعطينها لها هي الـ arguments.</div>
+<div class="box ex"><b>تشبيه</b>الدالة مثل وصفة الكيك: تكتبينها مرة وحدة، وكل ما تبين كيك "تنادون" الوصفة. والمقادير اللي تعطينها لها هي الـ arguments.</div>
 <p><b>ليش نقسم المشكلة الكبيرة لدوال؟</b> <span class="sl">سلايد 2</span></p>
 <ul><li>الـ <b>Debugging</b> (تصحيح الأخطاء) يصير أسهل.</li><li>سهل نلقى الغلط ونصلحه.</li><li>الدالة نقدر <b>نناديها أي عدد من المرات</b>.</li><li>توفر <b>وقت وجهد</b> التطوير.</li></ul>
 <p>كل دالة لها: <b>اسم</b>، <b>parameters اختيارية</b>، <b>جسم body</b>، و<b>ترجع شي</b>. نناديها call أو invoke باسمها مع الـ arguments المناسبة. <span class="sl">سلايد 3</span></p>
@@ -33,7 +33,7 @@ math.function_name(parameter)</code></pre>
 <tr><td><code>asin acos atan</code></td><td>المعكوس</td><td></td></tr>
 <tr><td><code>degrees(a)</code></td><td>radians ← degrees</td><td></td></tr>
 <tr><td><code>radians(a)</code></td><td>degrees ← radians</td><td></td></tr></tbody></table>
-<div class="box warn"><b>فخ</b>🔸 لاحظي إن <code>math.pow</code> و <code>sqrt</code> و <code>fabs</code> يرجعون <b>float</b> (32.0 مو 32). و ceil(-4.2) = -4 و floor(-4.2) = -5.</div>
+<div class="box warn"><b>فخ</b>🔸 لاحظوا إن <code>math.pow</code> و <code>sqrt</code> و <code>fabs</code> يرجعون <b>float</b> (32.0 مو 32). و ceil(-4.2) = -4 و floor(-4.2) = -5.</div>
 <div class="box sx"><b>سلايد 11</b>
 <pre><code>import math
 print('square root of 2 = ', math.sqrt(2))
@@ -174,7 +174,7 @@ k = int(input("Enter First number "))
 m = int(input("Enter Second number "))
 result = addition(k,m)
 print("Avarage value is ",result)</code></pre>
-لو أدخلنا 5 و 4: <code>Avarage value is  4.5</code>. لاحظي: الاسم addition بس ترجع <b>المتوسط</b>. القيمة المرجعة تنخزن في result.</div>
+لو أدخلنا 5 و 4: <code>Avarage value is  4.5</code>. لاحظوا: الاسم addition بس ترجع <b>المتوسط</b>. القيمة المرجعة تنخزن في result.</div>
 <div class="box sx"><b>سلايد 35: مساحة المستطيل 🔸</b>
 <pre><code>def area(length, width):
     return length * width

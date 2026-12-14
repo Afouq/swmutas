@@ -15,7 +15,7 @@ body:`
 <tr><td>meta viewport</td><td>يعطي المتصفح تعليمات عن أبعاد الصفحة والتكبير</td></tr>
 <tr><td><b>width=device-width</b></td><td>عرض الصفحة = عرض شاشة الجهاز (يختلف من جهاز لجهاز)</td></tr>
 <tr><td><b>initial-scale=1.0</b></td><td>مستوى التكبير (zoom) أول ما تنفتح الصفحة</td></tr></tbody></table>
-<div class="box ex"><b>🔸 بدونه شنو يصير؟</b>الجوال يتظاهر إن شاشته عريضة (حوالي 980px) ويصغر الصفحة كلها، فتطلع الحروف صغيرة جدا وتحتاجين تكبرين بأصابعك.</div>
+<div class="box ex"><b>🔸 بدونه شنو يصير؟</b>الجوال يتظاهر إن شاشته عريضة (حوالي 980px) ويصغر الصفحة كلها، فتطلع الحروف صغيرة جدا وتحتاجون تكبرون بأصابعك.</div>
 
 <h1>7.2 النص المتجاوب <span class="sl">سلايد 10 و11</span></h1>
 <p>حجم النص نحدده بوحدة <b>vw</b> = <b>viewport width</b>. <b>1vw = 1% من عرض الشاشة</b>.</p>
@@ -33,7 +33,7 @@ p { font-size: 5vw; }
 &lt;p&gt;Use the "vw" unit when sizing the text. 10vw will set the size to 10% of the viewport width.&lt;/p&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre>
-<div class="box ex"><b>احسبيها 🔸</b>شاشة عرضها 1000px: h1 = 10vw = 100px، و p = 5vw = 50px. جوال عرضه 400px: h1 = 40px، p = 20px.</div>
+<div class="box ex"><b>احسبوها 🔸</b>شاشة عرضها 1000px: h1 = 10vw = 100px، و p = 5vw = 50px. جوال عرضه 400px: h1 = 40px، p = 20px.</div>
 
 <h1>7.3 الصورة والفيديو المتجاوبين <span class="sl">سلايد 13 إلى 15</span></h1>
 <ul><li>الصورة المتجاوبة تتأقلم تلقائيا مع حجم الشاشة.</li>
@@ -64,7 +64,7 @@ video { max-width: 100%; height: auto; }
 &lt;/video&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></div>
-<div class="box key"><b>max-width أو width؟ 🔸</b><code>width: 100%</code> تخلي الصورة دايما بعرض الحاوية، حتى لو صارت أكبر من أصلها فتتشوه/تتكسر. <code>max-width: 100%</code> أذكى: تصغر بس. وفي سلايد 14 و15 فيه علامات تنصيص مايلة “ ” من PowerPoint؛ في الكود الحقيقي اكتبيها " ".</div>
+<div class="box key"><b>max-width أو width؟ 🔸</b><code>width: 100%</code> تخلي الصورة دايما بعرض الحاوية، حتى لو صارت أكبر من أصلها فتتشوه/تتكسر. <code>max-width: 100%</code> أذكى: تصغر بس. وفي سلايد 14 و15 فيه علامات تنصيص مايلة “ ” من PowerPoint؛ في الكود الحقيقي اكتبوها " ".</div>
 `,
 defs:[
 ['Responsive web design','Using HTML and CSS to automatically resize, hide, shrink or enlarge a website so it looks good on all devices.','6'],

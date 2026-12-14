@@ -5,7 +5,7 @@ body:`
 <h2>1. شنو هو الـ Dictionary؟ <span class="sl">سلايد 2 إلى 6</span></h2>
 <p>الـ <b>dictionary</b> = مجموعة <b>مرتبة ordered</b> (من نسخة 3.7 وطالع)، <b>قابلة للتغيير changeable</b>، و<b>الوصول فيها بالـ key</b>. نكتبها بـ <b>أقواس معقوفة { }</b> وفيها <b>key : value</b> بينها فواصل.</p>
 <pre><code>dictionary = {"key_1": "value_1", "key_2": "value_2", "key_3": "value_3"}</code></pre>
-<div class="box ex"><b>تشبيه</b>مثل القاموس الحقيقي: الكلمة هي الـ key، والمعنى هو الـ value. ما تدورين بالصفحة رقم كذا (index)، تدورين بالكلمة.</div>
+<div class="box ex"><b>تشبيه</b>مثل القاموس الحقيقي: الكلمة هي الـ key، والمعنى هو الـ value. ما تدورون بالصفحة رقم كذا (index)، تدورون بالكلمة.</div>
 <div class="box key"><b>قواعد الـ Keys و Values</b> <span class="sl">سلايد 4</span><ul>
 <li>الـ keys <b>immutable</b> (ما تتغير): <b>string أو رقم</b>.</li>
 <li>كل key مربوط بـ value.</li>
@@ -61,7 +61,7 @@ x = car["Model"]         # KeyError: 'Model'
 x = car.get("model")     # Focus
 x = car.get("Model")
 print(x)                 # None</code></pre>
-لاحظي: "model" مكرر، فبقت آخر قيمة Focus. و "Model" بحرف كبير غير "model" (case sensitive).</div>
+لاحظوا: "model" مكرر، فبقت آخر قيمة Focus. و "Model" بحرف كبير غير "model" (case sensitive).</div>
 <div class="box sx"><b>سلايد 15</b>
 <pre><code>#defining a dictionary and print
 mycar={
@@ -155,7 +155,7 @@ car['brand']='Corolla'
 print(car)    # {'brand': 'Corolla', ...}
 print(car1)   # {'brand': 'Corolla', ...}  تأثرت!</code></pre>
 <code>dict2 = dict1</code> <b>ما تنسخ</b>، تسوي <b>reference</b> (اسم ثاني لنفس الـ dictionary)، فأي تغيير يبين في الاثنين.</div>
-<div class="box ex"><b>تشبيه</b>copy() = تصورين الورقة وتعطينها صديقتك. = تعطينها نفس الورقة الأصلية، فأي شخبطة تبين للثنتين.</div>
+<div class="box ex"><b>تشبيه</b>copy() = تصورون الورقة وتعطينها صديقتك. = تعطينها نفس الورقة الأصلية، فأي شخبطة تبين للثنتين.</div>
 <div class="box sx"><b>popitem و clear و items (سلايد 28 إلى 34)</b>
 <pre><code>d = {'a': 10, 'b': 20, 'c': 30}
 d.popitem()      # ('c', 30)
@@ -200,7 +200,7 @@ for d in (dic1, dic2, dic3):
     new.update(d)
 print(new)
 # {1: 101, 2: 201, 3: 301, 4: 401, 5: 501, 6: 601}</code></pre></div>
-<div class="box sx"><b>سلايد 45: عبي الفراغات 🔸</b>
+<div class="box sx"><b>سلايد 45: عبوا الفراغات 🔸</b>
 <pre><code>Patient_dic={"1234":"Hisham","4567":"Abdul","7890":"Raju"}
 print(Patient_dic)
 new_dic = {}                               #create empty dictionary

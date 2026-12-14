@@ -101,3 +101,14 @@ th{color:var(--mut);font-weight:600;border-top:0}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
 .gbtn span{font-weight:800;color:#4285f4}
 .or{text-align:center;color:var(--muted,#777);font-size:13px;margin:2px 0}
+/* خطة المذاكرة */
+.plan .pset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.plan .pset .pick{min-width:44px;min-height:44px;font-size:15px}
+.plan .pset label{display:flex;gap:6px;align-items:center;font-size:14px}
+.plan .pset input{width:72px;min-height:40px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+.pdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:10px 0}
+.pday{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}
+.pday.now{border-color:var(--hi);box-shadow:0 0 0 2px var(--hi) inset}
+.pday h3{font-size:15px;margin:0 0 6px}
+.pday ul{margin:0;padding-inline-start:18px;font-size:14px}.pday li{margin:4px 0}
+.pday li.pex{font-weight:700}.pday li.prev{font-weight:600}.pday li.rest{color:var(--mut);list-style:none;margin-inline-start:-18px}

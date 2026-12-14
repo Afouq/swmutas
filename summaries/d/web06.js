@@ -18,7 +18,7 @@ body:`
 <ul><li><code>&lt;video&gt;</code> = الطريقة القياسية في HTML5 لتضمين فيديو.</li>
 <li><b>src</b> = ملف الفيديو.</li>
 <li><b>controls</b> = يضيف أزرار تشغيل، إيقاف، صوت.</li>
-<li>حطي <b>width و height</b>. لو ما حطيتيهم المتصفح ما يعرف حجم الفيديو، فالصفحة <b>تتحرك/ترمش (flicker)</b> وقت التحميل.</li>
+<li>حطوا <b>width و height</b>. لو ما حطيتوهم المتصفح ما يعرف حجم الفيديو، فالصفحة <b>تتحرك/ترمش (flicker)</b> وقت التحميل.</li>
 <li><code>&lt;source&gt;</code> يعطي صيغ بديلة، والمتصفح <b>ياخذ أول صيغة يعرفها</b>.</li>
 <li>النص بين &lt;video&gt; و &lt;/video&gt; يطلع <b>بس</b> في المتصفحات اللي ما تدعم video.</li></ul>
 <div class="box sx"><b>سلايد 7</b><pre>&lt;video width="320" height="240" controls&gt;
@@ -39,7 +39,7 @@ body:`
   &lt;source src="horse.ogg" type="audio/ogg"&gt;
   &lt;source src="horse.mp3" type="audio/mpeg"&gt;
   Your browser does not support the audio element.
-&lt;/audio&gt;</pre>لاحظي: نوع MP3 يكتب <b>audio/mpeg</b> مو audio/mp3.</div>
+&lt;/audio&gt;</pre>لاحظوا: نوع MP3 يكتب <b>audio/mpeg</b> مو audio/mp3.</div>
 
 <h1>الخصائص المشتركة <span class="sl">سلايد 12</span></h1>
 <table class="stack"><thead><tr><th>Attribute</th><th>الشغل</th></tr></thead><tbody>

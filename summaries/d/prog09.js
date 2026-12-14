@@ -8,7 +8,7 @@ body:`
 <li>يعني هو <b>run-time error</b> (خطأ وقت التشغيل) ما قدر الـ script يتعامل معه.</li>
 <li>الـ exception هو <b>Python object</b> يمثل الخطأ.</li>
 <li>بايثون تعطينا طريقة <b>نعالج handle</b> فيها الـ exception عشان الكود يكمل بدون انقطاع. لو ما عالجناه، المفسر ما ينفذ الكود اللي بعده.</li></ul>
-<div class="box ex"><b>تشبيه</b>تسوقين والطريق مسكر فجأة (exception). بدون خطة بديلة توقفين مكانك. مع try…except عندك طريق ثاني تكملين فيه.</div>
+<div class="box ex"><b>تشبيه</b>تسوقون والطريق مسكر فجأة (exception). بدون خطة بديلة توقفون مكانك. مع try…except عندك طريق ثاني تكملون فيه.</div>
 
 <h2>2. Syntax Error مقابل Exception <span class="sl">سلايد 3 و4</span></h2>
 <table class="stack"><thead><tr><th></th><th>Syntax Error</th><th>Exception</th></tr></thead><tbody>
@@ -67,7 +67,7 @@ try:
 except (ValueError, ZeroDivisionError):
     print("Invalid input")
 print("Program continues")</code></pre>
-لو كتبتي abc ← ValueError ← "Invalid input" ثم "Program continues".</div>
+لو كتبتوا abc ← ValueError ← "Invalid input" ثم "Program continues".</div>
 
 <h2>4. الأخطاء الشائعة <span class="sl">سلايد 7</span></h2>
 <table class="stack"><thead><tr><th>الـ Exception</th><th>متى يصير</th><th>مثال 🔸</th></tr></thead><tbody>

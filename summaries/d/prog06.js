@@ -76,7 +76,7 @@ compare = lambda a, b: a if a > b else b</code></pre></div>
 <pre><code>output = lambda a,b:a if b > 6 else b
 print(.........)</code></pre>
 الخيارات: <code>output(4)</code> و <code>output(3,2)</code> و <code>output(5)</code> و <code>output(4,5)</code>.<br>
-جربتها في بايثون: output(4) و output(5) يطلعون <b>خطأ</b> (ناقص b)، output(3,2) = <b>2</b>، output(4,5) = <b>5</b>. يعني <b>ولا خيار يطبع 4</b>. 🔸 عشان يطلع 4 لازم a = 4 و b أكبر من 6، مثل <code>output(4,7)</code>. لو جا في الاختبار، اسألي المدرس.</div>
+جربتها في بايثون: output(4) و output(5) يطلعون <b>خطأ</b> (ناقص b)، output(3,2) = <b>2</b>، output(4,5) = <b>5</b>. يعني <b>ولا خيار يطبع 4</b>. 🔸 عشان يطلع 4 لازم a = 4 و b أكبر من 6، مثل <code>output(4,7)</code>. لو جا في الاختبار، اسألوا المدرس.</div>
 <div class="box sx"><b>سلايد 12: شنو الناقص عشان يطبع 3 مع print(output(2,1))؟</b>
 a*2 = 4 و b+10 = 11.
 <table class="stack"><thead><tr><th>الخيار</th><th>الشرط</th><th>الناتج</th></tr></thead><tbody>
@@ -91,7 +91,7 @@ a*2 = 4 و b+10 = 11.
 <b>1) Base case:</b> أبسط مدخل، ونوقف عنده (بدون نداء جديد).<br>
 <b>2) Recursive case:</b> الدالة تنادي نفسها بمدخل أصغر.<br>
 كل recursive function لازم يكون فيها <b>شرط يوقف التنفيذ</b>، وإلا تنادي نفسها للأبد. <span class="sl">سلايد 15</span></div>
-<div class="box ex"><b>تشبيه</b>الدمى الروسية: تفتحين الدمية تلقين دمية أصغر، وتكملين لين توصلين لأصغر وحدة ما تنفتح (base case).</div>
+<div class="box ex"><b>تشبيه</b>الدمى الروسية: تفتحون الدمية تلقون دمية أصغر، وتكملون لين توصلون لأصغر وحدة ما تنفتح (base case).</div>
 <p>تنفع في: <b>tree traversals</b> (preorder و postorder و inorder)، <b>graph traversals</b> (DFS و BFS)، و <b>Towers of Hanoi</b>. وأشهر الأمثلة: <b>Ackermann function</b> و <b>Fibonacci series</b>. <span class="sl">سلايد 15</span></p>
 <div class="box sx"><b>سلايد 16 و17</b>
 <pre><code>#recursion example
@@ -164,7 +164,7 @@ Square of number 1: 1</code></pre></div>
 
 print(digits(12345))      # 5</code></pre>
 <code>n // 10</code> يشيل آخر خانة: 12345 ← 1234 ← 123 ...</div>
-<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: صيغة lambda (expression واحد، بدون return)، الطريقتين (متغير أو نداء مباشر)، lambda مع if else، أسئلة "اختاري الناقص" مثل سلايد 11 و12، وتعريف recursion و base case و recursive case، وتتبع المضروب والمجموع.</div>
+<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: صيغة lambda (expression واحد، بدون return)، الطريقتين (متغير أو نداء مباشر)، lambda مع if else، أسئلة "اختاروا الناقص" مثل سلايد 11 و12، وتعريف recursion و base case و recursive case، وتتبع المضروب والمجموع.</div>
 `,
 defs:[
 ['Anonymous function','دالة بدون اسم','2'],

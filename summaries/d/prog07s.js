@@ -15,7 +15,7 @@ body:`
 <tr><td>index؟</td><td>نعم</td><td>بالـ key</td><td><b>لا</b></td></tr>
 <tr><td>تكرار؟</td><td>مسموح</td><td>الـ keys لا</td><td><b>لا</b></td></tr>
 <tr><td>الفاضية</td><td>[]</td><td>{} أو dict()</td><td><b>set()</b></td></tr></tbody></table>
-<div class="box ex"><b>تشبيه</b>الـ set مثل كشف الحضور: اسمك ينكتب مرة وحدة بس، حتى لو دخلتي الصف مرتين. والترتيب ما يهم.</div>
+<div class="box ex"><b>تشبيه</b>الـ set مثل كشف الحضور: اسمك ينكتب مرة وحدة بس، حتى لو دخلتوا الصف مرتين. والترتيب ما يهم.</div>
 
 <h2>2. الإنشاء <span class="sl">سلايد 4 و5</span></h2>
 <pre><code>S1 = {10, 20, 30, 40}
@@ -31,7 +31,7 @@ print(SetA,SetB,SetC)
 print(type(SetC))</code></pre>
 <pre><code>{2, 5, 6, 8, 9, 10} {1, 3, 5, 6, 7, 8, 9, 12} set()
 &lt;class 'set'></code></pre>
-لاحظي: 2 و 5 المكررين في SetA <b>انحذفوا تلقائيًا</b>.</div>
+لاحظوا: 2 و 5 المكررين في SetA <b>انحذفوا تلقائيًا</b>.</div>
 
 <h2>3. الوصول <span class="sl">سلايد 6</span></h2>
 <p>عناصر الـ set <b>ما نقدر نوصل لها بالـ index أو الـ slicing</b>. هي mutable، بس لأنها unordered، الـ index <b>ما له معنى</b>. 🔸 نقدر نمشي عليها بـ for أو نفحص بـ in.</p>
@@ -67,7 +67,7 @@ for x in s:   # يشتغل 🔸
 <tr><td>Union</td><td><code>s.union(s2)</code></td><td><code>s | s2</code></td><td>كل العناصر من الاثنين</td><td>{1,2,3,4,5,6,7,8}</td></tr>
 <tr><td>Intersection</td><td><code>s.intersection(s2)</code></td><td><code>s &amp; s2</code></td><td>المشترك بينهم</td><td>{4,5} 🔸</td></tr>
 <tr><td>Difference</td><td><code>s.difference(s2)</code></td><td><code>s - s2</code></td><td>اللي في الأولى بس</td><td>{1,2,3}</td></tr></tbody></table>
-<div class="box warn"><b>انتبهي 🔸</b><code>s - s2</code> غير <code>s2 - s</code>. الثانية = {6, 7, 8}.</div>
+<div class="box warn"><b>انتبهوا 🔸</b><code>s - s2</code> غير <code>s2 - s</code>. الثانية = {6, 7, 8}.</div>
 <div class="box sx"><b>سلايد 13 و15</b>
 <pre><code>s = {1,2,3,4,5}
 s2 = {4,5,6,7,8}

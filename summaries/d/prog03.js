@@ -159,7 +159,7 @@ elif mark >= 60:
 else:
     print("F")</code></pre>
 ليش ما نكتب <code>mark >= 80 and mark &lt;= 89</code>؟ لأن لو وصلنا لـ elif الثاني معناه أصلًا الشرط الأول False (يعني أقل من 90).</div>
-<div class="box warn"><b>فخ</b>لو عكستي الترتيب وبديتي بـ <code>if mark >= 60</code>، درجة 95 بتطلع D! لأن أول شرط True يوقف كل شي.</div>
+<div class="box warn"><b>فخ</b>لو عكستوا الترتيب وبديتوا بـ <code>if mark >= 60</code>، درجة 95 بتطلع D! لأن أول شرط True يوقف كل شي.</div>
 
 <h2>4. الشروط المتداخلة Nested Conditions <span class="sl">سلايد 39 إلى 48</span></h2>
 <p>نكتب if…else كامل <b>داخل</b> if…else ثاني. اسمه <b>nesting</b> والجملة <b>nested if</b>. ونقدر نحط if…elif…else داخل if…elif…else.</p>
@@ -222,7 +222,7 @@ else:
 print(f"{name}: salary = {salary}, tax = {tax}")
 # rate 30 و days 20 → salary = 600.0, tax = 60.0</code></pre></div>
 
-<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: الصيغ الأربع بالنقطتين والإزاحة، الجملة بدون إزاحة تتنفذ دايمًا، زوجي/فردي بـ %، الشرط في سطر واحد، elif وإن أول True يوقف، ترتيب شروط الدرجات، وتتبع nested if. توقعي أسئلة "شنو الناتج؟" وأسئلة "اكتبي برنامج".</div>
+<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: الصيغ الأربع بالنقطتين والإزاحة، الجملة بدون إزاحة تتنفذ دايمًا، زوجي/فردي بـ %، الشرط في سطر واحد، elif وإن أول True يوقف، ترتيب شروط الدرجات، وتتبع nested if. توقعوا أسئلة "شنو الناتج؟" وأسئلة "اكتبوا برنامج".</div>
 `,
 defs:[
 ['Conditional execution','نفحص شرط وننفذ أو نتجاوز جمل','3'],

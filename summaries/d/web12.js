@@ -6,8 +6,8 @@ body:`
 
 <h1>12.1 الدوال <span class="sl">سلايد 3 و4</span></h1>
 <p><b>Function</b> = مجموعة كود مصممة تسوي <b>مهمة معينة</b>، وتتنفذ لما شي <b>يستدعيها (invoke/call)</b>.</p>
-<p><b>ليش الدوال؟</b> تعيدين استخدام الكود (reuse)، وتستخدمين نفس الكود مرات كثيرة مع arguments مختلفة عشان نتائج مختلفة.</p>
-<div class="box ex"><b>تشبيه 🔸</b>الدالة مثل وصفة الكيك المكتوبة: تكتبينها مرة وحدة، وكل ما تبين كيك "تستدعين" الوصفة. لو ما استدعيتيها، الوصفة موجودة بس ما يصير كيك.</div>
+<p><b>ليش الدوال؟</b> تعيدون استخدام الكود (reuse)، وتستخدمون نفس الكود مرات كثيرة مع arguments مختلفة عشان نتائج مختلفة.</p>
+<div class="box ex"><b>تشبيه 🔸</b>الدالة مثل وصفة الكيك المكتوبة: تكتبينها مرة وحدة، وكل ما تبين كيك "تستدعون" الوصفة. لو ما استدعيتوها، الوصفة موجودة بس ما يصير كيك.</div>
 <h2>الصيغة</h2>
 <ul><li>كلمة <b>function</b>، بعدها <b>الاسم</b>، بعدها <b>()</b>.</li>
 <li>قواعد الاسم نفس قواعد المتغيرات (حروف، أرقام، _ و $).</li>
@@ -79,8 +79,8 @@ function test()
 <tr><td><b>document.myform.t1.value</b></td><td>ياخذ القيمة المكتوبة في العنصر <b>t1</b> داخل النموذج اللي <b>name</b> حقه <b>myform</b></td></tr>
 <tr><td><b>parseInt(x)</b></td><td>يحول نص إلى <b>عدد صحيح</b> (integer)</td></tr>
 <tr><td><b>parseFloat(x)</b></td><td>يحول نص إلى <b>عدد عشري</b> (floating-point)</td></tr></tbody></table>
-<div class="box ex"><b>اقري document.myform.t1.value كذا 🔸</b>الوثيقة ← النموذج اسمه myform ← الخانة اسمها t1 ← قيمتها. يعني الأسماء لازم تطابق name في HTML بالضبط.</div>
-<div class="box warn"><b>ليش parseInt؟ 🔸</b>أي شي ينكتب في خانة input يوصل كـ <b>نص</b>. لو كتبتي 5 و 10 وجمعتيهم بدون تحويل: "5" + "10" = <b>"510"</b>. مع parseInt: 5 + 10 = <b>15</b>.<br>parseInt("7.9") = 7 (يقص الكسر)، و parseFloat("7.9") = 7.9.</div>
+<div class="box ex"><b>اقروا document.myform.t1.value كذا 🔸</b>الوثيقة ← النموذج اسمه myform ← الخانة اسمها t1 ← قيمتها. يعني الأسماء لازم تطابق name في HTML بالضبط.</div>
+<div class="box warn"><b>ليش parseInt؟ 🔸</b>أي شي ينكتب في خانة input يوصل كـ <b>نص</b>. لو كتبتوا 5 و 10 وجمعتوهم بدون تحويل: "5" + "10" = <b>"510"</b>. مع parseInt: 5 + 10 = <b>15</b>.<br>parseInt("7.9") = 7 (يقص الكسر)، و parseFloat("7.9") = 7.9.</div>
 
 <h2>سلايد 12: hi()</h2>
 <pre>&lt;html&gt;
@@ -101,7 +101,7 @@ function hi()
 &lt;/form&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre>
-<p>تكتبين Jana وتضغطين "Say Hello" ← onclick يستدعي hi() ← x = "Jana" ← alert: <b>Hello Jana</b>.</p>
+<p>تكتبون Jana وتضغطون "Say Hello" ← onclick يستدعي hi() ← x = "Jana" ← alert: <b>Hello Jana</b>.</p>
 
 <h2>سلايد 13: لصق النصوص display()</h2>
 <pre>function display()
@@ -112,7 +112,7 @@ function hi()
   result = x + " " + y;
   alert("Full Name: " + result);
 }</pre>
-<p>مع خانتين First Name (t1) و Last Name (t2) وزر "Display Name". لو كتبتي Jana و Khalifa يطلع: <b>Full Name: Jana Khalifa</b>. هنا نبي اللصق فما نستخدم parseInt.</p>
+<p>مع خانتين First Name (t1) و Last Name (t2) وزر "Display Name". لو كتبتوا Jana و Khalifa يطلع: <b>Full Name: Jana Khalifa</b>. هنا نبي اللصق فما نستخدم parseInt.</p>
 
 <h2>سلايد 14: الجمع calc()</h2>
 <pre>function calc()
@@ -128,7 +128,7 @@ function hi()
 
 <h1>12.5 document.write بعد تحميل الصفحة <span class="sl">سلايد 15</span></h1>
 <p>لو استخدمنا <b>document.write()</b> بعد ما الصفحة <b>خلصت تحميل</b> (مثلا داخل دالة يستدعيها زر)، <b>يمسح كل HTML الموجود</b>.</p>
-<p>في سلايد 15 نفس calc() بس بـ <code>document.write("Total Price = " + tot);</code> بدل alert. لما تضغطين الزر، النموذج كله يختفي وما يبقى في الصفحة إلا "Total Price = 50".</p>
+<p>في سلايد 15 نفس calc() بس بـ <code>document.write("Total Price = " + tot);</code> بدل alert. لما تضغطون الزر، النموذج كله يختفي وما يبقى في الصفحة إلا "Total Price = 50".</p>
 <div class="box key"><b>الخلاصة</b>document.write وقت تحميل الصفحة = يضيف. document.write بعد التحميل (من event) = يمسح ويكتب من جديد. عشان كذا الأمثلة اللي فيها أزرار تستخدم alert.</div>
 `,
 defs:[

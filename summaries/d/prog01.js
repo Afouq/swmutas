@@ -1,7 +1,7 @@
 reg('prog',{id:'t01',t:'Topic 1: مقدمة في البرمجة وبايثون',en:'Topic 1: Introduction',
 src:'المصدر: Topic 1 - Introduction (39 سلايد). السلايدات 10 و26 و29 و35 و36 صور (شعارات شركات، لقطات شاشة) ما فيها معلومة إضافية للاختبار.',
 body:`
-<div class="box key"><b>هدف الموضوع</b> <span class="sl">سلايد 1</span> Outcome #1: تعريف مفاهيم برمجة الكمبيوتر. يعني هالموضوع كله <b>تعاريف ومفاهيم</b>، ركزي على الكلمات.</div>
+<div class="box key"><b>هدف الموضوع</b> <span class="sl">سلايد 1</span> Outcome #1: تعريف مفاهيم برمجة الكمبيوتر. يعني هالموضوع كله <b>تعاريف ومفاهيم</b>، ركزوا على الكلمات.</div>
 
 <h2>1. شنو هو البرنامج؟ <span class="sl">سلايد 2</span></h2>
 <p><b>البرنامج program</b>: سلسلة من التعليمات تحدد <b>كيف</b> نسوي عملية حسابية computation.</p>
@@ -13,14 +13,14 @@ body:`
 
 <h2>2. ليش نتعلم البرمجة؟ <span class="sl">سلايد 3</span></h2>
 <p><b>حل المشكلات problem solving</b>: القدرة على صياغة المشكلة، والتفكير بإبداع في حلول، والتعبير عنها بوضوح ودقة. وهي <b>أهم مهارة</b> لعالم الكمبيوتر، والبرمجة فرصة ممتازة لتمرينها.</p>
-<div class="box sx"><b>مثال السلايد: السرعة في رحلة</b>تعرفين المسافة والوقت وتبين السرعة:
-<ol><li>لازم تعرفين المسافة.</li><li>لازم تعرفين وقت الرحلة.</li><li>اقسمي المسافة على الوقت.</li><li>اعرضي النتيجة.</li></ol>
+<div class="box sx"><b>مثال السلايد: السرعة في رحلة</b>تعرفون المسافة والوقت وتبين السرعة:
+<ol><li>لازم تعرفون المسافة.</li><li>لازم تعرفون وقت الرحلة.</li><li>اقسموا المسافة على الوقت.</li><li>اعرضوا النتيجة.</li></ol>
 🔸 نفس الخطوات بالبايثون:
 <pre><code>distance = 300        # km
 time = 3              # hours
 speed = distance / time
 print(speed)          # 100.0</code></pre>
-لاحظي: Input (المسافة والوقت) ← معالجة (القسمة) ← Output (الطباعة).</div>
+لاحظوا: Input (المسافة والوقت) ← معالجة (القسمة) ← Output (الطباعة).</div>
 
 <h2>3. اللغات <span class="sl">سلايد 4 إلى 6</span></h2>
 <ul><li><b>اللغة</b>: أداة للتعبير عن الأفكار وتسجيلها.</li>
@@ -51,16 +51,16 @@ print(speed)          # 100.0</code></pre>
 <h2>6. مميزات بايثون <span class="sl">سلايد 13 إلى 20</span></h2>
 <table class="stack"><thead><tr><th>الميزة</th><th>الشرح</th></tr></thead><tbody>
 <tr><td><b>Simple</b></td><td>لغة بسيطة ومختصرة</td></tr>
-<tr><td><b>Easy to learn</b></td><td>سهل تبدين فيها، وقواعد كتابتها (syntax) بسيطة جدًا</td></tr>
-<tr><td><b>Free and Open Source</b></td><td>مثال على <b>FLOSS</b>: توزعين نسخ مجانًا، تقرين الكود، تعدلينه، وتستخدمين أجزاء منه في برامج مجانية جديدة</td></tr>
-<tr><td><b>High-level</b></td><td>ما تهتمين بالتفاصيل المنخفضة مثل إدارة الذاكرة</td></tr>
+<tr><td><b>Easy to learn</b></td><td>سهل تبدون فيها، وقواعد كتابتها (syntax) بسيطة جدًا</td></tr>
+<tr><td><b>Free and Open Source</b></td><td>مثال على <b>FLOSS</b>: توزعون نسخ مجانًا، تقرون الكود، تعدلينه، وتستخدمون أجزاء منه في برامج مجانية جديدة</td></tr>
+<tr><td><b>High-level</b></td><td>ما تهتمون بالتفاصيل المنخفضة مثل إدارة الذاكرة</td></tr>
 <tr><td><b>Portable</b></td><td>بسبب إنها مفتوحة المصدر، البرامج تشتغل على منصات كثيرة <b>بدون أي تغيير</b></td></tr>
-<tr><td><b>Interpreted</b></td><td>تشغلين البرنامج مباشرة من الكود. داخليًا بايثون تحول الكود لشكل وسيط اسمه <b>bytecodes</b>، ثم للغة جهازك وتشغله</td></tr>
+<tr><td><b>Interpreted</b></td><td>تشغلون البرنامج مباشرة من الكود. داخليًا بايثون تحول الكود لشكل وسيط اسمه <b>bytecodes</b>، ثم للغة جهازك وتشغله</td></tr>
 <tr><td><b>Object-Oriented</b></td><td>تدعم البرمجة الإجرائية procedure-oriented والكائنية object-oriented، وطريقتها في OOP أبسط من C++ و Java</td></tr>
 <tr><td><b>Extensible</b></td><td>لو تبين جزء يشتغل بسرعة كبيرة، تكتبينه بـ C أو C++ وتستخدمينه من بايثون</td></tr>
-<tr><td><b>Embeddable</b></td><td>تقدرين تدمجين بايثون <b>داخل</b> برامج C/C++ عشان تعطين المستخدمين قدرة "scripting"</td></tr>
+<tr><td><b>Embeddable</b></td><td>تقدرون تدمجون بايثون <b>داخل</b> برامج C/C++ عشان تعطون المستخدمين قدرة "scripting"</td></tr>
 <tr><td><b>Extensive Libraries</b></td><td>مكتبة قياسية ضخمة: regular expressions، multi-threading، قواعد بيانات، متصفح، HTML، واجهات GUI…</td></tr></tbody></table>
-<div class="box warn"><b>لا تخلطين</b>Extensible = نجيب C <b>لداخل</b> بايثون. Embeddable = نحط بايثون <b>داخل</b> C.</div>
+<div class="box warn"><b>لا تخلطون</b>Extensible = نجيب C <b>لداخل</b> بايثون. Embeddable = نحط بايثون <b>داخل</b> C.</div>
 <h3>إجرائية ضد كائنية <span class="sl">سلايد 17 و18</span></h3>
 <table class="stack"><thead><tr><th></th><th>Procedure-oriented</th><th>Object-oriented</th></tr></thead><tbody>
 <tr><td>البرنامج مبني حول</td><td>قطع قابلة لإعادة الاستخدام اسمها <b>procedures أو functions</b></td><td><b>Objects</b> تجمع البيانات والوظائف مع بعض</td></tr>
@@ -71,7 +71,7 @@ print(speed)          # 100.0</code></pre>
 <p>بايثون لغة <b>عالية المستوى high-level</b> (مثلها Java، C++، PHP، Ruby، Basic، Perl). ومترجمات اللغات نوعين: <b>interpreters</b> أو <b>compilers</b>. <span class="sl">سلايد 23</span></p>
 <table class="stack"><thead><tr><th></th><th>Interpreter المفسر</th><th>Compiler المترجم</th></tr></thead><tbody>
 <tr><td>كيف يشتغل</td><td>يقرا الكود، يحلله parse، وينفذ التعليمات <b>على الطاير on the fly</b></td><td>ياخذ <b>البرنامج كامل</b> في ملف، يترجمه للغة الآلة، ويحط الناتج في <b>ملف</b> ينفذ بعدين</td></tr>
-<tr><td>التفاعل</td><td>تكتبين سطر، ينفذه فورًا، ويستناك للسطر الثاني (محادثة تفاعلية)</td><td>لا</td></tr>
+<tr><td>التفاعل</td><td>تكتبون سطر، ينفذه فورًا، ويستناك للسطر الثاني (محادثة تفاعلية)</td><td>لا</td></tr>
 <tr><td>مثال</td><td><b>Python</b></td><td><b>C و C++</b></td></tr>
 <tr><td>الناتج</td><td>ما في ملف تنفيذي</td><td>ملفات <b>.exe</b> (executable) و <b>.dll</b> (dynamic link library) في ويندوز</td></tr></tbody></table>
 <div class="box ex"><b>تشبيه من عندي</b>Interpreter = مترجم فوري في مؤتمر يترجم جملة جملة. Compiler = مترجم كتاب يترجم الكتاب كامل ويطبعه، وبعدين تقرينه متى ما تبين.</div>
@@ -86,7 +86,7 @@ print("Hello world!")
 
 <h2>9. بيئة البرمجة: Jupyter Notebook <span class="sl">سلايد 31 إلى 38</span></h2>
 <p>Jupyter Notebook يسمح بـ: <span class="sl">سلايد 32</span></p>
-<ul><li>إنشاء وتنفيذ برامج تفاعلية (الكود ونتيجته في مستند واحد).</li><li>تشتغلين عليه من متصفح عادي.</li><li>مشاركة مباشرة.</li><li>نص منسق.</li><li>رسوم بيانية تفاعلية بسهولة.</li></ul>
+<ul><li>إنشاء وتنفيذ برامج تفاعلية (الكود ونتيجته في مستند واحد).</li><li>تشتغلون عليه من متصفح عادي.</li><li>مشاركة مباشرة.</li><li>نص منسق.</li><li>رسوم بيانية تفاعلية بسهولة.</li></ul>
 <p><b>كيف تفتحينه:</b> Anaconda Navigator ← Jupyter Notebooks ← تفتح صفحة في المتصفح ← <b>New</b> ← <b>Python 3</b>. <span class="sl">سلايد 33 و34</span></p>
 <h3>الخلايا Cells <span class="sl">سلايد 37</span></h3>
 <p>النوتبوك سلسلة من <b>الخلايا</b>. الخلية: مربع نص متعدد الأسطر نقدر ننفذه.</p>
@@ -95,7 +95,7 @@ print("Hello world!")
 <tr><td><b>Markdown cell</b></td><td>نص منسق بـ Markdown، يطلع منسق مكانه لما تشغلينها</td></tr>
 <tr><td><b>Raw cell</b></td><td>ما فيها فرق بين دخل وخرج، تبقى مثل ما هي</td></tr></tbody></table>
 <h3>نصائح <span class="sl">سلايد 38</span></h3>
-<ul><li>تشغيل خلية: <b>Shift+Enter</b> أو <b>Ctrl+Enter</b>.</li><li>تشغيل الكل: <b>Run All</b>.</li><li>تقدرين تضيفين وتحذفين وتحركين الخلايا.</li><li>أرقام الأسطر: View ← Toggle Line numbers.</li><li>يحفظ تلقائيًا كثير.</li><li>تنزيل: File ← Download As: <b>.ipynb</b> أو <b>.py</b> أو pdf أو html.</li></ul>
+<ul><li>تشغيل خلية: <b>Shift+Enter</b> أو <b>Ctrl+Enter</b>.</li><li>تشغيل الكل: <b>Run All</b>.</li><li>تقدرون تضيفون وتحذفون وتحركون الخلايا.</li><li>أرقام الأسطر: View ← Toggle Line numbers.</li><li>يحفظ تلقائيًا كثير.</li><li>تنزيل: File ← Download As: <b>.ipynb</b> أو <b>.py</b> أو pdf أو html.</li></ul>
 
 <div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: تعريف البرنامج وأنواع العمليات الثلاث، اللبنات الست، Guido van Rossum و1991 و Monty Python، المميزات (خصوصًا Interpreted و bytecodes و Portable و Extensible ضد Embeddable)، الفرق بين Interpreter و Compiler و .exe/.dll، التعليق #، أنواع خلايا Jupyter.</div>
 `,
@@ -113,7 +113,7 @@ defs:[
 ['Reuse','كتابة تعليمات مرة وإعطاؤها اسم واستخدامها كثير','7'],
 ['Guido van Rossum','مخترع بايثون سنة 1991','9'],
 ['FLOSS','Free/Libré and Open Source Software','14'],
-['High-level language','لغة ما تحتاج تهتمين فيها بتفاصيل مثل الذاكرة','15'],
+['High-level language','لغة ما تحتاج تهتمون فيها بتفاصيل مثل الذاكرة','15'],
 ['Portable','البرنامج يشتغل على منصات كثيرة بدون تغيير','15'],
 ['Bytecodes','الشكل الوسيط اللي تحول له بايثون الكود قبل التنفيذ','16'],
 ['Procedure-oriented','برنامج مبني حول functions/procedures','18'],
@@ -134,7 +134,7 @@ quiz:[
 ['مين أنشأ بايثون ومتى؟',['Dennis Ritchie 1972','Guido van Rossum 1991','James Gosling 1995','Bjarne Stroustrup 1985'],1,'سلايد 9.'],
 ['اسم بايثون جاي من:',['نوع ثعبان','فرقة كوميدية بريطانية','اسم مدينة','اختصار'],1,'Monty Python\'s Flying Circus.'],
 ['بايثون تحول الكود داخليًا لشكل وسيط اسمه:',['Machine code','Bytecodes','Assembly','Binary tree'],1,'سلايد 16.'],
-['تكتبين جزء بـ C عشان يكون أسرع وتستخدمينه من بايثون. هذي ميزة:',['Embeddable','Extensible','Portable','Interpreted'],1,'سلايد 19.'],
+['تكتبون جزء بـ C عشان يكون أسرع وتستخدمينه من بايثون. هذي ميزة:',['Embeddable','Extensible','Portable','Interpreted'],1,'سلايد 19.'],
 ['ليش لغة الآلة مو portable؟',['لأنها بطيئة','لأنها مرتبطة بالهاردوير','لأنها مجانية','لأنها كائنية'],1,'سلايد 22.'],
 ['أي وحدة تنفذ الكود سطر سطر وتسمح بمحادثة تفاعلية؟',['Compiler','Interpreter','Linker','Assembler'],1,'سلايد 24 و25.'],
 ['ملفات .exe و .dll ناتج:',['Interpreter','Compiler','Jupyter','Markdown'],1,'سلايد 28.'],

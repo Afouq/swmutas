@@ -7,7 +7,7 @@ body:`
 <h1>5.1 العناصر الدلالية Semantic <span class="sl">سلايد 4 و5</span></h1>
 <p><b>Semantic element</b> = عنصر <b>اسمه يوضح معناه</b> للمتصفح وللمطور. مهمة لأنها تحدد هيكل الصفحة وتساعد <b>قارئات الشاشة</b> و<b>محركات البحث</b> تقرا الصفحة صح.</p>
 <p>العناصر الجديدة في HTML5: <code>&lt;article&gt; &lt;aside&gt; &lt;details&gt; &lt;summary&gt; &lt;footer&gt; &lt;header&gt; &lt;main&gt; &lt;section&gt;</code> (و nav).</p>
-<div class="box ex"><b>مثال من الحياة 🔸</b>بدل ما تكتبين على كل صندوق في البيت "صندوق"، تكتبين "مطبخ" و"غرفة نوم". نفس الصناديق، بس اللي يشيلها (المتصفح، Google، قارئ الشاشة) يعرف شنو فيها. div هو "صندوق" بدون اسم.</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b>بدل ما تكتبون على كل صندوق في البيت "صندوق"، تكتبون "مطبخ" و"غرفة نوم". نفس الصناديق، بس اللي يشيلها (المتصفح، Google، قارئ الشاشة) يعرف شنو فيها. div هو "صندوق" بدون اسم.</div>
 <div class="box img"><b>صورة سلايد 6 (هيكل الصفحة)</b>من فوق لتحت: <b>&lt;header&gt;</b> بعرض الصفحة ← <b>&lt;nav&gt;</b> بعرض الصفحة ← في الوسط على اليسار <b>&lt;section&gt;</b> وتحته <b>&lt;article&gt;</b>، وعلى اليمين عمود <b>&lt;aside&gt;</b> ← تحت <b>&lt;footer&gt;</b> بعرض الصفحة.</div>
 <div class="box img"><b>صورة سلايد 7 (موقع Kayak)</b>نفس الفكرة على موقع حقيقي: الشريط اللي فيه الشعار = header، القائمة على اليسار (Flights, Hotels, Cars...) = nav، نموذج البحث في الوسط = section، الصندوق الجانبي على اليمين = aside، الروابط في الأسفل = footer.</div>
 
@@ -20,7 +20,7 @@ body:`
 <tr><td><b>&lt;footer&gt;</b> <span class="sl">14</span></td><td>تذييل للصفحة أو لقسم: الكاتب، حقوق النشر، روابط الشروط، معلومات التواصل</td><td>ممكن <b>أكثر من footer</b></td></tr>
 <tr><td><b>&lt;article&gt;</b> <span class="sl">15</span></td><td>محتوى <b>مستقل بذاته</b>، يفهم لو انقرا لحاله</td><td>أمثلة: منشور منتدى، تدوينة blog، مقال جريدة</td></tr></tbody></table>
 <div class="box img"><b>صورة سلايد 12 (section داخل article)</b>Header و Navigation فوق، بعدين صندوق <b>Article</b> وداخله 3 صناديق <b>Section</b>، وتحت Footer. يعني المقال الواحد ممكن ينقسم لأقسام.<br><b>صورة سلايد 16 (article داخل main)</b>Header و Navigation، بعدين <b>Main</b> وداخله 3 صناديق <b>Article</b>، وتحت Footer. يعني المحتوى الرئيسي ممكن فيه مقالات كثيرة (مثل صفحة أخبار).</div>
-<div class="box key"><b>section أو article؟ 🔸</b>اسألي: لو قصيته وحطيته في موقع ثاني، يفهم لحاله؟ إذا نعم = article (تغريدة، خبر، تعليق). إذا لا وهو جزء من موضوع أكبر = section (فصل من مقال، قسم "تواصل معنا").</div>
+<div class="box key"><b>section أو article؟ 🔸</b>اسألوا: لو قصيته وحطيته في موقع ثاني، يفهم لحاله؟ إذا نعم = article (تغريدة، خبر، تعليق). إذا لا وهو جزء من موضوع أكبر = section (فصل من مقال، قسم "تواصل معنا").</div>
 
 <h1>5.3 div و aside و details/summary</h1>
 <h2>div <span class="sl">18</span></h2>
@@ -85,7 +85,7 @@ Copyright - W3Schools.com&amp;copy;
 &lt;/body&gt;
 &lt;/html&gt;</pre>الناتج: إطار أحمر منقط حول main، شريط تنقل وردي، الصورة على يمين القسم الأول والنص يلف حولها، القسم الثاني كل كلمة تبدأ بحرف كبير ومائل، والـ footer عريض وفيه ©.</div>
 
-<div class="box key"><b>تمرين 🔸</b>ابني هيكل صفحة مدونة: رأس فيه اسم المدونة، روابط تنقل، محتوى رئيسي فيه تدوينتين، شريط جانبي "عن الكاتبة"، وتذييل.<pre>&lt;header&gt;&lt;h1&gt;Jana's Blog&lt;/h1&gt;&lt;/header&gt;
+<div class="box key"><b>تمرين 🔸</b>ابنوا هيكل صفحة مدونة: رأس فيه اسم المدونة، روابط تنقل، محتوى رئيسي فيه تدوينتين، شريط جانبي "عن الكاتبة"، وتذييل.<pre>&lt;header&gt;&lt;h1&gt;Jana's Blog&lt;/h1&gt;&lt;/header&gt;
 &lt;nav&gt;&lt;a href="index.html"&gt;Home&lt;/a&gt; &lt;a href="about.html"&gt;About&lt;/a&gt;&lt;/nav&gt;
 &lt;main&gt;
   &lt;article&gt;&lt;h2&gt;My first post&lt;/h2&gt;&lt;p&gt;...&lt;/p&gt;&lt;/article&gt;

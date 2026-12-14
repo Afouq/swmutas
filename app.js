@@ -166,8 +166,79 @@ function render() {
     const qs = posts.filter(p => p.type === 'question' && !p.solved).filter(matchPost).slice(0, 4);
     const ss = posts.filter(p => p.type === 'summary').filter(matchPost).slice(0, 3);
     const an = posts.filter(p => p.type === 'announcement').slice(0, 2);
-    m.innerHTML = (an.length ? '<h2>آخر الإعلانات</h2><div class="grid">' + an.map(card).join('') + '</div><button class="lnk" data-go="news">كل الإعلانات</button>' : '') + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    m.innerHTML = (an.length ? '<h2>آخر الإعلانات</h2><div class="grid">' + an.map(card).join('') + '</div><button class="lnk" data-go="news">كل الإعلانات</button>' : '') + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div>' + planView() + '<h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
+}
+
+/* ---------- study plan ---------- */
+// محاضرات المواد اللي لها شروحات في الموقع، بنفس ترتيب المقرر
+const UNITS = {
+  CSSY1208: { sid: 'sec', u: [['l01', 'المحاضرة 1: ما هو أمن المعلومات؟'], ['l02', 'المحاضرة 2: التعريف والمصادقة'], ['l03', 'المحاضرة 3: التحكم في الوصول'], ['l04', 'المحاضرة 4: التدقيق والمساءلة'], ['l05', 'المحاضرة 5: التشفير'], ['l06', 'المحاضرة 6: أمن العمليات OPSEC'], ['l07', 'المحاضرة 7: أمن العنصر البشري'], ['l08', 'المحاضرة 8: أمن الشبكات والأمن المادي'], ['l09', 'المحاضرة 9: أمن نظام التشغيل والتطبيقات'], ['l10', 'المحاضرة 10: أمن الجوال وإنترنت الأشياء'], ['labs', 'اللابات 1 إلى 11']] },
+  CSPG1205: { sid: 'prog', u: [['t01', 'Topic 1: مقدمة في البرمجة وبايثون'], ['t02', 'Topic 2: المتغيرات والتعابير'], ['t03', 'Topic 3: التنفيذ الشرطي (if)'], ['t04', 'Topic 4: التكرار (Loops)'], ['t05', 'Topic 5: الدوال (Functions)'], ['t06', 'Topic 6: Lambda و Recursion'], ['t07l', 'Topic 7: القوائم (Lists)'], ['t07d', 'Topic 7: القاموس (Dictionary)'], ['t07s', 'Topic 7: المجموعات (Sets)'], ['t08', 'Topic 8: النصوص (Strings)'], ['t09', 'Topic 9: معالجة الأخطاء'], ['t10', 'Topic 10: الملفات (Files)'], ['t11', 'Topic 11: Modules و Packages']] },
+  CSCM1101: { sid: 'is', u: [['c1', 'الفصل 1: الحوسبة ونظم المعلومات'], ['c2', 'الفصل 2: نظم المعلومات في المنظمات'], ['c3', 'الفصل 3: الأنظمة العددية والبوابات المنطقية'], ['c4', 'الفصل 4: حل المشكلات ومنطق البرمجة']] },
+  CSWD1103: { sid: 'web', u: [['c2', 'الشابتر 2: البداية مع HTML5'], ['c3', 'الشابتر 3: الصور والروابط والقوائم'], ['c4', 'الشابتر 4: CSS'], ['c5', 'الشابتر 5: عناصر HTML5 الجديدة'], ['c6', 'الشابتر 6: الفيديو والصوت'], ['c7', 'الشابتر 7: التصميم المتجاوب'], ['c8', 'الشابتر 8: الجداول'], ['c9', 'الشابتر 9: النماذج Forms'], ['c10', 'الشابتر 10: iframe'], ['c11', 'الشابتر 11: مقدمة في JavaScript'], ['c12', 'الشابتر 12: الدوال والأحداث في JavaScript']] }
+};
+const PK = 'utas-plan';
+let planCfg = (() => { try { return Object.assign({ spd: 2, n: {} }, JSON.parse(localStorage.getItem(PK) || '{}')); } catch (e) { return { spd: 2, n: {} }; } })();
+let planAll = false;
+const sumDone = () => { try { return JSON.parse(localStorage.getItem('done') || '{}'); } catch (e) { return {}; } };
+const addDay = (ds, k) => { const d = toDate(ds); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+async function savePlan() {
+  try { localStorage.setItem(PK, JSON.stringify(planCfg)); } catch (e) { }
+  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { spd: planCfg.spd, n: planCfg.n } }, { merge: true }); } catch (e) { } }
+}
+// يوزّع المحاضرات بالتساوي على الأيام اللي قبل كل اختبار، مع يوم مراجعة قبل كل اختبار
+function makePlan() {
+  const t = today(), spd = Math.min(3, Math.max(1, +planCfg.spd || 2)), done = sumDone();
+  const seen = new Set(), C = [];
+  for (const r of myRows()) {
+    if (r.d < t || seen.has(r.c)) continue; seen.add(r.c);
+    const k = UNITS[r.c];
+    const all = k ? k.u.map(([id, l]) => ({ l, href: 'summaries/#' + k.sid + '-' + id, done: !!done[k.sid + '-' + id] }))
+      : Array.from({ length: Math.min(30, Math.max(1, +planCfg.n[r.c] || 8)) }, (_, i) => ({ l: 'المحاضرة ' + (i + 1) }));
+    C.push({ c: r.c, name: r.n, d: r.d, known: !!k, sid: k && k.sid, total: all.length, left: all.filter(x => !x.done), doneN: all.filter(x => x.done).length });
+  }
+  if (!C.length) return null;
+  const examDays = new Set(C.map(x => x.d)), revDays = new Set(C.map(x => addDay(x.d, -1)));
+  const last = C.reduce((a, x) => x.d > a ? x.d : a, t);
+  const studyDays = (from, to) => { let n = 0; for (let d = from; d < to; d = addDay(d, 1)) if (!examDays.has(d) && !revDays.has(d)) n++; return n; };
+  const days = [];
+  for (let d = t; d <= last; d = addDay(d, 1)) {
+    const it = [];
+    for (const x of C) if (x.d === d) it.push({ k: 'exam', x });
+    for (const x of C) if (addDay(x.d, -1) === d) it.push({ k: 'rev', x });
+    let slots = examDays.has(d) || revDays.has(d) ? 0 : spd;
+    if (slots) {
+      // كل مادة تاخذ حصتها اليومية (الباقي ÷ الأيام المتاحة)، والكسور تتجمع لين تصير محاضرة كاملة
+      const act = C.filter(x => x.left.length && d < addDay(x.d, -1)).sort((a, b) => a.d.localeCompare(b.d));
+      for (const x of act) x.acc = (x.acc ?? 0.5) + x.left.length / Math.max(1, studyDays(d, addDay(x.d, -1)));
+      for (let more = true; slots && more;) {
+        more = false;
+        for (const x of act) if (slots && x.left.length && x.acc >= 0.999) { it.push({ k: 'u', x, u: x.left.shift() }); x.acc -= 1; slots--; more = true; }
+      }
+    }
+    days.push({ d, it });
+  }
+  return { C, days, spd, late: C.filter(x => x.left.length) };
+}
+function planView() {
+  const p = makePlan();
+  if (!p) return '<h2>خطة مذاكرة مقترحة</h2><div class="empty">اختاروا موادكم من جدول الفاينل، والموقع يقترح لكم جدول مذاكرة يوزّع المحاضرات بالتساوي لين يوم الاختبار.</div><button class="lnk" data-go="finals">جدول الفاينل</button>';
+  const units = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u').length, 0), studyN = p.days.filter(d => d.it.some(i => i.k === 'u')).length;
+  let h = '<h2>خطة مذاكرة مقترحة</h2><div class="plan"><div class="pset"><span>جلسات المذاكرة في اليوم:</span>' + [1, 2, 3].map(n => '<button class="pick" data-spd="' + n + '" aria-pressed="' + (p.spd === n) + '">' + n + '</button>').join('') + '<small class="meta">الجلسة تقريبًا ساعة ونص: شرح، بعده أسئلة، بعده تسميع.</small></div>';
+  const unk = p.C.filter(x => !x.known);
+  if (unk.length) h += '<div class="pset">' + unk.map(x => '<label>عدد محاضرات ' + esc(x.c) + ' <input type="number" min="1" max="30" inputmode="numeric" data-units="' + esc(x.c) + '" value="' + x.total + '"></label>').join('') + '</div>';
+  h += '<p class="meta">' + units + ' محاضرة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
+  for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل محاضرات ' + esc(x.name) + ' (باقي ' + x.left.length + '). زيدوا جلسة في اليوم، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
+  const shown = planAll ? p.days : p.days.slice(0, 7);
+  h += '<div class="pdays">' + shown.map(dy => {
+    const li = dy.it.map(i => i.k === 'exam' ? '<li class="pex">اختبار ' + esc(i.x.name) + ' · بالتوفيق 🍀</li>'
+      : i.k === 'rev' ? '<li class="prev">مراجعة شاملة لـ ' + esc(i.x.name) + (i.x.known ? ' · <a href="summaries/bank.html#' + i.x.sid + '-all">الاختبار الشامل في بنك الأسئلة</a>' : ': المصطلحات والأسئلة القديمة') + '</li>'
+      : '<li><span class="tag">' + esc(i.x.c) + '</span> ' + (i.u.href ? '<a href="' + esc(i.u.href) + '">' + esc(i.u.l) + '</a>' : esc(i.u.l)) + '</li>').join('');
+    return '<div class="pday' + (dy.d === today() ? ' now' : '') + '"><h3>' + esc(fmtDate(dy.d)) + ' <span class="meta">' + esc(inDays(daysTo(dy.d))) + '</span></h3><ul>' + (li || '<li class="rest">يوم خفيف: راحة أو تسميع سريع لآخر محاضرة 🌿</li>') + '</ul></div>';
+  }).join('') + '</div>';
+  if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
+  return h + '</div>';
 }
 
 /* ---------- dialogs ---------- */
@@ -303,6 +374,8 @@ $('#who').addEventListener('click', async e => {
 $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.go) { location.hash = d.go; return; }
+  if (d.spd) { planCfg.spd = +d.spd; savePlan(); render(); return; }
+  if ('planall' in d) { planAll = !planAll; render(); return; }
   if (d.exam) { toggleExam(d.exam); return; }
   if (d.open) { openSum = openSum === d.open ? null : d.open; render(); return; }
   if (d.q) { openQ.has(d.q) ? openQ.delete(d.q) : openQ.add(d.q); render(); return; }
@@ -311,6 +384,8 @@ $('#main').addEventListener('click', async e => {
   if (d.del) { show('<h3>متأكد تبي تحذفه؟</h3><p class="meta" style="margin:0">ما نقدر نرجعه بعد الحذف.</p>' + btns('احذف'), { kind: 'del', col: d.col, id: d.del }); return; }
   if (d.solve) { const p = posts.find(x => x.id === d.solve); if (p) try { await fb.updateDoc(fb.doc(fb.db, 'posts', p.id), { solved: !p.solved }); } catch (er) { note(fail(er)); } }
 });
+
+$('#main').addEventListener('change', e => { const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
 
 /* ---------- start ---------- */
 route();
@@ -342,6 +417,7 @@ if (configured) {
           const saved = account?.exams || [];
           const merged = [...new Set([...saved, ...myExams])];
           if (merged.length !== saved.length && s.exists()) { try { await fb.setDoc(fb.doc(fb.db, 'users', u.uid), { exams: merged }, { merge: true }); } catch (e) { } }
+          if (account?.plan && typeof account.plan === 'object') { planCfg = Object.assign({ spd: 2, n: {} }, account.plan); try { localStorage.setItem(PK, JSON.stringify(planCfg)); } catch (e) { } }
           myExams = merged; saveLocal(); render();
         }, () => { });
       }

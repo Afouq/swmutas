@@ -3,7 +3,7 @@ src:'المصدر: سلايدات Chapter 11_updated (25 سلايد). أمثلة
 body:`
 <div class="box key"><b>خريطة الشابتر</b> <span class="sl">سلايد 2</span>
 شنو JavaScript وليش ← وين نحطها ← document.write ← المتغيرات وأنواع البيانات ← العمليات الحسابية وعملية + ← صناديق popup (alert, confirm, prompt) ← if و if...else ← إخفاء السكربت والتعليقات.</div>
-<div class="box warn"><b>ملاحظة على المحتوى</b>قائمة سلايد 2 فيها "JavaScript HTML DOM Elements" و"Changing HTML Style"، بس <b>ما فيه ولا سلايد</b> لهم في الملف. فما شرحتهم هنا؛ لو الدكتورة شرحتهم في المحاضرة، تأكدي منها.</div>
+<div class="box warn"><b>ملاحظة على المحتوى</b>قائمة سلايد 2 فيها "JavaScript HTML DOM Elements" و"Changing HTML Style"، بس <b>ما فيه ولا سلايد</b> لهم في الملف. فما شرحتهم هنا؛ لو الدكتورة شرحتهم في المحاضرة، تأكدوا منها.</div>
 
 <h1>11.1 شنو JavaScript؟ <span class="sl">سلايد 3 و4</span></h1>
 <ul><li><b>لغة سكربت (scripting language)</b> = لغة برمجة خفيفة (lightweight).</li>
@@ -20,7 +20,7 @@ body:`
 <li>إما مباشرة داخل ملف HTML، أو في <b>ملف خارجي</b>.</li></ul>
 <h2>document.write() والفاصلة المنقوطة <span class="sl">سلايد 6</span></h2>
 <p><code>document.write("Oman");</code> يطبع نص في الصفحة.</p>
-<p>في C++ و Java كل جملة لازم تنتهي بـ <b>;</b>. في JavaScript الفاصلة المنقوطة <b>اختيارية</b>، بس <b>لازمة</b> لو حطيتي أكثر من جملة في نفس السطر.</p>
+<p>في C++ و Java كل جملة لازم تنتهي بـ <b>;</b>. في JavaScript الفاصلة المنقوطة <b>اختيارية</b>، بس <b>لازمة</b> لو حطيتوا أكثر من جملة في نفس السطر.</p>
 <pre>document.write("A")
 document.write("A"); document.write("B");</pre>
 <p>السطر الأول صحيح بدون ;. السطر الثاني لازم فيه ; بين الجملتين.</p>
@@ -58,13 +58,13 @@ var age = 10;</pre>
 <pre>var month = "December";
 let day = 10;
 const year = 2026;</pre>
-<ul><li>المتغير <b>ينعرف مرة وحدة</b> في نفس الـ scope.</li><li>المتغير اللي بـ <b>const ما يصير نعيد تعيين قيمته</b>.</li><li>عادة برمجية جيدة: عرفي المتغير <b>قبل</b> استخدامه.</li></ul>
+<ul><li>المتغير <b>ينعرف مرة وحدة</b> في نفس الـ scope.</li><li>المتغير اللي بـ <b>const ما يصير نعيد تعيين قيمته</b>.</li><li>عادة برمجية جيدة: عرفوا المتغير <b>قبل</b> استخدامه.</li></ul>
 <div class="box ex"><b>🔸 مثال على const</b><code>const year = 2026; year = 2027;</code> يطلع خطأ (TypeError) لأن const ثابت.</div>
 
 <h1>11.4 أنواع البيانات <span class="sl">سلايد 10 و11</span></h1>
 <ul><li><b>Numbers</b>: في JavaScript <b>نوع واحد بس</b> للأرقام، بفاصلة عشرية أو بدونها، موجب أو سالب: <code>var salary = 500; var negNum = -1.96; var x = 34.00;</code></li>
 <li><b>Strings</b>: سلسلة حروف بين <b>' '</b> أو <b>" "</b>: <code>var empty = ""; var emp_name = 'Abraham'; var dept = "IT"; var emp_id = "2727";</code></li></ul>
-<div class="box warn"><b>انتبهي</b><code>"2727"</code> بين علامات تنصيص = <b>نص</b> مو رقم، حتى لو شكله رقم.</div>
+<div class="box warn"><b>انتبهوا</b><code>"2727"</code> بين علامات تنصيص = <b>نص</b> مو رقم، حتى لو شكله رقم.</div>
 <div class="box sx"><b>سلايد 11</b><pre>&lt;script&gt;
 var x = 5;
 var y = 6;
@@ -99,7 +99,7 @@ var txt3 = txt1 + " " + txt2;   // What a very nice day
 var x = 5 + 5;        // 10
 var y = "5" + 5;      // 55
 var z = "Hello" + 5;  // Hello5</pre>
-<div class="box warn"><b>ركزي هنا (يجي في الامتحان كثير) 🔸</b><code>"5" + 5</code> = <b>"55"</b> مو 10، لأن واحد منهم نص فيصير لصق. وبدون المسافة " " بين txt1 و txt2 يطلع "What a verynice day".</div>
+<div class="box warn"><b>ركزوا هنا (يجي في الامتحان كثير) 🔸</b><code>"5" + 5</code> = <b>"55"</b> مو 10، لأن واحد منهم نص فيصير لصق. وبدون المسافة " " بين txt1 و txt2 يطلع "What a verynice day".</div>
 <div class="box sx"><b>سلايد 16: + داخل document.write</b><pre>&lt;script&gt;
 var a = 12;
 var b = 28;
@@ -130,8 +130,8 @@ var x;
 x = prompt("What is your name?");
 document.write("Welcome " + x);
 &lt;/script&gt;</pre>
-<div class="box ex"><b>تتبع 🔸</b>في مثال confirm: لو ضغطتي OK، reply = true فيطلع "Your order has been cancelled". لو Cancel، reply = false فيطلع "has not been cancelled".<br>في مثال prompt: لو كتبتي Jana وضغطتي OK يطلع <b>Welcome Jana</b>. لو ضغطتي Cancel يطلع <b>Welcome null</b>.</div>
-<div class="box warn"><b>ملاحظة</b>في السلايدات علامات تنصيص مايلة “ ” من PowerPoint؛ في الكود الحقيقي اكتبيها " " وإلا يطلع خطأ.</div>
+<div class="box ex"><b>تتبع 🔸</b>في مثال confirm: لو ضغطتوا OK، reply = true فيطلع "Your order has been cancelled". لو Cancel، reply = false فيطلع "has not been cancelled".<br>في مثال prompt: لو كتبتوا Jana وضغطتوا OK يطلع <b>Welcome Jana</b>. لو ضغطتوا Cancel يطلع <b>Welcome null</b>.</div>
+<div class="box warn"><b>ملاحظة</b>في السلايدات علامات تنصيص مايلة “ ” من PowerPoint؛ في الكود الحقيقي اكتبوها " " وإلا يطلع خطأ.</div>
 
 <h1>11.8 الجمل الشرطية <span class="sl">سلايد 21 و22</span></h1>
 <p>جمل <b>اتخاذ قرار</b>: تسوي أشياء مختلفة حسب الشرط.</p>
@@ -155,7 +155,7 @@ else
   alert("The student has passed");
 }
 &lt;/script&gt;</pre>
-<div class="box ex"><b>تتبع</b>المثال الأول: 85 > 60 صح ← "The student has passed". المثال الثاني: 52 < 60 صح ← "The student has failed".<br>🔸 لاحظي المثال الأول: لو mark = 40 ما يطلع شي أبدا، لأنه ما فيه else.</div>
+<div class="box ex"><b>تتبع</b>المثال الأول: 85 > 60 صح ← "The student has passed". المثال الثاني: 52 < 60 صح ← "The student has failed".<br>🔸 لاحظوا المثال الأول: لو mark = 40 ما يطلع شي أبدا، لأنه ما فيه else.</div>
 
 <h1>11.9 إخفاء السكربت والتعليقات <span class="sl">سلايد 23 و24</span></h1>
 <p>المتصفحات القديمة اللي ما تدعم JavaScript تعرض الكود كنص عادي. نخفيه بتعليقات HTML:</p>
@@ -165,7 +165,7 @@ else
 // Stop hiding from older browsers --&gt;
 &lt;/script&gt;</pre>
 <p><b>تعليقات JavaScript:</b> سطر واحد <code>// comment text</code>، وأكثر من سطر <code>/* comment text covering several lines */</code>.</p>
-<div class="box key"><b>لا تخلطين 🔸</b>تعليق HTML: &lt;!-- --&gt;. تعليق CSS: /* */. تعليق JavaScript: // أو /* */.</div>
+<div class="box key"><b>لا تخلطون 🔸</b>تعليق HTML: &lt;!-- --&gt;. تعليق CSS: /* */. تعليق JavaScript: // أو /* */.</div>
 `,
 defs:[
 ['JavaScript','Lightweight, object-based scripting language designed to add interactivity to HTML pages; free to use without a license.','3'],

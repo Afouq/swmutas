@@ -3,21 +3,21 @@ src:'المصدر: سلايدات Chapter 4 (90 سلايد، ملفها في ا�
 body:`
 <div class="box key"><b>خريطة الفصل</b> <span class="sl">سلايد 2 إلى 4</span>
 4 أجزاء: <b>4.1</b> مفهوم البرمجة ← <b>4.2</b> تطور لغات البرمجة (Machine, Assembly, High-level، والمترجمات Compiler/Interpreter/Assembler) ← <b>4.3</b> دورة حياة تطوير البرمجيات SDLC (7 مراحل وأدوار الفريق) ← <b>4.4</b> حل المشكلات: IPO، الخوارزمية، Pseudocode، Flowchart، وهياكل التحكم الثلاثة (Sequential, Selection, Repetition) ثم 10 تمارين محلولة.<br>
-<b>Outcomes</b> <span class="sl">سلايد 3</span>: Outcome 5 = تشرحين SDLC. Outcome 6 = تصممين algorithms و flowcharts لمسائل بسيطة.<br>
-هذا الفصل نصه حفظ (تعريفات ومراحل) ونصه <b>تطبيق</b> (تكتبين IPO و pseudocode وترسمين flowchart). التطبيق هو اللي يجيب الدرجات، فحلي التمارين بيدك.</div>
+<b>Outcomes</b> <span class="sl">سلايد 3</span>: Outcome 5 = تشرحون SDLC. Outcome 6 = تصممون algorithms و flowcharts لمسائل بسيطة.<br>
+هذا الفصل نصه حفظ (تعريفات ومراحل) ونصه <b>تطبيق</b> (تكتبون IPO و pseudocode وترسمون flowchart). التطبيق هو اللي يجيب الدرجات، فحلي التمارين بيدك.</div>
 
 <h1>الجزء 4.1: مفهوم البرمجة</h1>
 <h2>1. شنو البرمجة؟ <span class="sl">سلايد 6</span></h2>
 <p><b>Computer programming</b> (أو بس programming) = عملية <b>تصميم وكتابة تعليمات (code)</b> يتبعها الكمبيوتر عشان ينفذ مهام معينة أو يحل مشاكل.</p>
 <p>المبرمج يستخدم <b>programming languages</b> عشان "يكلم" الكمبيوتر ويسوي software applications أو scripts أو algorithms. هذي اللغات تعطي <b>قواعد وsyntax</b> للتعبير عن التعليمات المنطقية والحسابية بشكل يقدر الإنسان يقراه (human-readable).</p>
-<div class="box ex"><b>مثال من الحياة 🔸</b>تخيلي تكتبين وصفة كبسة لوحدة ما تعرف تطبخ أبدا. لازم كل خطوة واضحة وبالترتيب: "اغسلي الرز، قطعي البصل، حمسيه 3 دقايق...". الكمبيوتر مثلها بالضبط: ما يفهم إلا التعليمات الدقيقة المرتبة. الوصفة = البرنامج، واللغة اللي كتبتي فيها = لغة البرمجة.</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b>تخيلي تكتبون وصفة كبسة لوحدة ما تعرف تطبخ أبدا. لازم كل خطوة واضحة وبالترتيب: "اغسلوا الرز، قطعوا البصل، حمسوه 3 دقايق...". الكمبيوتر مثلها بالضبط: ما يفهم إلا التعليمات الدقيقة المرتبة. الوصفة = البرنامج، واللغة اللي كتبتوا فيها = لغة البرمجة.</div>
 
 <h2>2. خطوات البرمجة الأربع <span class="sl">سلايد 7</span></h2>
 <table class="stack"><thead><tr><th>#</th><th>الخطوة</th><th>شنو تعني</th></tr></thead><tbody>
-<tr><td>1</td><td><b>Problem Solving</b></td><td>تفهمين المشكلة وتحددين الخطوات والمنطق المطلوب عشان توصلين للنتيجة.</td></tr>
-<tr><td>2</td><td><b>Algorithm Design</b></td><td>تقسمين المشكلة لخطوات صغيرة سهلة وتصممين سلسلة تعليمات منطقية (algorithm) تحلها.</td></tr>
-<tr><td>3</td><td><b>Writing Code</b></td><td>تترجمين الخوارزمية للغة برمجة بكتابة code يمثل الخطوات والمنطق.</td></tr>
-<tr><td>4</td><td><b>Testing and Debugging</b></td><td>تشغلين البرنامج وتلقين الأخطاء (bugs) وتصلحينها عشان يشتغل صح.</td></tr></tbody></table>
+<tr><td>1</td><td><b>Problem Solving</b></td><td>تفهمون المشكلة وتحددون الخطوات والمنطق المطلوب عشان توصلون للنتيجة.</td></tr>
+<tr><td>2</td><td><b>Algorithm Design</b></td><td>تقسمون المشكلة لخطوات صغيرة سهلة وتصممون سلسلة تعليمات منطقية (algorithm) تحلها.</td></tr>
+<tr><td>3</td><td><b>Writing Code</b></td><td>تترجمون الخوارزمية للغة برمجة بكتابة code يمثل الخطوات والمنطق.</td></tr>
+<tr><td>4</td><td><b>Testing and Debugging</b></td><td>تشغلون البرنامج وتلقون الأخطاء (bugs) وتصلحينها عشان يشتغل صح.</td></tr></tbody></table>
 
 <h2>3. لغة البرمجة <span class="sl">سلايد 8</span></h2>
 <p><b>Programming languages</b> = لغات رسمية (formal languages) تستخدم لتوصيل التعليمات للكمبيوتر. أدوات أساسية لتطوير software ومواقع وتطبيقات وحلول رقمية.</p>
@@ -26,7 +26,7 @@ body:`
 <h2>4. التقسيم الكبير <span class="sl">سلايد 10 و11</span></h2>
 <table class="stack"><thead><tr><th>Low Level Language</th><th>High Level Language</th></tr></thead><tbody>
 <tr><td>Machine Language<br>Assembly Language</td><td>COBOL, FORTRAN, PASCAL, C<br>C#, JAVA, .NET, C++, PYTHON...</td></tr></tbody></table>
-<div class="box img"><b>صورة سلايد 11 (هرم)</b>هرم من تحت لفوق: <b>Hardware</b> (القاعدة) ← <b>Machine Language</b> ← <b>Assembly Language</b> ← <b>High-Level Language</b> (وفوقها Java و C++ و Pascal) ← <b>OO and Visual Language</b> (القمة). كل ما طلعتي فوق: أقرب للإنسان وأبعد عن الهاردوير.</div>
+<div class="box img"><b>صورة سلايد 11 (هرم)</b>هرم من تحت لفوق: <b>Hardware</b> (القاعدة) ← <b>Machine Language</b> ← <b>Assembly Language</b> ← <b>High-Level Language</b> (وفوقها Java و C++ و Pascal) ← <b>OO and Visual Language</b> (القمة). كل ما طلعتوا فوق: أقرب للإنسان وأبعد عن الهاردوير.</div>
 <div class="box warn"><b>ملاحظة السلايد 12 (مهمة للامتحان)</b>اللغة الوحيدة اللي يفهمها الكمبيوتر هي <b>machine language</b>. أي لغة ثانية لازم تترجم لها.</div>
 
 <h2>5. Machine Language <span class="sl">سلايد 13</span></h2>
@@ -38,10 +38,10 @@ body:`
 <h2>6. Assembly Language و Assembler <span class="sl">سلايد 14 و15</span></h2>
 <p><b>Assembly language</b> = لغة low-level <b>قريبة جدا</b> من تعليمات machine language لمعمارية الجهاز، بس تستخدم <b>mnemonics</b> (كلمات مختصرة) و operands بدل 1s و 0s.</p>
 <p>تترجم لـ machine code عن طريق <b>Assembler</b>: برنامج يحول تعليمات assembly لـ machine code (تعليمات binary ينفذها المعالج مباشرة).</p>
-<div class="box ex"><b>من الكتاب 📘</b>كل CPU عنده مجموعة تعليمات يفهمها اسمها <b>instruction set</b>. كل تعليمة فيها <b>opcode</b> و operand اختياري. مثلا 0x0A (0000 1010) ممكن يكون opcode الجمع. في assembly نكتب بداله <b>ADD</b>. أسهل للإنسان، بس لازم تفهمين كيف يشتغل الـ CPU والذاكرة.</div>
+<div class="box ex"><b>من الكتاب 📘</b>كل CPU عنده مجموعة تعليمات يفهمها اسمها <b>instruction set</b>. كل تعليمة فيها <b>opcode</b> و operand اختياري. مثلا 0x0A (0000 1010) ممكن يكون opcode الجمع. في assembly نكتب بداله <b>ADD</b>. أسهل للإنسان، بس لازم تفهمون كيف يشتغل الـ CPU والذاكرة.</div>
 
 <h2>7. High Level Languages <span class="sl">سلايد 16</span></h2>
-<p>لغة مصممة تكون <b>سهلة على الإنسان</b> في القراءة والكتابة والفهم، قريبة من اللغة الطبيعية. تستخدم <b>variables, loops, functions, objects</b> عشان تعبرين عن منطق معقد بشكل مختصر ومفهوم.</p>
+<p>لغة مصممة تكون <b>سهلة على الإنسان</b> في القراءة والكتابة والفهم، قريبة من اللغة الطبيعية. تستخدم <b>variables, loops, functions, objects</b> عشان تعبرون عن منطق معقد بشكل مختصر ومفهوم.</p>
 <p>أمثلة السلايد: <b>Python, Java, C#, JavaScript, Ruby</b> وغيرها.</p>
 
 <h2>8. المترجمات: Compiler و Interpreter <span class="sl">سلايد 17 إلى 19</span></h2>
@@ -49,10 +49,10 @@ body:`
 <table class="stack"><thead><tr><th>المقارنة</th><th>Compiler <span class="sl">18</span></th><th>Interpreter <span class="sl">19</span></th></tr></thead><tbody>
 <tr><td>كيف يترجم</td><td>الكود <b>كله مرة وحدة</b> (in a single step)</td><td><b>سطر سطر</b> (line by line): يقرا السطر، يترجمه، ينفذه فورا</td></tr>
 <tr><td>الناتج</td><td>ملف تنفيذي (executable file) محفوظ يشتغل مباشرة على نظام التشغيل</td><td><b>ما يطلع</b> ملف machine code منفصل</td></tr>
-<tr><td>المراحل / الاستخدام</td><td>مراحل: lexical analysis، syntax analysis، semantic analysis، code optimization، code generation</td><td>يستخدم لما يكون التطوير السريع والـ debugging مهم، لأنه يخليك تجربين وتعدلين الكود بشكل تفاعلي</td></tr>
+<tr><td>المراحل / الاستخدام</td><td>مراحل: lexical analysis، syntax analysis، semantic analysis، code optimization، code generation</td><td>يستخدم لما يكون التطوير السريع والـ debugging مهم، لأنه يخليك تجربون وتعدلون الكود بشكل تفاعلي</td></tr>
 <tr><td>أمثلة (حسب السلايد)</td><td>C, C++, C#, Cobol, Fortran</td><td>Java, Perl, Python, Ruby</td></tr></tbody></table>
-<div class="box ex"><b>مثال من الحياة 🔸</b><b>Compiler</b> = مترجم يترجم كتاب كامل ويطبعه، بعدين تقرينه بدون المترجم. <b>Interpreter</b> = مترجم فوري في مؤتمر: يسمع جملة ويترجمها فورا، وكل مرة تبين تسمعين لازم يكون موجود.</div>
-<div class="box warn"><b>ملاحظة 🔸</b>السلايد يحط Java مع اللغات interpreted. في الواقع Java تتحول أول لـ bytecode بـ compiler، وبعدين الـ JVM يشغلها. في الامتحان اعتمدي على كلام السلايد: Java, Perl, Python, Ruby = interpreted.</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b><b>Compiler</b> = مترجم يترجم كتاب كامل ويطبعه، بعدين تقرينه بدون المترجم. <b>Interpreter</b> = مترجم فوري في مؤتمر: يسمع جملة ويترجمها فورا، وكل مرة تبين تسمعون لازم يكون موجود.</div>
+<div class="box warn"><b>ملاحظة 🔸</b>السلايد يحط Java مع اللغات interpreted. في الواقع Java تتحول أول لـ bytecode بـ compiler، وبعدين الـ JVM يشغلها. في الامتحان اعتمدوا على كلام السلايد: Java, Perl, Python, Ruby = interpreted.</div>
 
 <h2>9. الصورة الكاملة: من مشكلة لبرنامج <span class="sl">سلايد 20</span></h2>
 <div class="box img"><b>صورة سلايد 20</b>سهم من اليسار لليمين: <b>Human Languages</b> ← (Programmer) ← <b>High Level Languages</b> ← (Compiler) ← <b>Low Level Languages (Assembly)</b> ← (Assembler) ← <b>Lowest Level Language (Binary/Machine)</b>.<br>وتحتها خط: <b>Problem Statement</b> ← Programming ← High-Level Languages (C, C++, Fortran...) ← Compiling ← Low-Level (Assembly Language) ← Assembly ← Lowest-Level (Machine Language) ← <b>Computer Program</b> 01101100 1101011.</div>
@@ -96,7 +96,7 @@ body:`
 <div class="box key"><b>سؤال متوقع 🔸</b>"مين اللي يختبر ويكتشف الأخطاء؟" = QA Engineer. "مين يربط الزبون بالمبرمجين؟" = Business Analyst. "مين مسؤول عن الميزانية؟" = Project Manager. "مين مسؤول عن CI/CD؟" = DevOps.</div>
 
 <h2>14. Case Scenario: موقع بسيط <span class="sl">سلايد 31</span></h2>
-<p>صاحب محل صغير يبي موقع يعرض منتجاته وخدماته. لازم تعرفين تحطين كل حدث في مرحلته:</p>
+<p>صاحب محل صغير يبي موقع يعرض منتجاته وخدماته. لازم تعرفون تحطون كل حدث في مرحلته:</p>
 <table class="stack"><thead><tr><th>المرحلة</th><th>اللي صار في القصة</th></tr></thead><tbody>
 <tr><td>Planning</td><td>الزبون يجتمع مع الفريق ويحدد المطلوب: homepage، صفحات منتجات، contact form، about us. الناتج: <b>خطة الموقع، توزيع الموارد، والميزانية الكلية</b>.</td></tr>
 <tr><td>Analysis</td><td>الفريق يحلل الموقع ويطلع <b>functional و non-functional requirements</b>.</td></tr>
@@ -105,7 +105,7 @@ body:`
 <tr><td>Testing</td><td>اختبار الموقع إنه يشتغل صح ويطابق متطلبات الزبون.</td></tr>
 <tr><td>Deployment</td><td>رفع ملفات الموقع على web server وإعداده للجمهور.</td></tr>
 <tr><td>Maintenance</td><td>متابعة الأداء، security patches، وحل المشاكل اللي يبلغ عنها المستخدمين.</td></tr></tbody></table>
-<div class="box ex"><b>تمرين تطبيقي 🔸 (حددي المرحلة)</b>1) "المبرمجة كتبت دالة الدفع بـ Python" = Coding. 2) "الفريق قرر الميزانية 3000 ريال ومدة شهرين" = Planning. 3) "بعد سنة أضافوا خاصية الدفع بالبطاقة" = Maintenance. 4) "رسموا flowchart لعملية الحجز" = Design. 5) "جربوا الموقع بـ 500 مستخدم بنفس الوقت" = Testing. 6) "عرفوا إن المستخدم يحتاج يدخل الاسم والرقم ويطلع له رقم الحجز" = Analysis (IPO). 7) "رفعوا الموقع على السيرفر ودربوا الموظفين" = Deployment.</div>
+<div class="box ex"><b>تمرين تطبيقي 🔸 (حددوا المرحلة)</b>1) "المبرمجة كتبت دالة الدفع بـ Python" = Coding. 2) "الفريق قرر الميزانية 3000 ريال ومدة شهرين" = Planning. 3) "بعد سنة أضافوا خاصية الدفع بالبطاقة" = Maintenance. 4) "رسموا flowchart لعملية الحجز" = Design. 5) "جربوا الموقع بـ 500 مستخدم بنفس الوقت" = Testing. 6) "عرفوا إن المستخدم يحتاج يدخل الاسم والرقم ويطلع له رقم الحجز" = Analysis (IPO). 7) "رفعوا الموقع على السيرفر ودربوا الموظفين" = Deployment.</div>
 
 <h1>الجزء 4.4: حل المشكلات بالخوارزميات</h1>
 <h2>15. Computer Science و Software Engineering و Problem Solving <span class="sl">سلايد 33</span></h2>
@@ -132,19 +132,19 @@ body:`
 <h3>أمثلة IPO من السلايدات <span class="sl">39 إلى 41</span></h3>
 <div class="box sx"><b>سلايد 39: مجموع عددين</b><table class="stack"><thead><tr><th>INPUT</th><th>PROCESS</th><th>OUTPUT</th></tr></thead><tbody><tr><td>Number1<br>Number2</td><td>Sum = Number1 + Number2</td><td>Sum</td></tr></tbody></table></div>
 <div class="box sx"><b>سلايد 40: مساحة المستطيل</b><table class="stack"><thead><tr><th>INPUT</th><th>PROCESS</th><th>OUTPUT</th></tr></thead><tbody><tr><td>Length<br>Width</td><td>Area = length <b>×</b> width</td><td>Area</td></tr></tbody></table></div>
-<div class="box warn"><b>خطأ في سلايد 40</b>السلايد كاتب <code>Area=length + width</code> بعلامة جمع. هذا غلط: مساحة المستطيل = الطول <b>ضرب</b> العرض. في الامتحان اكتبي <code>Area = Length * Width</code>.</div>
+<div class="box warn"><b>خطأ في سلايد 40</b>السلايد كاتب <code>Area=length + width</code> بعلامة جمع. هذا غلط: مساحة المستطيل = الطول <b>ضرب</b> العرض. في الامتحان اكتبوا <code>Area = Length * Width</code>.</div>
 <div class="box sx"><b>سلايد 41: نجاح ورسوب</b><table class="stack"><thead><tr><th>INPUT</th><th>PROCESS</th><th>OUTPUT</th></tr></thead><tbody><tr><td>grade</td><td>Remark="Pass" if grade ≥ 55<br>Remark="Fail" if grade &lt; 55</td><td>Remark</td></tr></tbody></table></div>
-<div class="box ex"><b>من الكتاب 📘</b>نفس فكرة سلايد 39 بأسماء Num1 و Num2. الكتاب يقول تقدرين تسمين المتغير Num1 أو Int1 أو N1، المهم يدل على المعلومة. والمخرج Sum عرفناه من كلمة <b>display</b>، والعملية جمع.</div>
+<div class="box ex"><b>من الكتاب 📘</b>نفس فكرة سلايد 39 بأسماء Num1 و Num2. الكتاب يقول تقدرون تسمون المتغير Num1 أو Int1 أو N1، المهم يدل على المعلومة. والمخرج Sum عرفناه من كلمة <b>display</b>، والعملية جمع.</div>
 
 <h2>18. الخوارزمية Algorithm <span class="sl">سلايد 42 إلى 44</span></h2>
 <p>بعد التحليل نصمم الحل بأدوات تقسم المشكلة لأجزاء أصغر، وهذا يصير بتطوير <b>algorithm</b>.</p>
 <p><b>Algorithm</b> = <b>sequence of finite number of steps arranged in a logical order to produce a solution to a problem</b> (سلسلة من عدد <b>محدود</b> من الخطوات مرتبة <b>منطقيا</b> تطلع حل للمشكلة).</p>
 <table class="stack"><thead><tr><th>الخاصية</th><th>المعنى <span class="sl">44</span></th><th>مثال الغلط 🔸</th></tr></thead><tbody>
-<tr><td><b>Unambiguous</b></td><td>واضحة، ما فيها احتمالين</td><td>"حطي ملح شوي" (كم يعني شوي؟)</td></tr>
+<tr><td><b>Unambiguous</b></td><td>واضحة، ما فيها احتمالين</td><td>"حطوا ملح شوي" (كم يعني شوي؟)</td></tr>
 <tr><td><b>General</b></td><td>تنفع لمسائل من نفس النوع</td><td>خوارزمية تجمع 5+3 بس، مو أي عددين</td></tr>
 <tr><td><b>Correct</b></td><td>تطلع النتيجة المطلوبة</td><td>Area = length + width</td></tr>
 <tr><td><b>Finite</b></td><td>لها بداية ونهاية</td><td>loop ما يزيد العداد فيه فما يخلص أبدا</td></tr>
-<tr><td><b>Efficient</b></td><td>تحل المشكلة بأقصر وقت ممكن</td><td>تعدين من 1 لمليون عشان تعرفين إذا الرقم زوجي</td></tr></tbody></table>
+<tr><td><b>Efficient</b></td><td>تحل المشكلة بأقصر وقت ممكن</td><td>تعدون من 1 لمليون عشان تعرفون إذا الرقم زوجي</td></tr></tbody></table>
 <div class="box key"><b>حفظ 🔸</b>UGCFE: <b>U</b>nambiguous, <b>G</b>eneral, <b>C</b>orrect, <b>F</b>inite, <b>E</b>fficient.</div>
 
 <h2>19. نوعين لكتابة الخوارزمية: Pseudocode و Flowchart</h2>
@@ -156,14 +156,14 @@ body:`
 4. Calculate result
    C = A * B
 5. Display result C
-6. End</pre>وجنبها سهم نازل مكتوب عليه <b>Execution sequence</b>: التنفيذ يمشي حسب ترتيب الخطوات. الكتاب 📘 يضيف: لازم تستخدمين <b>Start/Stop</b> أو <b>Begin/End</b> عشان تبينين بداية ونهاية الخطوات.</div>
+6. End</pre>وجنبها سهم نازل مكتوب عليه <b>Execution sequence</b>: التنفيذ يمشي حسب ترتيب الخطوات. الكتاب 📘 يضيف: لازم تستخدمون <b>Start/Stop</b> أو <b>Begin/End</b> عشان تبينون بداية ونهاية الخطوات.</div>
 
 <h3>Flowchart <span class="sl">سلايد 47</span></h3>
 <p><b>Flowchart</b> = يمثل الخوارزمية <b>برسومات</b>: أشكال هندسية متصلة بخطوط توضح تسلسل الحل.</p>
 <ul><li><b>Geometrical shapes</b> = تمثل نوع الـ statement في الخوارزمية.</li>
 <li><b>Flow lines</b> = توضح ترتيب تنفيذ الـ statements.</li></ul>
 
-<h2>20. رموز الـ Flowchart (احفظيها بالشكل) <span class="sl">سلايد 48</span></h2>
+<h2>20. رموز الـ Flowchart (احفظوها بالشكل) <span class="sl">سلايد 48</span></h2>
 <table class="stack"><thead><tr><th>الشكل</th><th>الاسم</th><th>الوظيفة</th></tr></thead><tbody>
 <tr><td>شكل بيضاوي / مستطيل بأطراف دائرية ⬭</td><td><b>Terminal</b></td><td>بداية أو نهاية الخوارزمية (Start / Stop)</td></tr>
 <tr><td>متوازي أضلاع ▱</td><td><b>Input/Output</b></td><td>عملية إدخال أو إخراج (Read, Display)</td></tr>
@@ -172,8 +172,8 @@ body:`
 <tr><td>معين ◇</td><td><b>Decision</b></td><td>اتخاذ قرار أو مقارنة (يطلع منه True و False)</td></tr>
 <tr><td>دائرة صغيرة ○</td><td><b>Connector</b></td><td>يربط أجزاء الـ flowchart في نفس الصفحة</td></tr></tbody></table>
 <div class="box img"><b>صورة سلايد 49 (Explaining the Flowchart)</b>من فوق لتحت: ⬭ <b>Start</b> (Start Terminal: Program start here) ← ▱ <b>Read A, Read B</b> (Input: Enter values for A and B) ← ▭ <b>Calculate Result C=A*B</b> (Process) ← ▱ <b>Display the Result C</b> (Output) ← ⬭ <b>Stop</b> (Stop Terminal: Program end here).</div>
-<div class="box img"><b>صورة سلايد 50 (Use of connectors)</b>رسمة فيها نوعين: <b>1- connection on the same flowchart portion</b> (دائرة فيها رقم 1 تطلع من الـ decision وتدخل فوق في نفس العمود) و <b>2- connection on the different flowchart portion</b> (دائرة رقم 2 في آخر العمود الأول، وتكمل من دائرة رقم 2 في عمود ثاني ينتهي بـ Stop). الفكرة: بدل ما ترسمين سهم طويل يقطع الرسمة، تحطين دائرتين بنفس الرقم.</div>
-<div class="box warn"><b>أكثر غلط في الامتحان 🔸</b>تحطين Read أو Display في مستطيل. لا: الإدخال والإخراج دايما <b>متوازي أضلاع</b>، والحساب <b>مستطيل</b>، والمقارنة <b>معين</b>. هذا بالضبط الغلط اللي في سؤال Q#7.</div>
+<div class="box img"><b>صورة سلايد 50 (Use of connectors)</b>رسمة فيها نوعين: <b>1- connection on the same flowchart portion</b> (دائرة فيها رقم 1 تطلع من الـ decision وتدخل فوق في نفس العمود) و <b>2- connection on the different flowchart portion</b> (دائرة رقم 2 في آخر العمود الأول، وتكمل من دائرة رقم 2 في عمود ثاني ينتهي بـ Stop). الفكرة: بدل ما ترسمون سهم طويل يقطع الرسمة، تحطون دائرتين بنفس الرقم.</div>
+<div class="box warn"><b>أكثر غلط في الامتحان 🔸</b>تحطون Read أو Display في مستطيل. لا: الإدخال والإخراج دايما <b>متوازي أضلاع</b>، والحساب <b>مستطيل</b>، والمقارنة <b>معين</b>. هذا بالضبط الغلط اللي في سؤال Q#7.</div>
 
 <h2>21. هياكل التحكم Control Structures <span class="sl">سلايد 51</span></h2>
 <p><b>Control structures</b> تصف طريقة تدفق التنفيذ. 3 أنواع أساسية:</p>
@@ -241,7 +241,7 @@ endif</pre>
    ENDIF
 4. Total_bill = Bill - Discount
 5. Display Bill, Discount, Total_bill
-6. End</pre><b>جربي 🔸</b>: Bill = 20 ← Discount = 1 ← Total = 19. Bill = 8 ← Discount = 0.08 ← Total = 7.92. Bill = 10 بالضبط ← مو أكبر من 10 فالخصم 1% = 0.1 ← Total = 9.9.</div>
+6. End</pre><b>جربوا 🔸</b>: Bill = 20 ← Discount = 1 ← Total = 19. Bill = 8 ← Discount = 0.08 ← Total = 7.92. Bill = 10 بالضبط ← مو أكبر من 10 فالخصم 1% = 0.1 ← Total = 9.9.</div>
 
 <h3>C) Repetition (Loop) Structure <span class="sl">سلايد 61 إلى 65</span></h3>
 <p>مجموعة statements <b>تتكرر</b> لين يتحقق شرط. في الـ pseudocode نستخدم <b>while</b> أو <b>do...while</b> أو <b>repeat...until</b>.</p>
@@ -262,7 +262,7 @@ Until (Condition)</pre></td></tr>
 <ul><li><b>Counter</b> = متغير يعد كم مرة تنفذ الكود.</li>
 <li><b>Increment</b> = نزيد العداد (ctr + 1). <b>Decrement</b> = ننقصه (ctr - 1).</li>
 <li>عادة while تستخدم counter عشان تعرف كم مرة تكرر (Kuri, 2019).</li></ul>
-<div class="box warn"><b>ليش الـ initialization مهم 🔸</b>لو ما حطيتي sum = 0 في البداية، sum = sum + ctr تبدأ من قيمة مجهولة. ولو نسيتي ctr = ctr + 1 داخل الـ loop، الشرط يظل True للأبد = <b>infinite loop</b>، والخوارزمية تخالف خاصية <b>Finite</b>.</div>
+<div class="box warn"><b>ليش الـ initialization مهم 🔸</b>لو ما حطيتوا sum = 0 في البداية، sum = sum + ctr تبدأ من قيمة مجهولة. ولو نسيتوا ctr = ctr + 1 داخل الـ loop، الشرط يظل True للأبد = <b>infinite loop</b>، والخوارزمية تخالف خاصية <b>Finite</b>.</div>
 
 <h3>Case Scenario سلايد 67 إلى 71</h3>
 <div class="box sx"><b>1) Sum of numbers from 1 to 5 (سلايد 68)</b><pre>1. Start / Begin
@@ -273,10 +273,10 @@ Until (Condition)</pre></td></tr>
    end while
 4. Display sum
 5. End / Stop</pre></div>
-<p><b>تتبع (trace) 🔸</b> عشان تتأكدين:</p>
+<p><b>تتبع (trace) 🔸</b> عشان تتأكدون:</p>
 <table class="stack"><thead><tr><th>ctr قبل</th><th>ctr &lt;= 5؟</th><th>sum بعد</th><th>ctr بعد</th></tr></thead><tbody>
 <tr><td>1</td><td>True</td><td>1</td><td>2</td></tr><tr><td>2</td><td>True</td><td>3</td><td>3</td></tr><tr><td>3</td><td>True</td><td>6</td><td>4</td></tr><tr><td>4</td><td>True</td><td>10</td><td>5</td></tr><tr><td>5</td><td>True</td><td>15</td><td>6</td></tr><tr><td>6</td><td>False ← يطلع</td><td colspan="2">Display 15</td></tr></tbody></table>
-<div class="box ex"><b>نسخة الكتاب 📘</b>نفس المسألة بـ <code>Num = 1, Ctr = 1, Sum = 0</code> و <code>While Ctr &lt; 6</code> وداخلها <code>Sum = Sum + Num</code>, <code>Ctr = Ctr + 1</code>, <code>Num = Ctr</code>. نفس النتيجة 15. لاحظي إن <code>Ctr &lt; 6</code> هي نفسها <code>Ctr &lt;= 5</code>. وIPO الكتاب: Input = Num، Process = Sum = Sum + Num و Ctr = Ctr + 1 مع initialization، Output = Sum.</div>
+<div class="box ex"><b>نسخة الكتاب 📘</b>نفس المسألة بـ <code>Num = 1, Ctr = 1, Sum = 0</code> و <code>While Ctr &lt; 6</code> وداخلها <code>Sum = Sum + Num</code>, <code>Ctr = Ctr + 1</code>, <code>Num = Ctr</code>. نفس النتيجة 15. لاحظوا إن <code>Ctr &lt; 6</code> هي نفسها <code>Ctr &lt;= 5</code>. وIPO الكتاب: Input = Num، Process = Sum = Sum + Num و Ctr = Ctr + 1 مع initialization، Output = Sum.</div>
 <div class="box ex"><b>نفس المسألة بـ repeat...until 🔸</b><pre>1. Start
 2. ctr = 1, sum = 0
 3. Repeat
@@ -284,7 +284,7 @@ Until (Condition)</pre></td></tr>
       ctr = ctr + 1
    Until (ctr > 5)
 4. Display sum
-5. End</pre>لاحظي: الشرط انقلب. while تكمل <b>طالما</b> ctr &lt;= 5، و until توقف <b>لما</b> ctr > 5.</div>
+5. End</pre>لاحظوا: الشرط انقلب. while تكمل <b>طالما</b> ctr &lt;= 5، و until توقف <b>لما</b> ctr > 5.</div>
 
 <div class="box sx"><b>2) Marks of 5 students: highest and lowest (سلايد 70)</b><pre>1. Start / Begin
 2. Initialize ctr = 1, low = 0, high = 0
@@ -304,7 +304,7 @@ Until (Condition)</pre></td></tr>
 4. Display low, high
 5. End / Stop</pre></div>
 <div class="box img"><b>صورة سلايد 71 (Flowchart نفس الحل)</b>Start ← Ctr=1, Low=0, High=0 ← ◇ Ctr &lt;= 5? (False ← Display low, high ← Stop) ← True ← ▱ Read mark ← ◇ Ctr==1? True ← Low = mark, High = mark ← ◇ Mark &lt; low? True ← Low = mark ← ◇ Mark > high? True ← High = mark ← ▭ <b>Ctr = Ctr + 1</b> ← يرجع للمعين الأول.</div>
-<div class="box warn"><b>انتبهي: نقص في pseudocode سلايد 70</b>الـ pseudocode في السلايد <b>ناسي</b> سطر <code>ctr = ctr + 1</code> قبل end while، فلو نفذتيه حرفيا يصير infinite loop. الـ flowchart في سلايد 71 فيه السطر صح. في الامتحان حطيه دايما. وكمان السؤال طالب <b>average</b> وطباعة كل البيانات، والسلايد ما حسبه. الحل الكامل تحت.</div>
+<div class="box warn"><b>انتبهوا: نقص في pseudocode سلايد 70</b>الـ pseudocode في السلايد <b>ناسي</b> سطر <code>ctr = ctr + 1</code> قبل end while، فلو نفذتوه حرفيا يصير infinite loop. الـ flowchart في سلايد 71 فيه السطر صح. في الامتحان حطوه دايما. وكمان السؤال طالب <b>average</b> وطباعة كل البيانات، والسلايد ما حسبه. الحل الكامل تحت.</div>
 <div class="box ex"><b>الحل الكامل مع المتوسط 🔸</b><pre>1. Start
 2. ctr = 1, low = 0, high = 0, sum = 0
 3. While (ctr &lt;= 5)
@@ -324,12 +324,12 @@ Until (Condition)</pre></td></tr>
    Endwhile
 4. average = sum / 5
 5. Display low, high, sum, average
-6. Stop</pre><b>جربي بالدرجات اللي يقترحها الكتاب 📘</b>: 55, 25, 80, 75, 90 ← low = 25، high = 90، sum = 325، average = 65.</div>
+6. Stop</pre><b>جربوا بالدرجات اللي يقترحها الكتاب 📘</b>: 55, 25, 80, 75, 90 ← low = 25، high = 90، sum = 325، average = 65.</div>
 <div class="box ex"><b>طريقة الكتاب 📘</b>يقرا أول درجة <b>قبل</b> الـ loop: <code>Read Marks</code>، <code>Min = Marks, Max = Marks</code>، <code>Sum = Sum + Marks</code>، بعدين <code>While Ctr &lt; 5</code> يقرا الباقي ويقارن (IF Marks &lt; Min ... ELSE IF Marks > Max ...)، ويجمع ويزيد العداد. بعد الـ loop: <code>Average = Sum/5</code> و Print Sum, Min, Max, Average. الفكرة نفسها: أول درجة هي الأصغر والأكبر مبدئيا.</div>
 <div class="box key"><b>ليش ما نبدأ low = 0؟ 🔸</b>لو بدأنا low = 0 وكل الدرجات موجبة، ولا درجة بتكون أقل من 0، فالـ low بيطلع 0 وهو غلط. عشان كذا نخلي أول درجة هي البداية (ctr == 1).</div>
 
 <h1>تمارين السلايدات Q#1 إلى Q#10 (كلها محلولة) <span class="sl">سلايد 72 إلى 90</span></h1>
-<div class="box sx"><b>Q#1: اكتبي الخوارزمية من الـ flowchart (سلايد 72 و73)</b>الـ flowchart: START ← ACCEPT N1, N2 ← SUM = N1 + N2 ← DISPLAY SUM ← STOP.<pre>1. Start
+<div class="box sx"><b>Q#1: اكتبوا الخوارزمية من الـ flowchart (سلايد 72 و73)</b>الـ flowchart: START ← ACCEPT N1, N2 ← SUM = N1 + N2 ← DISPLAY SUM ← STOP.<pre>1. Start
 2. Accept N1, N2
 3. Sum = N1 + N2
 4. Display Sum
@@ -339,20 +339,20 @@ Until (Condition)</pre></td></tr>
 3. Perimeter = 2 * π * radius
 4. Area = π * radius * radius
 5. Display Perimeter, Area
-6. Stop / End</pre>Flowchart: Start ← ▱ Read radius ← ▭ Perimeter = 2*π*radius ← ▭ Area = π*radius*radius ← ▱ Display Perimeter, Area ← Stop. <b>جربي 🔸</b>: radius = 7 و π ≈ 3.14 ← Perimeter = 43.96، Area = 153.86.</div>
+6. Stop / End</pre>Flowchart: Start ← ▱ Read radius ← ▭ Perimeter = 2*π*radius ← ▭ Area = π*radius*radius ← ▱ Display Perimeter, Area ← Stop. <b>جربوا 🔸</b>: radius = 7 و π ≈ 3.14 ← Perimeter = 43.96، Area = 153.86.</div>
 <div class="box sx"><b>Q#3: Swap two numbers (سلايد 76 و77)</b>مثال: Input 10, 20 ← Output 20, 10.<table class="stack"><thead><tr><th>Input</th><th>Process</th><th>Output</th></tr></thead><tbody><tr><td>Num1, Num2</td><td>Temp = Num1<br>Num1 = Num2<br>Num2 = Temp</td><td>Num1, Num2</td></tr></tbody></table><pre>1. Start
 2. Read Num1, Num2
 3. Temp = Num1
    Num1 = Num2
    Num2 = Temp
 4. Print Num1, Num2
-5. Stop</pre><b>ليش Temp؟ 🔸</b> مثل تبديل عصير بين كاسين: تحتاجين كاس ثالث فاضي. لو كتبتي Num1 = Num2 مباشرة، قيمة Num1 القديمة (10) تضيع والاثنين يصيرون 20. تتبع: Temp=10، Num1=20، Num2=10. ✓</div>
+5. Stop</pre><b>ليش Temp؟ 🔸</b> مثل تبديل عصير بين كاسين: تحتاجون كاس ثالث فاضي. لو كتبتوا Num1 = Num2 مباشرة، قيمة Num1 القديمة (10) تضيع والاثنين يصيرون 20. تتبع: Temp=10، Num1=20، Num2=10. ✓</div>
 <div class="box sx"><b>Q#4: Omani Rial to UAE Dirham (سلايد 78 و79)</b>Formula: One Rial = 9.54 Dirhams.<table class="stack"><thead><tr><th>Input</th><th>Process</th><th>Output</th></tr></thead><tbody><tr><td>Rial</td><td>Dirham = Rial <b>*</b> 9.54</td><td>Dirham</td></tr></tbody></table><pre>1. Start
 2. Read Rial
 3. Dirham = Rial * 9.54
 4. Print Dirham
 5. Stop</pre></div>
-<div class="box warn"><b>خطأ في حل سلايد 79</b>الحل في السلايد (والـ flowchart) كاتب <code>Dirham = Rial / 9.54</code>. هذا غلط رياضيا: إذا الريال الواحد = 9.54 درهم، فـ 10 ريال = 95.4 درهم، يعني <b>نضرب</b>. القسمة تطلع 1.05 وهذا مستحيل. اكتبي في الامتحان <code>Dirham = Rial * 9.54</code>، ولو حابة تتأكدين اسألي الأستاذ قبل الامتحان.</div>
+<div class="box warn"><b>خطأ في حل سلايد 79</b>الحل في السلايد (والـ flowchart) كاتب <code>Dirham = Rial / 9.54</code>. هذا غلط رياضيا: إذا الريال الواحد = 9.54 درهم، فـ 10 ريال = 95.4 درهم، يعني <b>نضرب</b>. القسمة تطلع 1.05 وهذا مستحيل. اكتبوا في الامتحان <code>Dirham = Rial * 9.54</code>، ولو حابة تتأكدون اسألوا الأستاذ قبل الامتحان.</div>
 <div class="box ex"><b>Q#5: Positive or negative (سلايد 80، السلايد ما فيه حل) 🔸</b><table class="stack"><thead><tr><th>Input</th><th>Process</th><th>Output</th></tr></thead><tbody><tr><td>Num</td><td>IF Num >= 0: Message = "Positive"<br>ELSE: Message = "Negative"</td><td>Message</td></tr></tbody></table><pre>1. Start
 2. Read Num
 3. If (Num >= 0) then
@@ -362,7 +362,7 @@ Until (Condition)</pre></td></tr>
    Endif
 4. Display Message
 5. Stop</pre>Flowchart: ⬭ Start ← ▱ Read Num ← ◇ Num >= 0? ← True: ▱ Display "Positive" / False: ▱ Display "Negative" ← يلتقون ← ⬭ Stop.<br>ملاحظة: الصفر رياضيا لا موجب ولا سالب. لو تبين دقة أكثر: <code>If Num > 0 ← Positive, Else If Num &lt; 0 ← Negative, Else ← Zero</code>.</div>
-<div class="box sx"><b>Q#6: صححي الخوارزمية لطباعة الأصغر من عددين (سلايد 81 و82)</b>الخوارزمية الغلط:<pre>Step 1: read three numbers
+<div class="box sx"><b>Q#6: صححوا الخوارزمية لطباعة الأصغر من عددين (سلايد 81 و82)</b>الخوارزمية الغلط:<pre>Step 1: read three numbers
         Read a, b, c
 Step 2: Start
 Step 3: if a &lt; b
@@ -378,7 +378,7 @@ Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القر
       print "b is smaller than a"
    endif
 4. Stop</pre></div>
-<div class="box sx"><b>Q#7: صححي الـ flowchart لإيجاد الأكبر من عددين (سلايد 83 و84)</b><b>الـ flowchart الغلط</b>: START في مستطيل عادي، <b>Read P, Q داخل معين</b>، <b>P > Q داخل متوازي أضلاع</b>، True يروح لـ "Q is Largest" و False يروح لمستطيل "P is Largest"، و STOP في مستطيل.<br><b>الأخطاء 🔸</b>: Start و Stop لازم شكل Terminal (بيضاوي). Read لازم متوازي أضلاع مو معين. المقارنة P > Q لازم معين مو متوازي أضلاع. النتائج مقلوبة: لو P > Q صح فـ P هو الأكبر. والطباعة لازم متوازي أضلاع.<br><b>الصحيح (سلايد 84)</b>: ⬭ Start ← ▱ Read P, Q ← ◇ P > Q? ← True: ▱ Print "P is the Largest" / False: ▱ Print "Q is the Largest" ← يلتقون ← ⬭ Stop.<pre>1. Start
+<div class="box sx"><b>Q#7: صححوا الـ flowchart لإيجاد الأكبر من عددين (سلايد 83 و84)</b><b>الـ flowchart الغلط</b>: START في مستطيل عادي، <b>Read P, Q داخل معين</b>، <b>P > Q داخل متوازي أضلاع</b>، True يروح لـ "Q is Largest" و False يروح لمستطيل "P is Largest"، و STOP في مستطيل.<br><b>الأخطاء 🔸</b>: Start و Stop لازم شكل Terminal (بيضاوي). Read لازم متوازي أضلاع مو معين. المقارنة P > Q لازم معين مو متوازي أضلاع. النتائج مقلوبة: لو P > Q صح فـ P هو الأكبر. والطباعة لازم متوازي أضلاع.<br><b>الصحيح (سلايد 84)</b>: ⬭ Start ← ▱ Read P, Q ← ◇ P > Q? ← True: ▱ Print "P is the Largest" / False: ▱ Print "Q is the Largest" ← يلتقون ← ⬭ Stop.<pre>1. Start
 2. Read P, Q
 3. If (P > Q) then
       Print "P is the Largest"
@@ -393,7 +393,7 @@ Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القر
    else
       discount = 12.5% * purchaseamount
    endif
-4. Display purchaseamount, discount</pre>السلايد ما كتب خطوة 5. Stop، حطيها أنتي في الامتحان (خاصية Finite). <b>جربي 🔸</b>: 80 ريال ← خصم 4. 200 ريال ← خصم 25. 100 بالضبط ← مو أقل من 100 فالخصم 12.5 ريال.</div>
+4. Display purchaseamount, discount</pre>السلايد ما كتب خطوة 5. Stop، حطوها أنتو في الامتحان (خاصية Finite). <b>جربوا 🔸</b>: 80 ريال ← خصم 4. 200 ريال ← خصم 25. 100 بالضبط ← مو أقل من 100 فالخصم 12.5 ريال.</div>
 <div class="box sx"><b>Q#9: Display numbers 1 to 25 (سلايد 87 و88)</b><pre>1. Start / Begin
 2. Initialize ctr = 1
 3. While (ctr &lt;= 25)
@@ -411,7 +411,7 @@ Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القر
       ctr = ctr + 1
    endwhile
 4. Display sumpos
-5. End / Stop</pre>هنا <b>selection داخل repetition</b>. لاحظي إن ctr = ctr + 1 <b>برا</b> الـ if: العداد يزيد مع كل رقم ننقراه، موجب أو سالب. لو حطيتيه داخل الـ if، الأرقام السالبة ما تنعد والـ loop يقرا أكثر من 20 رقم.</div>
+5. End / Stop</pre>هنا <b>selection داخل repetition</b>. لاحظوا إن ctr = ctr + 1 <b>برا</b> الـ if: العداد يزيد مع كل رقم ننقراه، موجب أو سالب. لو حطيتوه داخل الـ if، الأرقام السالبة ما تنعد والـ loop يقرا أكثر من 20 رقم.</div>
 
 <h1>تمارين إضافية من الكتاب 📘 (مع حلول مختصرة 🔸)</h1>
 <table class="stack"><thead><tr><th>التمرين</th><th>الحل المختصر</th></tr></thead><tbody>
@@ -438,7 +438,7 @@ Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القر
 7. Stop</pre><b>الحل 🔸</b>: ⬭ Start ← ▱ Enter M1, M2, M3, M4 ← ▭ Sum = M1+M2+M3+M4 ← ▭ Final = Sum/4 ← ◇ Final &lt; 50? ← True: ▭ Final_Grade = Fail / False: ▭ Final_Grade = Pass ← يلتقون ← ▱ Print Final_Grade ← ⬭ Stop. القاعدة: كل سطر Enter/Print = متوازي أضلاع، كل = حسابي = مستطيل، كل IF = معين.</div>
 <p>الكتاب فيه تمرينين ثانيين (عد processes و inputs/outputs في flowchart، وكم مرة يطبع Hello World) بس رسوماتهم ما طلعت في نسخة الكتاب النصية، فما قدرت أحلهم هنا.</p>
 
-<div class="box key"><b>قبل الامتحان: checklist لأي سؤال flowchart/pseudocode 🔸</b>1) Start في البداية و Stop في النهاية. 2) كل Read/Display بشكل متوازي أضلاع. 3) الحسابات مستطيل. 4) الشروط معين وعليه True و False. 5) في الـ loop: initialization قبل، والعداد يزيد داخل. 6) جربي الحل بأرقام صغيرة (trace) قبل ما تسلمين.</div>
+<div class="box key"><b>قبل الامتحان: checklist لأي سؤال flowchart/pseudocode 🔸</b>1) Start في البداية و Stop في النهاية. 2) كل Read/Display بشكل متوازي أضلاع. 3) الحسابات مستطيل. 4) الشروط معين وعليه True و False. 5) في الـ loop: initialization قبل، والعداد يزيد داخل. 6) جربوا الحل بأرقام صغيرة (trace) قبل ما تسلمون.</div>
 `,
 defs:[
 ['Computer programming','Designing and writing instructions (code) for a computer to perform specific tasks or solve problems.','6'],

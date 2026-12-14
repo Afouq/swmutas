@@ -231,7 +231,7 @@ else:
     for v in L:
         if v > 0:
             print(v, "    ", v**2, "    ", v**3)</code></pre></div>
-<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: الـ index الموجب والسالب و IndexError، كل أشكال الـ slicing (خصوصًا [::-1] و end-1)، len/sum/min/max، in و + و *، والفرق بين append و extend و insert، و remove و pop، و sort(reverse=True). توقعي "شنو الناتج" كثير.</div>
+<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: الـ index الموجب والسالب و IndexError، كل أشكال الـ slicing (خصوصًا [::-1] و end-1)، len/sum/min/max، in و + و *، والفرق بين append و extend و insert، و remove و pop، و sort(reverse=True). توقعوا "شنو الناتج" كثير.</div>
 `,
 defs:[
 ['List','سلسلة قيم مرتبة من أي نوع بين [ ]','2'],

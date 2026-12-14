@@ -18,7 +18,7 @@ body:`
 <h1>4.3 Inline CSS <span class="sl">سلايد 8</span></h1>
 <p>يطبق تنسيق خاص على <b>عنصر واحد</b> عن طريق attribute <b>style</b>.</p>
 <div class="box img"><b>صورة سلايد 8</b><code>&lt;h1 style="font-color: navy"&gt;Special Note&lt;/h1&gt;</code> والأجزاء: starting h1 tag، inline style begins with style=، style rule in quotation marks، marked up text، ending h1 tag.</div>
-<div class="box warn"><b>خطأ في صورة سلايد 8</b>ما فيه خاصية اسمها <code>font-color</code> في CSS. خاصية لون النص اسمها <b>color</b>. الصحيح: <code>&lt;h1 style="color: navy"&gt;Special Note&lt;/h1&gt;</code>. لو جاك سؤال "صححي الخطأ" هذا أول شي تشوفينه.</div>
+<div class="box warn"><b>خطأ في صورة سلايد 8</b>ما فيه خاصية اسمها <code>font-color</code> في CSS. خاصية لون النص اسمها <b>color</b>. الصحيح: <code>&lt;h1 style="color: navy"&gt;Special Note&lt;/h1&gt;</code>. لو جاك سؤال "صححوا الخطأ" هذا أول شي تشوفينه.</div>
 
 <h1>4.4 و 4.5 الألوان والخلفية <span class="sl">سلايد 10 إلى 14</span></h1>
 <ul><li>نحدد اللون بـ <b>اسم جاهز</b> (red, green, white) أو بكود.</li>
@@ -173,9 +173,9 @@ ol { list-style-type: upper-roman; }</pre>
 
 <h1>التعليقات في CSS <span class="sl">سلايد 51</span></h1>
 <p>تعطي معلومة عن مكان التنسيق أو شنو يسوي. الصيغة: <code>/* Place your comment here */</code></p>
-<div class="box warn"><b>لا تخلطين 🔸</b>تعليق HTML = <code>&lt;!-- --&gt;</code>. تعليق CSS = <code>/* */</code>. تعليق JavaScript = <code>//</code> أو <code>/* */</code>.</div>
+<div class="box warn"><b>لا تخلطون 🔸</b>تعليق HTML = <code>&lt;!-- --&gt;</code>. تعليق CSS = <code>/* */</code>. تعليق JavaScript = <code>//</code> أو <code>/* */</code>.</div>
 
-<div class="box key"><b>تمرين شامل 🔸</b>اكتبي internal CSS: خلفية الصفحة lightblue، كل h2 لونها أحمر ومتوسطة، العنصر id="intro" حجم خطه 20px، وكل class="note" مائلة.<pre>&lt;style&gt;
+<div class="box key"><b>تمرين شامل 🔸</b>اكتبوا internal CSS: خلفية الصفحة lightblue، كل h2 لونها أحمر ومتوسطة، العنصر id="intro" حجم خطه 20px، وكل class="note" مائلة.<pre>&lt;style&gt;
 body { background-color: lightblue; }
 h2 { color: red; text-align: center; }
 #intro { font-size: 20px; }

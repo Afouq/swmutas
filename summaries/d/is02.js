@@ -2,7 +2,7 @@ reg('is',{id:'c2',t:'الفصل 2: نظم المعلومات في المنظما
 src:'المصدر: سلايدات Chapter 2 (84 سلايد). الرسومات (الهرم، Porter، Value chain، أنواع الأنظمة) كانت صور وقريتها ووصفتها هنا.',
 body:`
 <div class="box key"><b>خريطة الفصل</b> <span class="sl">سلايد 2</span>
-تعريف المنظمة ووظائفها الخمس ← أثر نظم المعلومات على المنظمات ← <b>Porter's Five Forces</b> ← <b>Value Chain</b> ← أنواع نظم المعلومات (TPS, MIS, DSS, ESS) ← أساسيات <b>E-Commerce</b>.<br>أكثر شي يجي في الاختبار: <b>سيناريوهات</b> تقولين فيها أي force، أي activity، أي نوع نظام، أي نوع تجارة.</div>
+تعريف المنظمة ووظائفها الخمس ← أثر نظم المعلومات على المنظمات ← <b>Porter's Five Forces</b> ← <b>Value Chain</b> ← أنواع نظم المعلومات (TPS, MIS, DSS, ESS) ← أساسيات <b>E-Commerce</b>.<br>أكثر شي يجي في الاختبار: <b>سيناريوهات</b> تقولون فيها أي force، أي activity، أي نوع نظام، أي نوع تجارة.</div>
 
 <h1>2.1 شنو هي المنظمة؟</h1>
 <h2>1. التعريف <span class="sl">سلايد 5</span></h2>
@@ -120,13 +120,13 @@ Primary: يشتري القطع (Inbound) ← يجمعها لابتوبات (Oper
 <tr><td><b>B2B</b> Business-to-Business</td><td>شركة تبيع لشركة؛ المنتج يدخل في إنتاج الشركة المشترية. <b>كميات وقيم أكبر</b> من B2C <span class="sl">73</span></td><td>Intel تبيع معالجات لـ Dell، Heinz تبيع كاتشب لـ McDonald's، الطيران العماني يشتري كمبيوترات من Dell</td></tr>
 <tr><td><b>B2C</b> Business-to-Consumer</td><td>شركة تبيع للمستهلك مباشرة عبر متجر إلكتروني؛ <b>الأسرع نموًا</b> <span class="sl">75</span></td><td>البنك الإلكتروني، التداول، التسوق (Amazon)</td></tr>
 <tr><td><b>C2C</b> Consumer-to-Consumer</td><td>فرد يبيع لفرد عبر منصة <span class="sl">77</span></td><td>eBay، Craigslist، Facebook Marketplace</td></tr>
-<tr><td><b>C2B</b> Consumer-to-Business</td><td>فرد يبيع منتجه أو خدمته لشركة <span class="sl">79</span></td><td>Freelancer.com، Upwork، Shutterstock (تبيعين صورك لشركات)</td></tr>
+<tr><td><b>C2B</b> Consumer-to-Business</td><td>فرد يبيع منتجه أو خدمته لشركة <span class="sl">79</span></td><td>Freelancer.com، Upwork، Shutterstock (تبيعون صورك لشركات)</td></tr>
 <tr><td><b>B2G / G2B</b></td><td>شركات تقدم سلع وخدمات للحكومة <span class="sl">81</span></td><td>بوابات المشتريات الإلكترونية (E-procurement)</td></tr>
 <tr><td><b>G2C</b> Government to Citizen</td><td>خدمات حكومية أونلاين للناس</td><td>تقديم الضرائب، تجديد الرخصة</td></tr>
 <tr><td><b>M-Commerce</b></td><td>تجارة عبر الجوال</td><td>تطبيقات التسوق، الدفع بالجوال</td></tr></tbody></table>
 <div class="box img"><b>سلايد 74 (صورة B2B)</b>Business Organization ← Website (Order Processing) ← Wholesaler (Orders، Supplies) ← يبيع للـ Customer.</div>
 <div class="box sx"><b>سيناريوهات سلايد 82 و83</b><b>صيدلية مسقط</b> (تاجر جملة) تبيع أدوية لمستشفيات خاصة عبر موقعها ← <b>B2B</b>.<br><b>آمنة</b> تعرض جوال مستعمل في منصة و<b>مريم</b> تشتريه، والمنصة تتكفل بالدفع والرسائل والتقييم ← <b>C2C</b>.</div>
-<div class="box ex"><b>أمثلة عمانية</b>تجديد ملكية السيارة في تطبيق شرطة عمان = G2C. مصمم مستقل يبيع شعار لشركة عبر Upwork = C2B. تطلبين من موقع متجر = B2C.</div>
+<div class="box ex"><b>أمثلة عمانية</b>تجديد ملكية السيارة في تطبيق شرطة عمان = G2C. مصمم مستقل يبيع شعار لشركة عبر Upwork = C2B. تطلبون من موقع متجر = B2C.</div>
 `,
 defs:[
 ['Organization','ناس وموارد لتحقيق أهداف؛ نظام inputs و outputs','5'],
@@ -184,7 +184,7 @@ quiz:[
 ['الكاشير في SmileMart يسجل البيع ويحدث المخزون:',['TPS','MIS','DSS','ESS'],0,'سلايد 65.'],
 ['تدفق المعلومات عند المشرفين (Supervisors) غالبًا:',['أفقي','رأسي','خارجي','كلها'],1,'سلايد 50.'],
 ['صيدلية جملة تبيع لمستشفيات عبر موقعها:',['B2C','B2B','C2C','G2C'],1,'سلايد 83.'],
-['تبيعين صورك لشركات على Shutterstock:',['B2C','C2C','C2B','B2B'],2,'سلايد 79.'],
+['تبيعون صورك لشركات على Shutterstock:',['B2C','C2C','C2B','B2B'],2,'سلايد 79.'],
 ['تجديد الرخصة أونلاين:',['B2G','G2C','C2B','M-Commerce'],1,'سلايد 81.'],
 ['أي واحد من تهديدات E-commerce؟',['Global reach','Customer trust','24/7','Environmental benefits'],1,'سلايد 71.']],
 sum:`<h3>Chapter 2: Information Systems in Organizations</h3><ul>

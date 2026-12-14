@@ -22,6 +22,7 @@ header{position:sticky;top:0;z-index:5;background:var(--ac);color:#fff;display:f
 header a.home{color:#fff;text-decoration:none;font:700 20px "Readex Pro",sans-serif}
 header input{flex:1 1 220px;max-width:420px;font:16px inherit;font-family:inherit;padding:9px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;min-height:44px}
 header input::placeholder{color:rgba(255,255,255,.8)}
+header a.back{margin-inline-start:auto;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;white-space:nowrap}header a.back:hover{background:rgba(255,255,255,.3)}
 header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
@@ -29,7 +30,12 @@ nav.side{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;pa
 nav.side h4{margin:14px 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
 nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.5}
 nav.side a:hover{background:var(--soft)}nav.side a.on{background:var(--acs);color:var(--ac);font-weight:700}
-nav.side a.done::after{content:" ✓";color:var(--good)}
+nav.side .it{display:flex;align-items:center;gap:4px}nav.side .it a{flex:1}
+.ck{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:var(--card);color:#fff;font:700 15px/1 sans-serif;cursor:pointer;padding:0;margin-inline-start:6px}
+.ck.on{background:var(--good);border-color:var(--good)}
+.hero .moti{margin-top:12px;font-weight:600;opacity:1;background:rgba(255,255,255,.14);display:inline-block;padding:4px 12px;border-radius:999px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:min(92vw,480px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 nav.side .soon{color:var(--mut);padding:6px 10px;font-size:14px}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}nav.side{position:static;max-height:none;display:none}nav.side.open{display:block}}
 main{padding:20px 0 80px}
@@ -101,7 +107,9 @@ th{background:var(--soft);font-family:"Readex Pro"}
 <header>
   <button id="menu" aria-label="القائمة">☰</button>
   <a class="home" href="#home">مذاكرة الفاينل</a>
-  <input id="q" type="search" placeholder="ابحثي عن أي مصطلح في كل المواد…" aria-label="بحث">
+  <input id="q" type="search" placeholder="بحث عن أي مصطلح في كل المواد…" aria-label="بحث">
+  <a class="back" href="bank.html">📝 بنك الأسئلة</a>
+  <a class="back" href="../" style="margin-inline-start:0">🏠 الرئيسية</a>
 </header>
 <div class="wrap layout">
   <nav class="side" id="side"></nav>

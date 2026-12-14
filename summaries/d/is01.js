@@ -3,7 +3,7 @@ src:'المصدر: سلايدات Chapter 1 (94 سلايد)، وكتاب الف�
 body:`
 <div class="box key"><b>خريطة الفصل</b> <span class="sl">سلايد 2 إلى 4</span>
 3 مواضيع: (1) المفاهيم والتعريفات، (2) مكونات نظام المعلومات المعتمد على الكمبيوتر، (3) خصائص المعلومات القيّمة.<br>
-المطلوب منك: تفرقين بين data و information و knowledge، توضحين input/process/output، تشرحين المكونات الخمسة، تعرفين خصائص جودة المعلومات، وتحللين سيناريو.</div>
+المطلوب منك: تفرقون بين data و information و knowledge، توضحون input/process/output، تشرحون المكونات الخمسة، تعرفون خصائص جودة المعلومات، وتحللون سيناريو.</div>
 
 <h1>الجزء 1: المفاهيم والتعريفات</h1>
 <h2>1. البيانات (Data) <span class="sl">سلايد 7 و8</span></h2>
@@ -24,7 +24,7 @@ body:`
 <div class="box sx"><b>سلايد 13</b>البيانات: 161.2، 175.3... ← المعلومة: أطوال طلاب بالسنتيمتر ← المعرفة: <b>أطول طالب في الصف طوله 175.3 سم</b>.</div>
 <div class="box sx"><b>سلايد 14</b>البيانات: 3 ← المعلومة: المعدل التراكمي CGPA = 3 ← المعرفة: شركة لاحظت إن الطلاب اللي معدلهم فوق 3.0 نجحوا أكثر في برامجها، فقررت <b>تقابل بس</b> اللي معدلهم فوق 3.0.</div>
 <p><b>الرابط</b> <span class="sl">سلايد 15 (صورة)</span>: Data <b>تصير</b> Information، و Information <b>تصير</b> Knowledge (سهم من فوق لتحت).</p>
-<div class="box ex"><b>مثال من الحياة</b>درجة الحرارة 46 = data. "حرارة مسقط اليوم 46" = information. "بلبس خفيف وما بطلع الظهر" = knowledge (استخدمتي المعلومة في قرار).</div>
+<div class="box ex"><b>مثال من الحياة</b>درجة الحرارة 46 = data. "حرارة مسقط اليوم 46" = information. "بلبس خفيف وما بطلع الظهر" = knowledge (استخدمتوا المعلومة في قرار).</div>
 <div class="box key"><b>📘 من الكتاب: طرق تحويل البيانات لمعلومات</b><b>Aggregating</b> تلخيص (مثل المتوسط)، <b>Classification</b> تصنيف (توصيل في الوقت ومتأخر)، <b>Sorting</b> ترتيب (الطلبات حسب تاريخ التوصيل)، <b>Calculations</b> حسابات (الراتب = الساعات × أجر الساعة)، <b>Selection</b> اختيار بشرط (العملاء حسب المنطقة).</div>
 
 <h2>4. النظام (System) <span class="sl">سلايد 16 إلى 19</span></h2>
@@ -49,7 +49,7 @@ body:`
 <div class="box key"><b>📘 من الكتاب</b>مزايا BIS: <b>السرعة، الدقة، الاعتمادية</b>، والمرونة. عيوبها: ما عندها <b>إبداع</b> البشر، وصعب تدخل فيها الحدس والابتكار.<br>نوعين: <b>OIS</b> (Operations IS) للعمليات اليومية والمعاملات، و <b>MIS</b> (Management IS) لدعم قرارات المدراء.</div>
 
 <h2>6. أنشطة نظام المعلومات <span class="sl">سلايد 28 إلى 35</span></h2>
-<div class="box img"><b>الرسمة (سلايد 28)</b>INPUT ← PROCESSING ← OUTPUT، و PROCESSING مربوطة بـ STORAGE (رايح جاي)، وسهم <b>FEEDBACK</b> يرجع من OUTPUT إلى INPUT. احفظيها لأنهم ممكن يطلبون رسمها.</div>
+<div class="box img"><b>الرسمة (سلايد 28)</b>INPUT ← PROCESSING ← OUTPUT، و PROCESSING مربوطة بـ STORAGE (رايح جاي)، وسهم <b>FEEDBACK</b> يرجع من OUTPUT إلى INPUT. احفظوها لأنهم ممكن يطلبون رسمها.</div>
 <table class="stack"><thead><tr><th>النشاط</th><th>التعريف</th></tr></thead><tbody>
 <tr><td><b>INPUT</b></td><td>البيانات اللي تدخل النظام <b>من برا</b></td></tr>
 <tr><td><b>PROCESSING</b></td><td>تحويل الـ input لشكل <b>أفيد</b></td></tr>
@@ -57,11 +57,11 @@ body:`
 <tr><td><b>STORAGE</b></td><td>حفظ المعلومات <b>لاستخدام لاحق</b>؛ ممكن تكون input، أو بيانات نص معالجة، أو غالبًا output. مثل الهارد دسك <span class="sl">35</span></td></tr></tbody></table>
 <table class="stack"><thead><tr><th>المثال</th><th>Input</th><th>Process</th><th>Output</th></tr></thead><tbody>
 <tr><td>طباخة الرز <span class="sl">30</span></td><td>نحط الرز ونختار البرنامج</td><td>يطبخ حسب الخطوات المبرمجة</td><td>نطلع الرز مطبوخ</td></tr>
-<tr><td>تسليم الواجب <span class="sl">31</span></td><td>تشتغلين على الواجب وتسلمينه</td><td>المعلمة تستلمه وتصححه</td><td>تعطيك الدرجة</td></tr>
+<tr><td>تسليم الواجب <span class="sl">31</span></td><td>تشتغلون على الواجب وتسلمينه</td><td>المعلمة تستلمه وتصححه</td><td>تعطيك الدرجة</td></tr>
 <tr><td>نظام الحضور <span class="sl">32</span></td><td>المعلم يدخل الحضور</td><td>النظام يعالج السجلات</td><td>إنذار للطالب، تقارير بالغياب</td></tr>
 <tr><td>تسجيل الجدول <span class="sl">33</span></td><td>بيانات الطالب، الجدول (محاضر، شعبة، مادة، وقت)، المرشد، كشف الدرجات، المواد المطروحة</td><td>Timetable Registration System</td><td>الجدول المسجّل</td></tr>
 <tr><td>الكتابة بالكيبورد <span class="sl">34</span></td><td>شخص يكتب بيانات</td><td>الضغطات تتحول إلى <b>ASCII</b></td><td>تطلع على الشاشة</td></tr></tbody></table>
-<div class="box key"><b>📘 من الكتاب: Feedback و Control</b><b>Feedback</b>: لما النتيجة تأثر على المدخلات. مثال المسابقة: تسلمين برنامج (input) ← الحكام يقيمون (process) ← درجة (output) ← يقولون لك وين أحسنتي ووين لا (feedback) فتسوين أحسن المرة الجاية.<br>
+<div class="box key"><b>📘 من الكتاب: Feedback و Control</b><b>Feedback</b>: لما النتيجة تأثر على المدخلات. مثال المسابقة: تسلمون برنامج (input) ← الحكام يقيمون (process) ← درجة (output) ← يقولون لك وين أحسنتوا ووين لا (feedback) فتسوون أحسن المرة الجاية.<br>
 <b>Negative feedback</b>: إذا زاد الـ input ينقص الـ output، <b>يخلي النظام مستقر</b>. <b>Positive feedback</b>: إذا زاد الـ input يزيد الـ output، <b>يخلي النظام غير مستقر</b> وقليل الاستخدام.<br>
 <b>Open-loop</b>: ما فيه طريقة تضمن تحقيق الأهداف، ما يصلح للمنظمات. <b>Closed-loop</b>: فيه <b>feedback control</b> (يصحح بعد الفرق، عيبه التأخير) و <b>feed forward control</b> (فيه تنبؤ عشان يتفادى التأخير، مثل خطط إدارة المشاريع).</div>
 
@@ -82,7 +82,7 @@ body:`
 <tr><td><b>Internal / Primary memory</b></td><td>تخزين <b>مؤقت</b> للبيانات والتعليمات. مثال: <b>RAM</b></td></tr>
 <tr><td><b>External / Secondary memory</b></td><td>تخزين <b>خارج</b> الكمبيوتر، ما تنمسح لو طفى الجهاز. مثال: hard disk و external disk</td></tr>
 <tr><td><b>Output devices</b></td><td>تحول نتائج المعالجة لشكل <b>يقراه الإنسان</b> (شاشة، طابعة، سماعات)</td></tr></tbody></table>
-<div class="box warn"><b>تناقض صغير</b>السلايد 49 يقول RAM ذاكرة داخلية والهارد دسك خارجية. الكتاب (صورة 1.10) يكتب "hard disk as internal memory". 🔸 اعتمدي على السلايد في الاختبار: <b>RAM = primary</b>، <b>hard disk = secondary</b>.</div>
+<div class="box warn"><b>تناقض صغير</b>السلايد 49 يقول RAM ذاكرة داخلية والهارد دسك خارجية. الكتاب (صورة 1.10) يكتب "hard disk as internal memory". 🔸 اعتمدوا على السلايد في الاختبار: <b>RAM = primary</b>، <b>hard disk = secondary</b>.</div>
 <p><b>ملاحظات</b> <span class="sl">51</span>: <b>Machines</b> = كل الأجهزة (كمبيوتر، ملحقات، شبكات). <b>Media</b> = كل الأشياء الملموسة اللي تنسجل عليها البيانات (ورق، أقراص مغناطيسية).</p>
 <div class="box key"><b>📘 من الكتاب</b>سرعة المعالج تعتمد على <b>clock speed</b> (كم تعليمة في الثانية) و <b>bus width</b> (كم قطعة بيانات تنتقل مرة وحدة). كل ما زادوا، صار المعالج أقوى.</div>
 
@@ -153,14 +153,14 @@ Employee Record (EmployeeID, EmployeeName, Position, Department, JoiningDate, Em
 <div class="box warn"><b>فرق يلخبط</b><b>Accurate</b> = ما فيها غلط. <b>Reliable</b> = نثق في مصدرها. <b>Verifiable</b> = نقدر نتحقق منها. <b>Accessible</b> = نوصل لها. <b>Secure</b> = غيرنا ما يوصل لها.</div>
 
 <h2>12. السيناريو <span class="sl">سلايد 92 و93</span></h2>
-<div class="box sx"><b>Lifeline Hospital</b>نظام ويب للمرضى والمواعيد والمعلومات الطبية. المطلوب: حددي المكونات الخمسة.</div>
+<div class="box sx"><b>Lifeline Hospital</b>نظام ويب للمرضى والمواعيد والمعلومات الطبية. المطلوب: حددوا المكونات الخمسة.</div>
 <table class="stack"><thead><tr><th>المورد</th><th>الحل 🔸 من نص السيناريو</th></tr></thead><tbody>
 <tr><td>People</td><td>End-users: المرضى، الأطباء. IS specialists: system analysts، software designers، software testers، programmers</td></tr>
 <tr><td>Hardware</td><td>PCs، laptops، smartphones، servers (و hubs و routers و switches كأجهزة)</td></tr>
 <tr><td>Software</td><td>PHP، CSS، JavaScript، Windows OS، Linux OS، Mac OS، Chrome، Firefox، Edge</td></tr>
 <tr><td>Data</td><td>اسم المريض، تاريخ الميلاد، العنوان، رقم الجوال، كلمة المرور، رقم المريض، تاريخ ووقت الموعد، الأعراض</td></tr>
 <tr><td>Network</td><td>WAN، servers، hubs، routers، switches، أجهزة الاتصال، الإيميل</td></tr></tbody></table>
-<div class="box key"><b>📘 تمارين الكتاب للتدريب</b>وضحي IPO لـ: نظام الدرجات في UTAS، دفع الفواتير، السحب من الصراف ATM، التسجيل الإلكتروني. وحالات: مطعم Palm Island (الطلبات بجهاز يدوي تنرسل للمطبخ، الفاتورة تنحسب تلقائي)، وتسجيل الدخول الذاتي في Malaysia Airlines (شاشة لمس، باركود، قارئ جواز، طباعة boarding pass).</div>
+<div class="box key"><b>📘 تمارين الكتاب للتدريب</b>وضحوا IPO لـ: نظام الدرجات في UTAS، دفع الفواتير، السحب من الصراف ATM، التسجيل الإلكتروني. وحالات: مطعم Palm Island (الطلبات بجهاز يدوي تنرسل للمطبخ، الفاتورة تنحسب تلقائي)، وتسجيل الدخول الذاتي في Malaysia Airlines (شاشة لمس، باركود، قارئ جواز، طباعة boarding pass).</div>
 <div class="box sx"><b>حل 🔸: ATM</b>Input: إدخال البطاقة، الرقم السري، المبلغ. Process: التحقق من الرقم والرصيد وخصم المبلغ. Output: الفلوس، الإيصال، الرصيد الجديد.<br><b>Malaysia Airlines</b>: Hardware: touch screen، bar code scanner، passport reader، printer. People: المسافر. Input: رقم التذكرة، بيانات الجواز، اختيار المقعد. Process: عرض البيانات والتأكيد وحجز المقعد. Output: boarding pass.</div>
 `,
 defs:[

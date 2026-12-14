@@ -10,7 +10,7 @@ body:`
 <tr><td><b>&lt;tr&gt;</b></td><td>table row = صف</td></tr>
 <tr><td><b>&lt;td&gt;</b></td><td>table data = خلية بيانات عادية</td></tr>
 <tr><td><b>&lt;th&gt;</b></td><td>table header = خلية عنوان. افتراضيا <b>عريض bold</b> و<b>في الوسط centered</b></td></tr></tbody></table>
-<div class="box ex"><b>طريقة التفكير 🔸</b>الجدول يتبنى <b>صف صف</b>: تفتحين tr، تحطين خلاياه td واحدة ورا الثانية، تسكرين tr، وبعدين الصف اللي بعده. ما فيه وسم للأعمدة؛ العمود يطلع من ترتيب الخلايا.</div>
+<div class="box ex"><b>طريقة التفكير 🔸</b>الجدول يتبنى <b>صف صف</b>: تفتحون tr، تحطون خلاياه td واحدة ورا الثانية، تسكرون tr، وبعدين الصف اللي بعده. ما فيه وسم للأعمدة؛ العمود يطلع من ترتيب الخلايا.</div>
 <pre>&lt;table&gt;
   &lt;tr&gt;
     &lt;th&gt;Firstname&lt;/th&gt;
@@ -70,7 +70,7 @@ th { text-align: left; }</pre>
     &lt;td&gt;B&lt;/td&gt;
   &lt;/tr&gt;
 &lt;/table&gt;</pre>الناتج: خلية "This spans two rows" على اليسار طولها صفين، وعلى يمينها A فوق و B تحت.</div>
-<div class="box warn"><b>الغلط الشائع 🔸</b>في الصف الثاني لا تكتبين خلية للعمود الأول! لأن rowspan حجزها من فوق. الصف الثاني فيه td واحدة بس (B). وكذلك مع colspan="2": الصف فيه خلية وحدة بدل اثنتين.</div>
+<div class="box warn"><b>الغلط الشائع 🔸</b>في الصف الثاني لا تكتبون خلية للعمود الأول! لأن rowspan حجزها من فوق. الصف الثاني فيه td واحدة بس (B). وكذلك مع colspan="2": الصف فيه خلية وحدة بدل اثنتين.</div>
 
 <h1>8.5 العنوان caption <span class="sl">سلايد 14 و15</span></h1>
 <ul><li><code>&lt;caption&gt;</code> = نص وصفي يكون عنوان للجدول أو يوضح غرضه.</li><li>لازم يكون <b>مباشرة بعد</b> <code>&lt;table&gt;</code>.</li><li><b>caption واحد بس</b> لكل جدول.</li><li>افتراضيا يطلع في الوسط فوق الجدول.</li></ul>

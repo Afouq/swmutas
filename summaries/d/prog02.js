@@ -16,13 +16,13 @@ body:`
 <h3>طرق كتابة النصوص <span class="sl">سلايد 8 و9</span></h3>
 <ul><li><b>علامة مفردة</b> <code>'...'</code>: المسافات والتابات تبقى مثل ما هي.</li>
 <li><b>علامة مزدوجة</b> <code>"..."</code>: تشتغل <b>نفس</b> المفردة بالضبط.</li>
-<li><b>ثلاث علامات</b> <code>'''...'''</code> أو <code>"""..."""</code>: نص <b>متعدد الأسطر</b>، وتقدرين تستخدمين ' و " داخله بحرية.</li></ul>
+<li><b>ثلاث علامات</b> <code>'''...'''</code> أو <code>"""..."""</code>: نص <b>متعدد الأسطر</b>، وتقدرون تستخدمون ' و " داخله بحرية.</li></ul>
 <pre><code>'''welcome
      to
      UTAS'''</code></pre>
 
 <h3>Escape Sequences (رموز الهروب) <span class="sl">سلايد 10 إلى 12</span></h3>
-<p>داخل <code>"..."</code> تقدرين تكتبين <code>'</code> عادي، والعكس. بس لو كتبتي <code>'What's your name?'</code> بايثون بتنلخبط وين يبدأ النص ووين ينتهي. الحل: <b>backslash</b> <code>\\</code> قبل العلامة:</p>
+<p>داخل <code>"..."</code> تقدرون تكتبون <code>'</code> عادي، والعكس. بس لو كتبتوا <code>'What's your name?'</code> بايثون بتنلخبط وين يبدأ النص ووين ينتهي. الحل: <b>backslash</b> <code>\\</code> قبل العلامة:</p>
 <pre><code>'What\\'s your name?'</code></pre>
 <table class="stack"><thead><tr><th>الرمز</th><th>المعنى</th><th>مثال</th></tr></thead><tbody>
 <tr><td><code>\\n</code></td><td>سطر جديد new line</td><td><code>print("Welcome to \\n UTAS")</code> يطلع: Welcome to (سطر) UTAS</td></tr>
@@ -31,7 +31,7 @@ body:`
 <tr><td><code>\\</code> في آخر السطر</td><td>النص يكمل في السطر الجاي <b>بدون</b> سطر جديد</td><td><span class="sl">سلايد 12</span></td></tr></tbody></table>
 
 <h3>دالة type() <span class="sl">سلايد 13</span></h3>
-<p>لو مو متأكدة من نوع قيمة، المفسر يقولك:</p>
+<p>لو مو متأكدين من نوع قيمة، المفسر يقولك:</p>
 <pre><code>type('Hello, World!')   # str
 type(17)                # int
 type(8.5)               # float
@@ -50,14 +50,14 @@ of characters''')</code></pre>
 <pre><code>print('A string is a sequence /
 of characters')</code></pre>
 🔸 الناتج: <b>SyntaxError</b>، لأن <code>/</code> مو backslash، والعلامة المفردة ما تسمح بنص على سطرين.</div>
-<div class="box sx"><b>تمرين سلايد 15</b>اكتبي جملة تطبع: <code>A string is a "sequence" of characters</code> باستخدام علامة مزدوجة.<br>🔸 الحل:
+<div class="box sx"><b>تمرين سلايد 15</b>اكتبوا جملة تطبع: <code>A string is a "sequence" of characters</code> باستخدام علامة مزدوجة.<br>🔸 الحل:
 <pre><code>print("A string is a \\"sequence\\" of characters")</code></pre>
-(أو تستخدمين علامة مفردة من برا: <code>print('A string is a "sequence" of characters')</code>)</div>
+(أو تستخدمون علامة مفردة من برا: <code>print('A string is a "sequence" of characters')</code>)</div>
 
 <h2>2. المتغيرات Variables <span class="sl">سلايد 16 إلى 24</span></h2>
 <ul><li><b>المتغير variable</b> أو <b>identifier</b>: <b>اسم يشير لقيمة</b>.</li>
 <li>هو جزء من ذاكرة الكمبيوتر نخزن فيه معلومة.</li>
-<li>تخيليه <b>صندوق عليه ملصق label</b>: الملصق يخليك ترجعين للصندوق بعدين.</li>
+<li>تخيليه <b>صندوق عليه ملصق label</b>: الملصق يخليك ترجعون للصندوق بعدين.</li>
 <li>قيمته ممكن <b>تتغير</b> (عشان كذا اسمه variable).</li>
 <li>في بايثون <b>ما نحتاج declaration</b> (تعريف النوع مسبقًا). <span class="sl">سلايد 18</span></li></ul>
 <p><b>جملة الإسناد assignment statement</b> تسوي متغير جديد وتعطيه قيمة: <span class="sl">سلايد 19</span></p>
@@ -143,7 +143,7 @@ x = 'str'
 y = 'stR'
 x == y       # False  (حساسة للأحرف)
 2 != 3       # True</code></pre>
-<div class="box warn"><b>أكثر غلط شائع</b><code>=</code> إسناد (حطي القيمة). <code>==</code> مقارنة (هل يساوي؟).</div>
+<div class="box warn"><b>أكثر غلط شائع</b><code>=</code> إسناد (حطوا القيمة). <code>==</code> مقارنة (هل يساوي؟).</div>
 
 <h3>د) العمليات المنطقية <span class="sl">سلايد 42 إلى 46</span></h3>
 <p>الـ operands تعابير، والنتيجة Boolean.</p>
@@ -180,9 +180,9 @@ print(A)         # 3.3333333333333335
 print(B)         # 3</code></pre></div>
 
 <h2>5. ترتيب العمليات Order of Operations <span class="sl">سلايد 51 إلى 58</span></h2>
-<p>لو فيه أكثر من عملية، الترتيب حسب <b>الأولوية precedence</b>، وبايثون تتبع الرياضيات. احفظي <b>PEMDAS</b>:</p>
+<p>لو فيه أكثر من عملية، الترتيب حسب <b>الأولوية precedence</b>، وبايثون تتبع الرياضيات. احفظوا <b>PEMDAS</b>:</p>
 <table class="stack"><thead><tr><th>الحرف</th><th>العملية</th><th>الأولوية</th></tr></thead><tbody>
-<tr><td><b>P</b></td><td>Parentheses الأقواس <code>()</code></td><td>الأعلى، وتقدرين تجبرين الترتيب فيها</td></tr>
+<tr><td><b>P</b></td><td>Parentheses الأقواس <code>()</code></td><td>الأعلى، وتقدرون تجبرون الترتيب فيها</td></tr>
 <tr><td><b>E</b></td><td>Exponentiation الأس <code>**</code></td><td>ثانية</td></tr>
 <tr><td><b>M D</b></td><td>Multiplication و Division <code>* / // %</code></td><td>ثالثة (نفس المستوى)</td></tr>
 <tr><td><b>A S</b></td><td>Addition و Subtraction <code>+ -</code></td><td>رابعة (نفس المستوى)</td></tr></tbody></table>
@@ -212,7 +212,7 @@ A > B or B &lt; C      # False or True  → True
 A &lt; B and B &lt; C     # True
 A == 10 and B != 20         # True and False → False
 A == 10 and not B != 20     # True and True  → True</code></pre>
-🔸 لاحظي: العمليات الحسابية أول، بعدين المقارنة، بعدين <code>not</code>، بعدين <code>and</code>، بعدين <code>or</code>.</div>
+🔸 لاحظوا: العمليات الحسابية أول، بعدين المقارنة، بعدين <code>not</code>، بعدين <code>and</code>، بعدين <code>or</code>.</div>
 
 <h2>6. الإدخال والإخراج Input / Output <span class="sl">سلايد 60 إلى 77</span></h2>
 <h3>input() <span class="sl">سلايد 61 إلى 65</span></h3>
@@ -241,9 +241,9 @@ name = input("Enter your name : ")   # Hilal
 age = input("Enter your age :")      # 21
 print("Hello", name, "! Your age is", age, "years")
 # Hello Hilal ! Your age is 21 years   ← الفاصلة تحط مسافة بين القيم</code></pre>
-<p><b>الإخراج المنسق formatted output (f-string)</b> <span class="sl">سلايد 75</span>: حطي <code>f</code> قبل النص، والمتغيرات بين <code>{}</code>:</p>
+<p><b>الإخراج المنسق formatted output (f-string)</b> <span class="sl">سلايد 75</span>: حطوا <code>f</code> قبل النص، والمتغيرات بين <code>{}</code>:</p>
 <pre><code>print(f"Hello {name} ! Your age is {age} years")</code></pre>
-<p><b>الطباعة على نفس السطر</b> <span class="sl">سلايد 76 و77</span>: <code>print()</code> افتراضيًا تنتهي بـ <code>end='\\n'</code> (سطر جديد). تقدرين تغيرينها:</p>
+<p><b>الطباعة على نفس السطر</b> <span class="sl">سلايد 76 و77</span>: <code>print()</code> افتراضيًا تنتهي بـ <code>end='\\n'</code> (سطر جديد). تقدرون تغيرينها:</p>
 <pre><code>print("Hello", end='\\n')    # Hello
 print("World")              # World   (سطرين)
 

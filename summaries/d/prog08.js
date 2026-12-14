@@ -11,7 +11,7 @@ body:`
 msg = "Hello World!"
 msg = """Hello World!"""
 # الثلاث يطبعون: Hello World!</code></pre>
-<div class="box warn"><b>immutable يعني 🔸</b><code>msg[0] = 'J'</code> يطلع <b>TypeError</b>. لو تبين تغيرين، تسوين string جديدة.</div>
+<div class="box warn"><b>immutable يعني 🔸</b><code>msg[0] = 'J'</code> يطلع <b>TypeError</b>. لو تبين تغيرون، تسوون string جديدة.</div>
 
 <h2>2. الـ Index <span class="sl">سلايد 4</span></h2>
 <p>مثل الـ list بالضبط. <code>msg = 'Hello World!'</code> فيها 12 حرف: index من 0 لين 11، ومن -1 لين -12.</p>
@@ -133,7 +133,7 @@ print("string in uppercase : ",st.upper())</code></pre>
 <h2>8. شنو هو الـ RegEx؟ <span class="sl">سلايد 2</span></h2>
 <p>الـ <b>regular expression</b> = سلسلة حروف خاصة تساعدنا <b>نطابق أو نلقى</b> نصوص ثانية، بصيغة خاصة اسمها <b>pattern</b>. بايثون فيها package جاهز اسمه <b>re</b>، ولازم:</p>
 <pre><code>import re</code></pre>
-<div class="box ex"><b>تشبيه</b>الـ pattern مثل وصف المطلوب: "كل كلمة تبدأ بـ c". بدل ما تدورين كلمة كلمة، تعطين الوصف و re تلقاها.</div>
+<div class="box ex"><b>تشبيه</b>الـ pattern مثل وصف المطلوب: "كل كلمة تبدأ بـ c". بدل ما تدورون كلمة كلمة، تعطون الوصف و re تلقاها.</div>
 
 <h2>9. الـ Metacharacters <span class="sl">سلايد 3</span></h2>
 <table class="stack"><thead><tr><th>الرمز</th><th>المعنى</th></tr></thead><tbody>

@@ -6,7 +6,7 @@ body:`
 <table class="stack"><thead><tr><th></th><th>Definite iteration</th><th>Indefinite iteration</th></tr></thead><tbody>
 <tr><td>المعنى</td><td>عدد المرات <b>معروف مسبقًا</b></td><td>يكرر <b>لين يتحقق شرط</b></td></tr>
 <tr><td>المثال</td><td><code>for</code></td><td><code>while</code></td></tr>
-<tr><td>من الحياة 🔸</td><td>"لفي على الملعب 5 لفات"</td><td>"لفي لين تتعبين"</td></tr></tbody></table>
+<tr><td>من الحياة 🔸</td><td>"لفي على الملعب 5 لفات"</td><td>"لفي لين تتعبون"</td></tr></tbody></table>
 
 <h2>2. حلقة while <span class="sl">سلايد 3 إلى 15</span></h2>
 <p>تكرر البلوك <b>طول ما الشرط True</b>.</p>
@@ -22,7 +22,7 @@ body:`
 while A &lt;= 5:    # 2) Condition
     print(A)
     A = A + 1    # 3) Updation</code></pre>
-لو نسيتي الخطوة 3، الشرط يظل True للأبد ← infinite loop.</div>
+لو نسيتوا الخطوة 3، الشرط يظل True للأبد ← infinite loop.</div>
 <div class="box sx"><b>أمثلة السلايدات 9 و11 و12</b>
 <pre><code># 1 إلى 5
 i = 1
@@ -126,7 +126,7 @@ range(start, end, step)</code></pre>
 <tr><td><code>range(2,6)</code></td><td>2 3 4 5</td></tr>
 <tr><td><code>range(10,1,-2)</code></td><td>10 8 6 4 2</td></tr>
 <tr><td><code>range(5,0,-1)</code></td><td>5 4 3 2 1</td></tr></tbody></table>
-<div class="box warn"><b>انتبهي: غلطة في سلايد 27</b>السلايد مكتوب فيه إن <code>range(10, 1, -2)</code> يعطي 1, 3, 5, 7, 9، بس الجدول اللي تحته صح: <b>10 8 6 4 2</b>. جربتها في بايثون وطلعت 10 8 6 4 2.</div>
+<div class="box warn"><b>انتبهوا: غلطة في سلايد 27</b>السلايد مكتوب فيه إن <code>range(10, 1, -2)</code> يعطي 1, 3, 5, 7, 9، بس الجدول اللي تحته صح: <b>10 8 6 4 2</b>. جربتها في بايثون وطلعت 10 8 6 4 2.</div>
 <div class="box sx"><b>أمثلة سلايد 29 إلى 31</b>
 <pre><code>for i in range(5): print(i)            # 0 إلى 4
 for i in range(3, 7): print(i)         # 3 إلى 6
@@ -166,7 +166,7 @@ for n in range(1, 1000):
 <table class="stack"><thead><tr><th></th><th>break</th><th>continue</th></tr></thead><tbody>
 <tr><td>شنو تسوي</td><td><b>تطلع من الحلقة كلها</b> فورًا</td><td><b>تتجاوز باقي اللفة الحالية</b> وتروح للفة اللي بعدها</td></tr>
 <tr><td>حتى لو</td><td>الشرط لسه True أو العناصر ما خلصت</td><td>الحلقة تكمل عادي</td></tr>
-<tr><td>من الحياة 🔸</td><td>تطلعين من المحاضرة</td><td>تتجاوزين سؤال وتكملين الاختبار</td></tr></tbody></table>
+<tr><td>من الحياة 🔸</td><td>تطلعون من المحاضرة</td><td>تتجاوزون سؤال وتكملون الاختبار</td></tr></tbody></table>
 <div class="box sx"><b>سلايد 39: إدخال لين المستخدم يكتب done</b>
 <pre><code>while True:
     line = input('> ')
@@ -206,7 +206,7 @@ for j in range(5,26,5):
     if j>=15:
         break
 print("Sum is ",sum)</code></pre>
-5 ← sum=5، 10 ← sum=15، 15 ← sum=30 وبعدين break. الناتج: <code>Sum is  30</code>. لاحظي إن الجمع صار <b>قبل</b> الـ break.</div>
+5 ← sum=5، 10 ← sum=15، 15 ← sum=30 وبعدين break. الناتج: <code>Sum is  30</code>. لاحظوا إن الجمع صار <b>قبل</b> الـ break.</div>
 
 <h2>7. الحلقات المتداخلة Nested loop <span class="sl">سلايد 48 إلى 55</span></h2>
 <p>حلقة <b>داخل</b> حلقة، مثل nested if. نقدر نسويها بـ for أو while. الحلقة الداخلية <b>تكمل كل لفاتها</b> في كل لفة وحدة من الخارجية.</p>

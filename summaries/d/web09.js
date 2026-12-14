@@ -12,7 +12,7 @@ body:`
   .
 &lt;/form&gt;</pre>
 <p><span class="sl">سلايد 4</span> <b>&lt;input&gt;</b> هو <b>أهم</b> عنصر في النموذج، ويطلع بأشكال مختلفة حسب <b>type</b>.</p>
-<div class="box ex"><b>مثال من الحياة 🔸</b>الـ form مثل الاستمارة الورقية في الكلية: فيها خانات (input)، خيارات تختارين منها (radio, checkbox, select)، مكان لكتابة ملاحظة طويلة (textarea)، وفي الأخير "تسليم" (submit).</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b>الـ form مثل الاستمارة الورقية في الكلية: فيها خانات (input)، خيارات تختارون منها (radio, checkbox, select)، مكان لكتابة ملاحظة طويلة (textarea)، وفي الأخير "تسليم" (submit).</div>
 
 <h1>9.2 وسوم النماذج <span class="sl">سلايد 9</span></h1>
 <table class="stack"><thead><tr><th>الوسم</th><th>الوصف</th></tr></thead><tbody>
@@ -29,8 +29,8 @@ body:`
 <tr><td>text</td><td>سطر نص عادي</td></tr>
 <tr><td>password</td><td>الحروف تطلع نقاط •••</td></tr>
 <tr><td>email</td><td>يتأكد إن فيه @ وشكل إيميل 🔸</td></tr>
-<tr><td>radio</td><td>دوائر، تختارين <b>واحد بس</b> من المجموعة (لازم نفس name)</td></tr>
-<tr><td>checkbox</td><td>مربعات، تختارين <b>صفر أو أكثر</b></td></tr>
+<tr><td>radio</td><td>دوائر، تختارون <b>واحد بس</b> من المجموعة (لازم نفس name)</td></tr>
+<tr><td>checkbox</td><td>مربعات، تختارون <b>صفر أو أكثر</b></td></tr>
 <tr><td>file</td><td>زر اختيار ملف</td></tr>
 <tr><td>date</td><td>تقويم لاختيار تاريخ</td></tr>
 <tr><td>number</td><td>أرقام بس، مع أسهم</td></tr>
@@ -51,13 +51,13 @@ body:`
 <table class="stack"><thead><tr><th>Attribute</th><th>الشغل</th></tr></thead><tbody>
 <tr><td><b>name</b></td><td>اسم الخانة، به تنرسل القيمة للسيرفر</td></tr>
 <tr><td><b>value</b></td><td>القيمة الأولية (أو النص على الزر)</td></tr>
-<tr><td><b>placeholder</b></td><td>تلميح رمادي داخل الخانة يختفي لما تكتبين</td></tr>
+<tr><td><b>placeholder</b></td><td>تلميح رمادي داخل الخانة يختفي لما تكتبون</td></tr>
 <tr><td><b>maxlength</b></td><td>أكثر عدد حروف مسموح</td></tr>
 <tr><td><b>size</b></td><td>عرض الخانة بعدد الحروف</td></tr>
 <tr><td><b>required</b></td><td>لازم تتعبى قبل الإرسال</td></tr>
 <tr><td><b>autofocus</b></td><td>المؤشر يكون فيها أول ما تنفتح الصفحة</td></tr>
 <tr><td><b>checked</b></td><td>radio أو checkbox مختار من البداية (بس مع هالنوعين)</td></tr></tbody></table>
-<div class="box key"><b>placeholder أو value؟ 🔸</b>value قيمة حقيقية تنرسل لو ما غيرتيها. placeholder مجرد تلميح ما ينرسل.</div>
+<div class="box key"><b>placeholder أو value؟ 🔸</b>value قيمة حقيقية تنرسل لو ما غيرتوها. placeholder مجرد تلميح ما ينرسل.</div>
 
 <h1>9.5 select و textarea و fieldset <span class="sl">سلايد 10 إلى 12</span></h1>
 <pre>&lt;select name="college" size="1"&gt;
@@ -99,7 +99,7 @@ defs:[
 ['Attribute selector','CSS selector such as input[type=text] that targets elements by attribute value.','13']],
 quiz:[
 ['نوع input اللي يخلي الحروف نقاط:',['text','hidden','password','secret'],2,'سلايد 5.'],
-['تختارين خيار واحد بس من مجموعة:',['checkbox','radio','select multiple','text'],1,'سلايد 5.'],
+['تختارون خيار واحد بس من مجموعة:',['checkbox','radio','select multiple','text'],1,'سلايد 5.'],
 ['الزر اللي يرجع القيم الأصلية:',['submit','clear','reset','back'],2,'سلايد 6.'],
 ['إدخال نص متعدد الأسطر:',['&lt;input type="text"&gt;','&lt;textarea&gt;','&lt;text&gt;','&lt;para&gt;'],1,'سلايد 9.'],
 ['عنوان لمجموعة fieldset:',['&lt;caption&gt;','&lt;legend&gt;','&lt;label&gt;','&lt;title&gt;'],1,'سلايد 12.'],

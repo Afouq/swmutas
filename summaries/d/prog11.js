@@ -6,7 +6,7 @@ body:`
 <ul><li>برنامج ثاني يقدر <b>يستورده (import)</b> ويستخدم دواله.</li>
 <li>برامج <b>قابلة لإعادة الاستخدام (reusable)</b>.</li>
 <li>الـ module يقدر يستورد modules ثانية.</li></ul>
-<div class="box ex"><b>مثال من الحياة</b>الـ module مثل علبة أدوات جاهزة: بدال ما تصنعين مفك كل مرة، تفتحين العلبة وتاخذين المفك.</div>
+<div class="box ex"><b>مثال من الحياة</b>الـ module مثل علبة أدوات جاهزة: بدال ما تصنعون مفك كل مرة، تفتحون العلبة وتاخذون المفك.</div>
 
 <h2>2. مكتبة بايثون القياسية <span class="sl">سلايد 3 إلى 5</span></h2>
 <ul><li>الـ <b>standard library</b> فيها modules كثيرة تجي مع أي تثبيت لبايثون (<b>built-in library</b>). مثال: <code>re</code> (درسناها في Topic 8).</li>
@@ -78,7 +78,7 @@ def checkstr(fileContent):
 <pre><code>import fileHandling
 content = fileHandling.readfile('text.txt')
 fileHandling.checkstr(content)</code></pre>
-<code>\\b</code> حد الكلمة، و <code>\\w{2,4}</code> من 2 إلى 4 حروف. لاحظي إن الـ module نفسه يستورد re، يعني <b>module يستورد module</b>.</div>
+<code>\\b</code> حد الكلمة، و <code>\\w{2,4}</code> من 2 إلى 4 حروف. لاحظوا إن الـ module نفسه يستورد re، يعني <b>module يستورد module</b>.</div>
 
 <h2>5. الدالة dir() <span class="sl">سلايد 13</span></h2>
 <p><code>dir(module)</code> ترجع <b>list مرتبة (sorted) من الـ strings</b> فيها أسماء الدوال والمتغيرات اللي في الـ module.</p>

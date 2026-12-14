@@ -9,7 +9,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['username','major','level','bio','showProfile','exams','created']);
+        && request.resource.data.keys().hasOnly(['username','major','level','bio','showProfile','exams','created','plan']);
     }
 
     // Public profile: only exists if the student chose to show it.
