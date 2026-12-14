@@ -56,6 +56,28 @@ service cloud.firestore {
     }
 
     // Admins (moderators) are added by hand in the Firebase console.
+    // Site ratings: one per account (doc id = uid). Stars are public so everyone sees the average.
+    match /ratings/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['stars', 'at'])
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.at is number;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Rating comments: only the writer and admins can read them.
+    match /ratingNotes/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['comment', 'byName', 'at'])
+        && str(request.resource.data.comment, 500)
+        && str(request.resource.data.byName, 30)
+        && request.resource.data.at is number;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;

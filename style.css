@@ -151,3 +151,22 @@ th{color:var(--mut);font-weight:600;border-top:0}
   #printplan li.rest{color:#666}
   @page{size:A4;margin:12mm}
 }
+.pday .ptm,.phrs .ptm{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;white-space:nowrap}
+.phrs{font-size:14px;line-height:1.9}
+.plan .pset select{min-height:40px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+@media print{#printplan .ptm{color:#333;white-space:nowrap}}
+/* rate the site */
+.rate{display:grid;gap:14px;max-width:640px}
+.rate section{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.rsum{display:grid;gap:4px;justify-items:start}
+.ravg{font-size:40px;font-weight:800;line-height:1}.ravg small{font-size:15px;font-weight:500;color:var(--mut)}
+.rstar{color:#e0a100;letter-spacing:2px}
+.rbars{display:grid;gap:4px;width:100%;margin-top:6px}
+.rbar{display:grid;grid-template-columns:38px 1fr 28px;gap:8px;align-items:center;font-size:13px}
+.rbar i{display:block;height:8px;border-radius:6px;background:var(--line);overflow:hidden}.rbar i b{display:block;height:100%;background:#e0a100}
+.rpick{display:flex;gap:4px;margin:6px 0 10px}
+.rpick button{font-size:32px;line-height:1;background:none;border:0;color:var(--line);cursor:pointer;min-width:44px;min-height:44px}
+.rpick button.on{color:#e0a100}
+.rme textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.ract{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rnote{border-top:1px solid var(--line);padding:8px 0}.rnote p{margin:4px 0 0;white-space:pre-wrap}
