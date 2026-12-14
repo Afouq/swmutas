@@ -87,7 +87,8 @@ function matchRow(r) {
 function matchPost(p) {
   if (chip && p.course !== chip) return false;
   if (!query) return true;
-  return ((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (p.byName || '')).toLowerCase().includes(query.toLowerCase());
+  const plain = t => t.toLowerCase().replace(/[\u064B-\u0652]/g, '');
+  return plain((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (p.byName || '')).includes(plain(query));
 }
 
 function myList() {
@@ -171,7 +172,8 @@ const dlg = $('#dlg'), frm = $('#frm');
 let ctx = null;
 function show(html, c) { ctx = c; frm.innerHTML = html + '<p class="err" id="ferr"></p>'; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } const f = frm.querySelector('input,textarea'); if (f) f.focus(); }
 const btns = (save = 'حفظ') => '<div class="btns"><button class="add" type="submit" id="fsave">' + save + '</button><button class="ghost" type="button" data-close>إلغاء</button></div>';
-const courseIn = v => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
+const MULTI = 'عِدة مواد في رابط واحد';
+const courseIn = v => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
 
 function authForm(tab = 'in') {
   const t = (id, l) => '<button type="button" data-tab="' + id + '" aria-pressed="' + (tab === id) + '">' + l + '</button>';
