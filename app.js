@@ -179,13 +179,20 @@ const UNITS = {
   CSWD1103: { sid: 'web', u: [['c2', 'الشابتر 2: البداية مع HTML5'], ['c3', 'الشابتر 3: الصور والروابط والقوائم'], ['c4', 'الشابتر 4: CSS'], ['c5', 'الشابتر 5: عناصر HTML5 الجديدة'], ['c6', 'الشابتر 6: الفيديو والصوت'], ['c7', 'الشابتر 7: التصميم المتجاوب'], ['c8', 'الشابتر 8: الجداول'], ['c9', 'الشابتر 9: النماذج Forms'], ['c10', 'الشابتر 10: iframe'], ['c11', 'الشابتر 11: مقدمة في JavaScript'], ['c12', 'الشابتر 12: الدوال والأحداث في JavaScript']] }
 };
 const PK = 'utas-plan';
+// مستوى الفهم: الأضعف ياخذ جلسات أكثر ويبدأ بدري، والأقوى مراجعة أخف
+const LV = ['ما فهمت شي', 'شوي', 'نص', 'أغلبه', 'كامل'];
+const LV_PER = [1, 1, 1, 2, 3];        // كم محاضرة في الجلسة
+const LV_EXTRA = [2, 3, 0, 0, 0];      // جلسة تسميع وأسئلة بعد كل كم محاضرة
+const LV_PACE = [0.8, 0.85, 0.9, 1, 1]; // يخلص قبل يوم المراجعة بفترة عشان يبقى وقت احتياط
+const LV_START = [1, 0.8, 0.5, 0.3, 0.2];
+const lvOf = c => { const v = planCfg.lv && planCfg.lv[c]; return v >= 0 && v <= 4 ? v : 2; };
 let planCfg = (() => { try { return Object.assign({ spd: 2, n: {} }, JSON.parse(localStorage.getItem(PK) || '{}')); } catch (e) { return { spd: 2, n: {} }; } })();
 let planAll = false;
 const sumDone = () => { try { return JSON.parse(localStorage.getItem('done') || '{}'); } catch (e) { return {}; } };
 const addDay = (ds, k) => { const d = toDate(ds); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 async function savePlan() {
   try { localStorage.setItem(PK, JSON.stringify(planCfg)); } catch (e) { }
-  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { spd: planCfg.spd, n: planCfg.n } }, { merge: true }); } catch (e) { } }
+  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { spd: planCfg.spd, n: planCfg.n, lv: planCfg.lv || {} } }, { merge: true }); } catch (e) { } }
 }
 // يوزّع المحاضرات بالتساوي على الأيام اللي قبل كل اختبار، مع يوم مراجعة قبل كل اختبار
 function makePlan() {
@@ -196,7 +203,17 @@ function makePlan() {
     const k = UNITS[r.c];
     const all = k ? k.u.map(([id, l]) => ({ l, href: 'summaries/#' + k.sid + '-' + id, done: !!done[k.sid + '-' + id] }))
       : Array.from({ length: Math.min(30, Math.max(1, +planCfg.n[r.c] || 8)) }, (_, i) => ({ l: 'المحاضرة ' + (i + 1) }));
-    C.push({ c: r.c, name: r.n, d: r.d, known: !!k, sid: k && k.sid, total: all.length, left: all.filter(x => !x.done), doneN: all.filter(x => x.done).length });
+    const lv = lvOf(r.c), rest = all.filter(x => !x.done), ses = [];
+    for (let i = 0; i < rest.length; i += LV_PER[lv]) {
+      const g = rest.slice(i, i + LV_PER[lv]);
+      ses.push(g.length > 1 ? { l: 'مراجعة سريعة: ' + g.map(x => x.l.split(':')[0]).join(' و '), href: g[0].href, sub: g.map(x => x.l) } : g[0]);
+      const n = i + 1;
+      if (LV_EXTRA[lv] && (n % LV_EXTRA[lv] === 0 || n === rest.length)) {
+        const back = rest.slice(Math.max(0, n - (n % LV_EXTRA[lv] || LV_EXTRA[lv])), n);
+        ses.push({ l: 'تسميع وأسئلة: ' + back.map(x => x.l.split(':')[0]).join(' و '), href: k ? 'summaries/bank.html#' + k.sid + '-' + (back[back.length - 1].href || '').split('-').slice(1).join('-') : '', extra: true });
+      }
+    }
+    C.push({ c: r.c, name: r.n, d: r.d, lv, known: !!k, sid: k && k.sid, total: all.length, units: rest.length, left: ses, doneN: all.length - rest.length });
   }
   if (!C.length) return null;
   const examDays = new Set(C.map(x => x.d)), revDays = new Set(C.map(x => addDay(x.d, -1)));
@@ -211,7 +228,8 @@ function makePlan() {
     if (slots) {
       // كل مادة تاخذ حصتها اليومية (الباقي ÷ الأيام المتاحة)، والكسور تتجمع لين تصير محاضرة كاملة
       const act = C.filter(x => x.left.length && d < addDay(x.d, -1)).sort((a, b) => a.d.localeCompare(b.d));
-      for (const x of act) x.acc = (x.acc ?? 0.5) + x.left.length / Math.max(1, studyDays(d, addDay(x.d, -1)));
+      for (const x of act) x.acc = (x.acc ?? LV_START[x.lv]) + x.left.length / Math.max(1, Math.floor(studyDays(d, addDay(x.d, -1)) * LV_PACE[x.lv]));
+      act.sort((a, b) => b.acc - a.acc || a.d.localeCompare(b.d));
       for (let more = true; slots && more;) {
         more = false;
         for (const x of act) if (slots && x.left.length && x.acc >= 0.999) { it.push({ k: 'u', x, u: x.left.shift() }); x.acc -= 1; slots--; more = true; }
@@ -219,22 +237,23 @@ function makePlan() {
     }
     days.push({ d, it });
   }
-  return { C, days, spd, late: C.filter(x => x.left.length) };
+  return { C, days, spd, late: C.filter(x => x.left.length && x.lv < 3) };
 }
 function planView() {
   const p = makePlan();
   if (!p) return '<h2>خطة مذاكرة مقترحة</h2><div class="empty">اختاروا موادكم من جدول الفاينل، والموقع يقترح لكم جدول مذاكرة يوزّع المحاضرات بالتساوي لين يوم الاختبار.</div><button class="lnk" data-go="finals">جدول الفاينل</button>';
   const units = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u').length, 0), studyN = p.days.filter(d => d.it.some(i => i.k === 'u')).length;
   let h = '<h2>خطة مذاكرة مقترحة</h2><div class="plan"><div class="pset"><span>جلسات المذاكرة في اليوم:</span>' + [1, 2, 3].map(n => '<button class="pick" data-spd="' + n + '" aria-pressed="' + (p.spd === n) + '">' + n + '</button>').join('') + '<small class="meta">الجلسة تقريبًا ساعة ونص: شرح، بعده أسئلة، بعده تسميع.</small></div>';
+  h += '<div class="plv"><span>مستوى الفهم لكل مادة:</span>' + p.C.map(x => '<label><b>' + esc(x.name) + '</b> <select data-lv="' + esc(x.c) + '">' + LV.map((l, i) => '<option value="' + i + '"' + (i === x.lv ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>').join('') + '<small class="meta">المادة الأضعف تاخذ جلسات أكثر وتبدأ بدري، والمادة المفهومة تاخذ مراجعة أخف.</small></div>';
   const unk = p.C.filter(x => !x.known);
   if (unk.length) h += '<div class="pset">' + unk.map(x => '<label>عدد محاضرات ' + esc(x.c) + ' <input type="number" min="1" max="30" inputmode="numeric" data-units="' + esc(x.c) + '" value="' + x.total + '"></label>').join('') + '</div>';
-  h += '<p class="meta">' + units + ' محاضرة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
-  for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل محاضرات ' + esc(x.name) + ' (باقي ' + x.left.length + '). زيدوا جلسة في اليوم، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
+  h += '<p class="meta">' + units + ' جلسة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
+  for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل محاضرات ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة). زيدوا جلسة في اليوم، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
   const shown = planAll ? p.days : p.days.slice(0, 7);
   h += '<div class="pdays">' + shown.map(dy => {
     const li = dy.it.map(i => i.k === 'exam' ? '<li class="pex">اختبار ' + esc(i.x.name) + ' · بالتوفيق 🍀</li>'
       : i.k === 'rev' ? '<li class="prev">مراجعة شاملة لـ ' + esc(i.x.name) + (i.x.known ? ' · <a href="summaries/bank.html#' + i.x.sid + '-all">الاختبار الشامل في بنك الأسئلة</a>' : ': المصطلحات والأسئلة القديمة') + '</li>'
-      : '<li><span class="tag">' + esc(i.x.c) + '</span> ' + (i.u.href ? '<a href="' + esc(i.u.href) + '">' + esc(i.u.l) + '</a>' : esc(i.u.l)) + '</li>').join('');
+      : '<li' + (i.u.extra ? ' class="pext"' : '') + '><span class="tag">' + esc(i.x.c) + '</span> ' + (i.u.href ? '<a href="' + esc(i.u.href) + '">' + esc(i.u.l) + '</a>' : esc(i.u.l)) + '</li>').join('');
     return '<div class="pday' + (dy.d === today() ? ' now' : '') + '"><h3>' + esc(fmtDate(dy.d)) + ' <span class="meta">' + esc(inDays(daysTo(dy.d))) + '</span></h3><ul>' + (li || '<li class="rest">يوم خفيف: راحة أو تسميع سريع لآخر محاضرة 🌿</li>') + '</ul></div>';
   }).join('') + '</div>';
   if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
@@ -385,7 +404,7 @@ $('#main').addEventListener('click', async e => {
   if (d.solve) { const p = posts.find(x => x.id === d.solve); if (p) try { await fb.updateDoc(fb.doc(fb.db, 'posts', p.id), { solved: !p.solved }); } catch (er) { note(fail(er)); } }
 });
 
-$('#main').addEventListener('change', e => { const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
+$('#main').addEventListener('change', e => { const l = e.target.closest('[data-lv]'); if (l) { planCfg.lv = { ...(planCfg.lv || {}), [l.dataset.lv]: Math.min(4, Math.max(0, +l.value || 0)) }; savePlan(); render(); return; } const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
 
 /* ---------- start ---------- */
 route();

@@ -112,3 +112,8 @@ th{color:var(--mut);font-weight:600;border-top:0}
 .pday h3{font-size:15px;margin:0 0 6px}
 .pday ul{margin:0;padding-inline-start:18px;font-size:14px}.pday li{margin:4px 0}
 .pday li.pex{font-weight:700}.pday li.prev{font-weight:600}.pday li.rest{color:var(--mut);list-style:none;margin-inline-start:-18px}
+.plan .plv{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.plan .plv label{display:flex;gap:6px;align-items:center;font-size:14px}
+.plan .plv select{min-height:40px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+.plan .plv small{flex-basis:100%}
+.pday li.pext{color:var(--mut)}
