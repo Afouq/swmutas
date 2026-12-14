@@ -176,7 +176,8 @@ let ctx = null;
 function show(html, c) { ctx = c; frm.innerHTML = html + '<p class="err" id="ferr"></p>'; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } const f = frm.querySelector('input,textarea'); if (f) f.focus(); }
 const btns = (save = 'حفظ') => '<div class="btns"><button class="add" type="submit" id="fsave">' + save + '</button><button class="ghost" type="button" data-close>إلغاء</button></div>';
 const MULTI = 'عِدة مواد في رابط واحد';
-const courseIn = v => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
+const GENERAL = 'سؤال عام';
+const courseIn = (v, type) => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [type === 'question' ? GENERAL : MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
 
 function authForm(tab = 'in') {
   const t = (id, l) => '<button type="button" data-tab="' + id + '" aria-pressed="' + (tab === id) + '">' + l + '</button>';
@@ -207,7 +208,7 @@ function profileForm() {
 }
 function postForm(type, p) {
   const x = p || {};
-  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : courseIn(x.course)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
+  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : courseIn(x.course, type)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
   if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000" placeholder="ارفق رابط درايف الخاص بك">' + esc(x.body) + '</textarea></label>';
   if (type === 'announcement') h += '<label>نص الإعلان<textarea name="body" required maxlength="5000" placeholder="تقدرين تحطين رابط يبدأ بـ https">' + esc(x.body) + '</textarea></label>';
   if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
