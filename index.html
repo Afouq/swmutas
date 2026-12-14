@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملتقى طلاب UTAS</title>
+<meta name="description" content="جدول اختبارات الفاينل، ملخصات، ملفات، وأسئلة وأجوبة لطلاب UTAS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <div class="who" id="who"></div>
+    <h1>ملتقى طلاب UTAS</h1>
+    <p class="lead">جدول الفاينل، الملخصات، الملفات، وأسئلتنا لبعض. كل شي <mark>في مكان واحد</mark>.</p>
+    <div class="stats" id="stats"></div>
+   </div>
+   <div class="count" id="count"><small>أقرب اختبار</small><div class="t">جاري التحميل…</div></div>
+  </div>
+  <nav id="nav" aria-label="الأقسام">
+   <a href="#">الرئيسية</a>
+   <a href="#finals">جدول الفاينل</a>
+   <a href="#summaries">الملخصات</a>
+   <a href="#files">الملفات</a>
+   <a href="#questions">الأسئلة</a>
+   <a href="#schedule">مواعيد أخرى</a>
+   <a href="summaries/">شروحات المواد</a>
+  </nav>
+ </div>
+</header>
+<div class="wrap">
+ <div class="bar">
+  <input id="q" type="search" placeholder="ابحث برمز المادة أو اسمها أو المحاضر أو القاعة…" aria-label="بحث">
+  <button class="add" id="addBtn" type="button">إضافة</button>
+ </div>
+ <div class="chips" id="chips"></div>
+ <div id="notice"></div>
+ <main id="main"></main>
+</div>
+<footer><div class="wrap">
+ <p>جدول الفاينل منقول من جدول قسم الحوسبة وعلوم المعلومات (آخر تحديث 1 ديسمبر 2026). الاختبارات اللي تصادف عطلة رسمية تنتقل لأول يوم متاح بعد الجدول، ابتداءً من الأربعاء 13 يناير. تأكد دايمًا من الجدول الرسمي.</p>
+ <p>اللي تنشره هنا يشوفه كل زوار الموقع مع اسم المستخدم حقك. إيميلك ما يظهر لأحد، وملفك الشخصي مخفي إلا إذا اخترت تظهره.</p>
+</div></footer>
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

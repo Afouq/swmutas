@@ -1,0 +1,313 @@
+import { firebaseConfig } from './firebase-config.js';
+
+const V = '10.14.1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KINDS = { exam: 'اختبار', quiz: 'كويز', deadline: 'تسليم', other: 'موعد' };
+const TYPES = { summary: 'ملخص', file: 'ملف', question: 'سؤال', event: 'موعد' };
+const LS = 'utas-my-exams';
+
+let TT = [], posts = [], answers = [], admin = false;
+let fb = null, me = null, account = null;          // me = Firebase user, account = users/{uid} doc
+let myExams = loadLocal();
+let view = 'home', query = '', chip = '', ready = false, fbError = '';
+const openQ = new Set(); let openSum = null;
+
+const configured = !!(firebaseConfig && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE'));
+
+/* ---------- helpers ---------- */
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const toDate = ds => { const [y, m, d] = String(ds).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const daysTo = ds => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((toDate(ds) - t) / 864e5); };
+const fmtDate = (ds, o) => { try { return toDate(ds).toLocaleDateString('ar-OM-u-nu-latn', o || { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ds; } };
+const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
+const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باجر' : n === 2 ? 'بعد يومين' : n < 0 ? 'انتهى' : 'بعد ' + n + ' يوم';
+const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة'; const d = Math.round(h / 24); return d < 30 ? 'قبل ' + d + ' يوم' : new Date(ts).toLocaleDateString('ar-OM-u-nu-latn'); };
+const key = r => r.c + '|' + r.x + '|' + r.d;
+const canPost = () => !!(fb && me);
+const mine = x => me && (x.by === me.uid || admin);
+
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(myExams)); } catch (e) { } }
+
+/* ---------- my exams ---------- */
+const myRows = () => TT.filter(r => myExams.includes(key(r))).sort((a, b) => (a.d + a.s).localeCompare(b.d + b.s));
+async function toggleExam(k) {
+  myExams = myExams.includes(k) ? myExams.filter(x => x !== k) : [...myExams, k];
+  saveLocal(); render();
+  if (fb && me) {
+    try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { exams: myExams }, { merge: true }); } catch (e) { note('ما انحفظت اختباراتك في حسابك. بتظل محفوظة في هذا الجهاز.'); }
+  }
+}
+
+/* ---------- rendering ---------- */
+function note(t) { $('#notice').innerHTML = t ? '<div class="note">' + esc(t) + '</div>' : ''; }
+
+function renderWho() {
+  const w = $('#who');
+  if (!configured) { w.innerHTML = ''; return; }
+  if (me) w.innerHTML = '<span>' + esc(account?.username || me.displayName || 'حسابي') + '</span><button id="profBtn" type="button">ملفي الشخصي</button><button id="outBtn" type="button">خروج</button>';
+  else w.innerHTML = '<button id="inBtn" type="button">دخول / حساب جديد</button>';
+}
+
+function renderHeader() {
+  const t = today();
+  const mineUp = myRows().filter(r => r.d >= t);
+  const evUp = posts.filter(p => p.type === 'event' && p.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const c = $('#count');
+  if (mineUp.length) {
+    const r = mineUp[0], n = daysTo(r.d);
+    c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(fmtTime(r.s)) + ' · قاعة ' + esc(r.r) + '</div>';
+  } else if (TT.length) {
+    const first = TT.find(r => r.d >= t);
+    if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم' : '') + '</div><div class="d">اختر موادك من جدول الفاينل عشان يحسب لك أقرب اختبار.</div>'; }
+    else c.innerHTML = '<small>الفاينل</small><div class="t">خلص جدول الفاينل. بالتوفيق!</div>';
+  } else c.innerHTML = '<small>أقرب اختبار</small><div class="t">جاري التحميل…</div>';
+  if (!mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
+  const cnt = ty => posts.filter(p => p.type === ty).length;
+  $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك'], [cnt('summary'), 'ملخص'], [cnt('file'), 'ملف'], [posts.filter(p => p.type === 'question' && !p.solved).length, 'سؤال مفتوح']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
+  for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+}
+
+function renderChips() {
+  let list;
+  if (view === 'finals') list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]);
+  else if (view === 'home') list = [];
+  else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
+  $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
+}
+
+function matchRow(r) {
+  if (chip && r.d !== chip) return false;
+  if (!query) return true;
+  const q = query.toLowerCase();
+  return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x).toLowerCase().includes(q);
+}
+function matchPost(p) {
+  if (chip && p.course !== chip) return false;
+  if (!query) return true;
+  return ((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (p.byName || '')).toLowerCase().includes(query.toLowerCase());
+}
+
+function myList() {
+  const rows = myRows();
+  if (!rows.length) return '<div class="empty">ما اخترت مواد للحين. دوّر مادتك في جدول الفاينل واضغط "أضف" جنب شعبتك.</div>';
+  const t = today();
+  return '<div class="mine">' + rows.map(r => '<div class="row1"><div><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + ' · شعبة ' + esc(r.x) + '</span><div class="meta"><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(fmtTime(r.s)) + ' إلى ' + esc(fmtTime(r.e)) + '</span><span>قاعة ' + esc(r.r) + '</span><span>' + esc(r.d >= t ? inDays(daysTo(r.d)) : 'انتهى') + '</span></div></div><button class="pick" aria-pressed="true" data-exam="' + esc(key(r)) + '">شيل</button></div>').join('') + '</div>' + (me ? '' : '<p class="meta">قائمتك محفوظة في هذا الجهاز بس. سجّل دخول عشان توصلها من أي جهاز.</p>');
+}
+
+function finalsView() {
+  const rows = TT.filter(matchRow);
+  if (!TT.length) return '<div class="empty">جاري تحميل الجدول…</div>';
+  if (!rows.length) return '<div class="empty">ما لقينا شي يطابق البحث. جرّب رمز المادة مثل CSPG1205.</div>';
+  const days = {};
+  for (const r of rows) ((days[r.d] ||= {})[r.c + '|' + r.s] ||= []).push(r);
+  return Object.entries(days).map(([d, groups]) => '<section class="day"><h3>' + esc(fmtDate(d)) + ' <span class="meta">' + esc(inDays(daysTo(d))) + '</span></h3><div class="grid">' +
+    Object.values(groups).map(g => '<div class="course"><h3>' + esc(g[0].n) + '</h3><div class="meta"><span class="tag">' + esc(g[0].c) + '</span><span>' + esc(fmtTime(g[0].s)) + ' إلى ' + esc(fmtTime(g[0].e)) + '</span></div><table><thead><tr><th>الشعبة</th><th>المحاضر</th><th>القاعة</th><th></th></tr></thead><tbody>' +
+      g.map(r => { const on = myExams.includes(key(r)); return '<tr><td>' + esc(r.x) + '</td><td>' + esc(r.l) + '</td><td>' + esc(r.r) + '</td><td><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف') + '</button></td></tr>'; }).join('') + '</tbody></table></div>').join('') + '</div></section>').join('');
+}
+
+const by = p => '<span>' + esc(p.byName || 'طالب') + '</span><span>' + esc(ago(p.at)) + '</span>';
+function acts(p, extra, col) {
+  let h = extra || '';
+  if (mine(p)) {
+    if (col !== 'answers' && p.type !== 'file') h += '<button class="lnk" data-edit="' + esc(p.id) + '">تعديل</button>';
+    h += '<button class="lnk del" data-del="' + esc(p.id) + '" data-col="' + (col || 'posts') + '">حذف</button>';
+  }
+  return h ? '<div class="acts">' + h + '</div>' : '';
+}
+function card(p) {
+  if (p.type === 'summary') {
+    const full = openSum === p.id;
+    return '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span>' + by(p) + '</div><h3>' + esc(p.title) + '</h3><div class="body' + (full ? '' : ' clip') + '">' + esc(p.body) + '</div>' + acts(p, '<button class="lnk" data-open="' + esc(p.id) + '">' + (full ? 'أخفِ' : 'اقرأ الملخص كامل') + '</button>') + '</article>';
+  }
+  if (p.type === 'file') {
+    const ok = /^https:\/\//i.test(p.url || '');
+    return '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span><span>رابط</span>' + by(p) + '</div><h3>' + esc(p.title) + '</h3>' + (p.body ? '<div class="body clip">' + esc(p.body) + '</div>' : '') + acts(p, ok ? '<a class="lnk" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">افتح</a>' : '') + '</article>';
+  }
+  if (p.type === 'question') {
+    const full = openQ.has(p.id), ans = answers.filter(a => a.qid === p.id).sort((a, b) => a.at - b.at);
+    let h = '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span>' + by(p) + (p.solved ? '<span class="solved">تم حلها</span>' : '') + '</div><h3>' + esc(p.title) + '</h3>' + (p.body ? '<div class="body' + (full ? '' : ' clip') + '">' + esc(p.body) + '</div>' : '');
+    if (full) h += ans.length ? ans.map(a => '<div class="ans"><div class="meta">' + by(a) + '</div><div class="body">' + esc(a.body) + '</div>' + acts(a, '', 'answers') + '</div>').join('') : '<div class="ans meta">ما في إجابات للحين.</div>';
+    let ex = '<button class="lnk" data-q="' + esc(p.id) + '">' + (full ? 'إخفاء' : 'الإجابات (' + ans.length + ')') + '</button>';
+    if (canPost()) ex += '<button class="lnk" data-answer="' + esc(p.id) + '">جاوب</button>';
+    if (me && p.by === me.uid) ex += '<button class="lnk" data-solve="' + esc(p.id) + '">' + (p.solved ? 'رجّعه مفتوح' : 'تم الحل') + '</button>';
+    return h + acts(p, ex) + '</article>';
+  }
+  const n = daysTo(p.date);
+  return '<div class="ev' + (n < 0 ? ' past' : n <= 3 ? ' soon' : '') + '"><div class="dd"><b>' + esc(toDate(p.date).getDate()) + '</b><span>' + esc(fmtDate(p.date, { month: 'short' })) + '</span></div><div><div><span class="' + (p.kind === 'exam' ? 'k-exam' : '') + '">' + esc(KINDS[p.kind] || 'موعد') + '</span> · <strong>' + esc(p.title) + '</strong></div><div class="meta"><span class="tag">' + esc(p.course) + '</span><span>' + esc(fmtDate(p.date)) + (p.time ? ' · ' + esc(fmtTime(p.time)) : '') + '</span>' + (p.place ? '<span>' + esc(p.place) + '</span>' : '') + '<span>' + esc(inDays(n)) + '</span></div>' + acts(p) + '</div></div>';
+}
+const empty = t => '<div class="empty">' + t + '</div>';
+const loadingOr = t => (!configured || ready) ? t : 'جاري التحميل…';
+
+function render() {
+  renderWho(); renderHeader(); renderChips();
+  const ab = $('#addBtn');
+  const lbl = { home: 'اسأل سؤال', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  ab.textContent = lbl; ab.hidden = !lbl;
+  let n = '';
+  if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
+  else if (fbError) n = fbError;
+  if (n) note(n); else if (!$('#notice .note.keep')) note('');
+  const m = $('#main');
+  const list = (ty, msg) => { const l = posts.filter(p => p.type === ty).filter(matchPost); return l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr(msg)); };
+  if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
+  else if (view === 'summaries') m.innerHTML = '<h2>الملخصات والشروحات</h2>' + list('summary', 'ما في ملخصات للحين. أول ملخص يكون منك؟');
+  else if (view === 'files') m.innerHTML = '<h2>الملفات</h2><p class="meta">شاركوا روابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + list('file', 'ما في ملفات للحين.');
+  else if (view === 'questions') { const l = posts.filter(p => p.type === 'question').filter(matchPost).sort((a, b) => (a.solved - b.solved) || (b.at - a.at)); m.innerHTML = '<h2>الأسئلة والأجوبة</h2>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة للحين.'))); }
+  else if (view === 'schedule') { const t = today(); const l = posts.filter(p => p.type === 'event').filter(matchPost).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); const up = l.filter(e => e.date >= t); m.innerHTML = '<h2>كويزات وتسليمات ومواعيد</h2>' + (up.length ? up.map(card).join('') : empty(loadingOr('ما في مواعيد قادمة. أضف كويز أو تسليم لمادتك.'))); }
+  else {
+    const qs = posts.filter(p => p.type === 'question' && !p.solved).filter(matchPost).slice(0, 4);
+    const ss = posts.filter(p => p.type === 'summary').filter(matchPost).slice(0, 3);
+    m.innerHTML = '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+  }
+}
+
+/* ---------- dialogs ---------- */
+const dlg = $('#dlg'), frm = $('#frm');
+let ctx = null;
+function show(html, c) { ctx = c; frm.innerHTML = html + '<p class="err" id="ferr"></p>'; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } const f = frm.querySelector('input,textarea'); if (f) f.focus(); }
+const btns = (save = 'حفظ') => '<div class="btns"><button class="add" type="submit" id="fsave">' + save + '</button><button class="ghost" type="button" data-close>إلغاء</button></div>';
+const courseIn = v => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
+
+function authForm(tab = 'in') {
+  const t = (id, l) => '<button type="button" data-tab="' + id + '" aria-pressed="' + (tab === id) + '">' + l + '</button>';
+  let h = '<div class="tabs">' + t('in', 'دخول') + t('up', 'حساب جديد') + t('reset', 'نسيت كلمة السر') + '</div>';
+  if (tab === 'up') h += '<label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname"></label>';
+  h += '<label>الإيميل<input name="email" type="email" required autocomplete="email"></label>';
+  if (tab !== 'reset') h += '<label>كلمة السر' + (tab === 'up' ? ' (8 أحرف أو أكثر)' : '') + '<input name="password" type="password" required minlength="' + (tab === 'up' ? 8 : 1) + '" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '"></label>';
+  if (tab === 'up') h += '<p class="meta" style="margin:0">إيميلك وكلمة السر يحفظها Firebase بأمان، وما يظهر إيميلك لأي طالب.</p>';
+  show(h + btns(tab === 'in' ? 'دخول' : tab === 'up' ? 'سوّ الحساب' : 'أرسل رابط'), { kind: 'auth', tab });
+}
+function profileForm() {
+  const a = account || {};
+  show('<h3>ملفي الشخصي (اختياري)</h3><label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" value="' + esc(a.username || me.displayName || '') + '"></label><label>التخصص<input name="major" maxlength="60" value="' + esc(a.major || '') + '" placeholder="مثلًا: Cyber Security"></label><label>المستوى<input name="level" maxlength="40" value="' + esc(a.level || '') + '" placeholder="مثلًا: Diploma Year 1"></label><label>نبذة<textarea name="bio" maxlength="300" style="min-height:80px">' + esc(a.bio || '') + '</textarea></label><label class="check"><input type="checkbox" name="show"' + (a.showProfile ? ' checked' : '') + '>اعرض ملفي (الاسم والتخصص والمستوى والنبذة) للطلاب. إذا ما اخترتها، يظل ملفك لك بس.</label>' + btns(), { kind: 'profile' });
+}
+function postForm(type, p) {
+  const x = p || {};
+  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد' }[type]) + '</h3>' + courseIn(x.course) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
+  if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000">' + esc(x.body) + '</textarea></label>';
+  if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
+  if (type === 'file') h += '<label>الرابط (يبدأ بـ https)<input name="url" type="url" required value="' + esc(x.url) + '" placeholder="https://drive.google.com/…"></label><label>وصف (اختياري)<textarea name="body" maxlength="1000" style="min-height:70px">' + esc(x.body) + '</textarea></label><p class="meta" style="margin:0">تأكد إن الرابط مفتوح للي معه الرابط.</p>';
+  if (type === 'event') h += '<div class="row"><label>النوع<select name="kind">' + Object.entries(KINDS).map(([k, v]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>التاريخ<input name="date" type="date" required value="' + esc(x.date) + '"></label><label>الوقت<input name="time" type="time" value="' + esc(x.time) + '"></label></div><label>المكان (اختياري)<input name="place" maxlength="60" value="' + esc(x.place) + '"></label>';
+  show(h + btns(), { kind: 'post', type, p });
+}
+
+const fail = e => {
+  const c = e && e.code || '';
+  return ({
+    'auth/email-already-in-use': 'هذا الإيميل عنده حساب. جرّب تسجيل الدخول.',
+    'auth/invalid-email': 'الإيميل مو صحيح.',
+    'auth/weak-password': 'كلمة السر ضعيفة. خلها 8 أحرف أو أكثر.',
+    'auth/invalid-credential': 'الإيميل أو كلمة السر غلط.',
+    'auth/wrong-password': 'الإيميل أو كلمة السر غلط.',
+    'auth/user-not-found': 'الإيميل أو كلمة السر غلط.',
+    'auth/too-many-requests': 'محاولات كثيرة. جرّب بعد شوي.',
+    'auth/network-request-failed': 'ما في اتصال. جرّب مرة ثانية.',
+    'permission-denied': 'ما عندك صلاحية لهذا. تأكد إنك مسجل دخول.'
+  })[c] || 'صار خطأ. جرّب مرة ثانية.';
+};
+
+async function submit() {
+  const err = $('#ferr') || {}; err.textContent = '';
+  if (!frm.reportValidity()) return;
+  const v = Object.fromEntries([...new FormData(frm).entries()].map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x]));
+  const b = $('#fsave'); b.disabled = true;
+  try {
+    if (ctx.kind === 'auth') {
+      if (ctx.tab === 'in') await fb.signInWithEmailAndPassword(fb.auth, v.email, v.password);
+      else if (ctx.tab === 'reset') { await fb.sendPasswordResetEmail(fb.auth, v.email); frm.querySelector('#ferr').outerHTML = '<p class="ok">إذا الإيميل مسجل، بيوصلك رابط تغيير كلمة السر.</p>'; b.disabled = false; return; }
+      else {
+        const cred = await fb.createUserWithEmailAndPassword(fb.auth, v.email, v.password);
+        await fb.updateProfile(cred.user, { displayName: v.username });
+        await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: Date.now() });
+        try { await fb.sendEmailVerification(cred.user); } catch (e) { }
+      }
+    } else if (ctx.kind === 'profile') {
+      const show = !!frm.querySelector('[name=show]').checked;
+      const data = { username: v.username, major: v.major || '', level: v.level || '', bio: v.bio || '' };
+      await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { ...data, showProfile: show }, { merge: true });
+      if (show) await fb.setDoc(fb.doc(fb.db, 'profiles', me.uid), { ...data, at: Date.now() });
+      else await fb.deleteDoc(fb.doc(fb.db, 'profiles', me.uid));
+      if (v.username !== me.displayName) await fb.updateProfile(me, { displayName: v.username });
+      account = { ...(account || {}), ...data, showProfile: show };
+    } else if (ctx.kind === 'post') {
+      const d = { type: ctx.type, course: v.course, title: v.title, body: v.body || '' };
+      if (ctx.type === 'file') { if (!/^https:\/\//i.test(v.url)) throw { local: 'الرابط لازم يبدأ بـ https.' }; d.url = v.url; }
+      if (ctx.type === 'event') Object.assign(d, { kind: v.kind, date: v.date, time: v.time || '', place: v.place || '' });
+      if (ctx.type === 'question') d.solved = ctx.p ? !!ctx.p.solved : false;
+      if (ctx.p) await fb.updateDoc(fb.doc(fb.db, 'posts', ctx.p.id), { ...d, edited: Date.now() });
+      else await fb.addDoc(fb.collection(fb.db, 'posts'), { ...d, by: me.uid, byName: account?.username || me.displayName || 'طالب', at: Date.now() });
+    } else if (ctx.kind === 'answer') {
+      await fb.addDoc(fb.collection(fb.db, 'answers'), { qid: ctx.qid, body: v.body, by: me.uid, byName: account?.username || me.displayName || 'طالب', at: Date.now() });
+    } else if (ctx.kind === 'del') {
+      await fb.deleteDoc(fb.doc(fb.db, ctx.col, ctx.id));
+    }
+    dlg.close(); render();
+  } catch (e) { err.textContent = e && e.local ? e.local : fail(e); b.disabled = false; }
+}
+frm.addEventListener('submit', e => { e.preventDefault(); submit(); });
+frm.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) dlg.close();
+  const t = e.target.closest('[data-tab]'); if (t) authForm(t.dataset.tab);
+});
+
+/* ---------- events ---------- */
+function route() { const h = location.hash.slice(1); view = ['finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+addEventListener('hashchange', route);
+$('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; render(); } });
+$('#addBtn').addEventListener('click', () => {
+  if (!configured) { note('الإضافة تشتغل بعد ربط الموقع بـ Firebase.'); return; }
+  if (!me) { authForm('in'); return; }
+  postForm({ home: 'question', summaries: 'summary', files: 'file', questions: 'question', schedule: 'event' }[view]);
+});
+$('#who').addEventListener('click', async e => {
+  if (e.target.id === 'inBtn') authForm('in');
+  if (e.target.id === 'profBtn') profileForm();
+  if (e.target.id === 'outBtn') { await fb.signOut(fb.auth); }
+});
+$('#main').addEventListener('click', async e => {
+  const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
+  if (d.go) { location.hash = d.go; return; }
+  if (d.exam) { toggleExam(d.exam); return; }
+  if (d.open) { openSum = openSum === d.open ? null : d.open; render(); return; }
+  if (d.q) { openQ.has(d.q) ? openQ.delete(d.q) : openQ.add(d.q); render(); return; }
+  if (d.answer) { if (!me) { authForm('in'); return; } show('<h3>إجابتك</h3><label>الإجابة<textarea name="body" required maxlength="5000"></textarea></label>' + btns(), { kind: 'answer', qid: d.answer }); return; }
+  if (d.edit) { const p = posts.find(x => x.id === d.edit); if (p) postForm(p.type, p); return; }
+  if (d.del) { show('<h3>متأكد تبي تحذفه؟</h3><p class="meta" style="margin:0">ما نقدر نرجعه بعد الحذف.</p>' + btns('احذف'), { kind: 'del', col: d.col, id: d.del }); return; }
+  if (d.solve) { const p = posts.find(x => x.id === d.solve); if (p) try { await fb.updateDoc(fb.doc(fb.db, 'posts', p.id), { solved: !p.solved }); } catch (er) { note(fail(er)); } }
+});
+
+/* ---------- start ---------- */
+route();
+fetch('timetable.json').then(r => r.json()).then(j => { TT = j; render(); }).catch(() => note('ما قدرنا نحمّل جدول الفاينل.'));
+
+if (configured) {
+  try {
+    const base = 'https://www.gstatic.com/firebasejs/' + V + '/';
+    const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+    const a = app.initializeApp(firebaseConfig);
+    fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
+    const sub = (col, set) => fb.onSnapshot(fb.query(fb.collection(fb.db, col), fb.orderBy('at', 'desc'), fb.limit(400)), s => { set(s.docs.map(x => ({ ...x.data(), id: x.id }))); ready = true; render(); }, () => { fbError = 'ما قدرنا نحمّل منشورات الطلاب. تأكد من إعدادات Firebase.'; ready = true; render(); });
+    sub('posts', l => posts = l);
+    sub('answers', l => answers = l);
+    let unsubMe = null;
+    fb.onAuthStateChanged(fb.auth, async u => {
+      me = u; account = null; admin = false;
+      if (unsubMe) { unsubMe(); unsubMe = null; }
+      if (u) {
+        try { admin = (await fb.getDoc(fb.doc(fb.db, 'admins', u.uid))).exists(); } catch (e) { }
+        unsubMe = fb.onSnapshot(fb.doc(fb.db, 'users', u.uid), async s => {
+          account = s.exists() ? s.data() : null;
+          const saved = account?.exams || [];
+          const merged = [...new Set([...saved, ...myExams])];
+          if (merged.length !== saved.length && s.exists()) { try { await fb.setDoc(fb.doc(fb.db, 'users', u.uid), { exams: merged }, { merge: true }); } catch (e) { } }
+          myExams = merged; saveLocal(); render();
+        }, () => { });
+      }
+      render();
+    });
+  } catch (e) { fbError = 'ما قدرنا نوصل لـ Firebase. تأكد من الإعدادات في firebase-config.js.'; render(); }
+}
