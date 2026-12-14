@@ -291,6 +291,7 @@ $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c
 $('#addBtn').addEventListener('click', () => {
   if (!configured) { note('الإضافة تشتغل بعد ربط الموقع بـ Firebase.'); return; }
   if (!me) { authForm('in'); return; }
+  if (view === 'news' && !admin) return;
   postForm({ home: 'question', news: 'announcement', summaries: 'summary', files: 'file', questions: 'question', schedule: 'event' }[view]);
 });
 $('#who').addEventListener('click', async e => {
@@ -323,13 +324,17 @@ if (configured) {
     const sub = (col, set) => fb.onSnapshot(fb.query(fb.collection(fb.db, col), fb.orderBy('at', 'desc'), fb.limit(400)), s => { set(s.docs.map(x => ({ ...x.data(), id: x.id }))); ready = true; render(); }, () => { fbError = 'ما قدرنا نحمّل منشورات الطلاب. تأكد من إعدادات Firebase.'; ready = true; render(); });
     sub('posts', l => posts = l);
     sub('answers', l => answers = l);
-    let unsubMe = null;
-    fb.onAuthStateChanged(fb.auth, async u => {
+    let unsubMe = null, unsubAdmin = null, gen = 0;
+    fb.onAuthStateChanged(fb.auth, u => {
+      // كل تغيير حساب يلغي اشتراكات الحساب اللي قبله، عشان ما تختلط صلاحياته وبياناته بالحساب الجديد
+      const my = ++gen;
       me = u; account = null; admin = false;
       if (unsubMe) { unsubMe(); unsubMe = null; }
+      if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
       if (u) {
-        try { admin = (await fb.getDoc(fb.doc(fb.db, 'admins', u.uid))).exists(); } catch (e) { }
+        unsubAdmin = fb.onSnapshot(fb.doc(fb.db, 'admins', u.uid), s => { if (my !== gen) return; admin = s.exists(); render(); }, () => { if (my !== gen) return; admin = false; render(); });
         unsubMe = fb.onSnapshot(fb.doc(fb.db, 'users', u.uid), async s => {
+          if (my !== gen) return;
           account = s.exists() ? s.data() : null;
           // أول دخول بحساب Google: ما عنده اسم مستخدم للحين
           if (!s.exists() && u.providerData.some(x => x.providerId === 'google.com') && !dlg.open) nameForm();
