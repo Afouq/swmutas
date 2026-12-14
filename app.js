@@ -181,11 +181,25 @@ const courseIn = v => '<label>المادة<input name="course" required maxlengt
 function authForm(tab = 'in') {
   const t = (id, l) => '<button type="button" data-tab="' + id + '" aria-pressed="' + (tab === id) + '">' + l + '</button>';
   let h = '<div class="tabs">' + t('in', 'دخول') + t('up', 'حساب جديد') + t('reset', 'نسيت كلمة السر') + '</div>';
+  if (tab !== 'reset') h += '<button type="button" class="gbtn" data-google><span aria-hidden="true">G</span> الدخول بحساب Google</button><p class="or">أو بالإيميل</p>';
   if (tab === 'up') h += '<label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname"></label>';
   h += '<label>الإيميل<input name="email" type="email" required autocomplete="email"></label>';
   if (tab !== 'reset') h += '<label>كلمة السر' + (tab === 'up' ? ' (8 أحرف أو أكثر)' : '') + '<input name="password" type="password" required minlength="' + (tab === 'up' ? 8 : 1) + '" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '"></label>';
   if (tab === 'up') h += '<p class="meta" style="margin:0">إيميلك وكلمة السر يحفظها Firebase بأمان، وما يظهر إيميلك لأي طالب.</p>';
   show(h + btns(tab === 'in' ? 'دخول' : tab === 'up' ? 'سوّ الحساب' : 'أرسل رابط'), { kind: 'auth', tab });
+}
+function nameForm() {
+  const n = (me.displayName || '').slice(0, 30);
+  show('<h3>أهلًا! اختر اسم مستخدم</h3><label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname" value="' + esc(n) + '"></label><p class="meta" style="margin:0">إيميلك ما يظهر لأي طالب.</p>' + btns('حفظ'), { kind: 'gname' });
+}
+async function googleIn() {
+  const err = $('#ferr') || {}; err.textContent = '';
+  try {
+    const cred = await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider());
+    dlg.close(); render();
+    if (!(await fb.getDoc(fb.doc(fb.db, 'users', cred.user.uid))).exists() && !dlg.open) nameForm();
+  }
+  catch (e) { if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return; err.textContent = fail(e); }
 }
 function profileForm() {
   const a = account || {};
@@ -213,6 +227,10 @@ const fail = e => {
     'auth/user-not-found': 'الإيميل أو كلمة السر غلط.',
     'auth/too-many-requests': 'محاولات كثيرة. جرّب بعد شوي.',
     'auth/network-request-failed': 'ما في اتصال. جرّب مرة ثانية.',
+    'auth/popup-blocked': 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع وجرّب مرة ثانية.',
+    'auth/operation-not-allowed': 'الدخول بـ Google مو مفعّل للحين.',
+    'auth/unauthorized-domain': 'هذا الموقع مو مضاف في Firebase.',
+    'auth/account-exists-with-different-credential': 'هذا الإيميل عنده حساب بطريقة ثانية. ادخل بالإيميل وكلمة السر.',
     'permission-denied': 'ما عندك صلاحية لهذا. تأكد إنك مسجل دخول.'
   })[c] || 'صار خطأ. جرّب مرة ثانية.';
 };
@@ -232,6 +250,9 @@ async function submit() {
         await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: Date.now() });
         try { await fb.sendEmailVerification(cred.user); } catch (e) { }
       }
+    } else if (ctx.kind === 'gname') {
+      await fb.updateProfile(me, { displayName: v.username });
+      await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: Date.now() });
     } else if (ctx.kind === 'profile') {
       const show = !!frm.querySelector('[name=show]').checked;
       const data = { username: v.username, major: v.major || '', level: v.level || '', bio: v.bio || '' };
@@ -259,6 +280,7 @@ frm.addEventListener('submit', e => { e.preventDefault(); submit(); });
 frm.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) dlg.close();
   const t = e.target.closest('[data-tab]'); if (t) authForm(t.dataset.tab);
+  if (e.target.closest('[data-google]')) googleIn();
 });
 
 /* ---------- events ---------- */
@@ -309,6 +331,8 @@ if (configured) {
         try { admin = (await fb.getDoc(fb.doc(fb.db, 'admins', u.uid))).exists(); } catch (e) { }
         unsubMe = fb.onSnapshot(fb.doc(fb.db, 'users', u.uid), async s => {
           account = s.exists() ? s.data() : null;
+          // أول دخول بحساب Google: ما عنده اسم مستخدم للحين
+          if (!s.exists() && u.providerData.some(x => x.providerId === 'google.com') && !dlg.open) nameForm();
           const saved = account?.exams || [];
           const merged = [...new Set([...saved, ...myExams])];
           if (merged.length !== saved.length && s.exists()) { try { await fb.setDoc(fb.doc(fb.db, 'users', u.uid), { exams: merged }, { merge: true }); } catch (e) { } }
