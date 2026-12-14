@@ -117,6 +117,8 @@ function acts(p, extra, col) {
   }
   return h ? '<div class="acts">' + h + '</div>' : '';
 }
+// روابط https في نص الملخص تصير قابلة للضغط (النص متنظف قبلها بـ esc)
+function linkify(t) { return t.replace(/https:\/\/[^\s<"']+/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'); }
 function card(p) {
   if (p.type === 'summary') {
     const full = openSum === p.id;
@@ -128,7 +130,7 @@ function card(p) {
   }
   if (p.type === 'question') {
     const full = openQ.has(p.id), ans = answers.filter(a => a.qid === p.id).sort((a, b) => a.at - b.at);
-    let h = '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span>' + by(p) + (p.solved ? '<span class="solved">تم حلها</span>' : '') + '</div><h3>' + esc(p.title) + '</h3>' + (p.body ? '<div class="body' + (full ? '' : ' clip') + '">' + esc(p.body) + '</div>' : '');
+    let h = '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span>' + by(p) + (p.solved ? '<span class="solved">تم حلها</span>' : '') + '</div><h3>' + esc(p.title) + '</h3>' + (p.body ? '<div class="body' + (full ? '' : ' clip') + '">' + linkify(esc(p.body)) + '</div>' : '');
     if (full) h += ans.length ? ans.map(a => '<div class="ans"><div class="meta">' + by(a) + '</div><div class="body">' + esc(a.body) + '</div>' + acts(a, '', 'answers') + '</div>').join('') : '<div class="ans meta">ما في إجابات للحين.</div>';
     let ex = '<button class="lnk" data-q="' + esc(p.id) + '">' + (full ? 'إخفاء' : 'الإجابات (' + ans.length + ')') + '</button>';
     if (canPost()) ex += '<button class="lnk" data-answer="' + esc(p.id) + '">جاوب</button>';
@@ -187,7 +189,7 @@ function profileForm() {
 function postForm(type, p) {
   const x = p || {};
   let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد' }[type]) + '</h3>' + courseIn(x.course) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
-  if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000">' + esc(x.body) + '</textarea></label>';
+  if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000" placeholder="ارفق رابط درايف الخاص بك">' + esc(x.body) + '</textarea></label>';
   if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
   if (type === 'file') h += '<label>الرابط (يبدأ بـ https)<input name="url" type="url" required value="' + esc(x.url) + '" placeholder="https://drive.google.com/…"></label><label>وصف (اختياري)<textarea name="body" maxlength="1000" style="min-height:70px">' + esc(x.body) + '</textarea></label><p class="meta" style="margin:0">تأكد إن الرابط مفتوح للي معه الرابط.</p>';
   if (type === 'event') h += '<div class="row"><label>النوع<select name="kind">' + Object.entries(KINDS).map(([k, v]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>التاريخ<input name="date" type="date" required value="' + esc(x.date) + '"></label><label>الوقت<input name="time" type="time" value="' + esc(x.time) + '"></label></div><label>المكان (اختياري)<input name="place" maxlength="60" value="' + esc(x.place) + '"></label>';
