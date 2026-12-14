@@ -73,7 +73,7 @@ function renderHeader() {
 function renderChips() {
   let list;
   if (view === 'finals') list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]);
-  else if (view === 'home') list = [];
+  else if (view === 'home' || view === 'news') list = [];
   else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
@@ -121,9 +121,10 @@ function acts(p, extra, col) {
 // روابط https في نص الملخص تصير قابلة للضغط (النص متنظف قبلها بـ esc)
 function linkify(t) { return t.replace(/https:\/\/[^\s<"']+/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'); }
 function card(p) {
+  if (p.type === 'announcement') return '<article class="item"><div class="meta"><span class="tag">إعلان</span>' + by(p) + '</div><h3>' + esc(p.title) + '</h3><div class="body">' + linkify(esc(p.body)) + '</div>' + acts(p, '') + '</article>';
   if (p.type === 'summary') {
     const full = openSum === p.id;
-    return '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span>' + by(p) + '</div><h3>' + esc(p.title) + '</h3><div class="body' + (full ? '' : ' clip') + '">' + esc(p.body) + '</div>' + acts(p, '<button class="lnk" data-open="' + esc(p.id) + '">' + (full ? 'أخفِ' : 'اقرأ الملخص كامل') + '</button>') + '</article>';
+    return '<article class="item"><div class="meta"><span class="tag">' + esc(p.course) + '</span>' + by(p) + '</div><h3>' + esc(p.title) + '</h3><div class="body' + (full ? '' : ' clip') + '">' + linkify(esc(p.body)) + '</div>' + acts(p, '<button class="lnk" data-open="' + esc(p.id) + '">' + (full ? 'أخفِ' : 'اقرأ الملخص كامل') + '</button>') + '</article>';
   }
   if (p.type === 'file') {
     const ok = /^https:\/\//i.test(p.url || '');
@@ -147,7 +148,7 @@ const loadingOr = t => (!configured || ready) ? t : 'جاري التحميل…'
 function render() {
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
-  const lbl = { home: 'اسأل سؤال', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  const lbl = { home: 'اسأل سؤال', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
   if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
@@ -156,6 +157,7 @@ function render() {
   const m = $('#main');
   const list = (ty, msg) => { const l = posts.filter(p => p.type === ty).filter(matchPost); return l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr(msg)); };
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
+  else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries') m.innerHTML = '<h2>الملخصات والشروحات</h2>' + list('summary', 'ما في ملخصات للحين. أول ملخص يكون منك؟');
   else if (view === 'files') m.innerHTML = '<h2>الملفات</h2><p class="meta">شاركوا روابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + list('file', 'ما في ملفات للحين.');
   else if (view === 'questions') { const l = posts.filter(p => p.type === 'question').filter(matchPost).sort((a, b) => (a.solved - b.solved) || (b.at - a.at)); m.innerHTML = '<h2>الأسئلة والأجوبة</h2>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة للحين.'))); }
@@ -163,7 +165,8 @@ function render() {
   else {
     const qs = posts.filter(p => p.type === 'question' && !p.solved).filter(matchPost).slice(0, 4);
     const ss = posts.filter(p => p.type === 'summary').filter(matchPost).slice(0, 3);
-    m.innerHTML = '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    const an = posts.filter(p => p.type === 'announcement').slice(0, 2);
+    m.innerHTML = (an.length ? '<h2>آخر الإعلانات</h2><div class="grid">' + an.map(card).join('') + '</div><button class="lnk" data-go="news">كل الإعلانات</button>' : '') + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
 }
 
@@ -190,8 +193,9 @@ function profileForm() {
 }
 function postForm(type, p) {
   const x = p || {};
-  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد' }[type]) + '</h3>' + courseIn(x.course) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
+  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : courseIn(x.course)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
   if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000" placeholder="ارفق رابط درايف الخاص بك">' + esc(x.body) + '</textarea></label>';
+  if (type === 'announcement') h += '<label>نص الإعلان<textarea name="body" required maxlength="5000" placeholder="تقدرين تحطين رابط يبدأ بـ https">' + esc(x.body) + '</textarea></label>';
   if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
   if (type === 'file') h += '<label>الرابط (يبدأ بـ https)<input name="url" type="url" required value="' + esc(x.url) + '" placeholder="https://drive.google.com/…"></label><label>وصف (اختياري)<textarea name="body" maxlength="1000" style="min-height:70px">' + esc(x.body) + '</textarea></label><p class="meta" style="margin:0">تأكد إن الرابط مفتوح للي معه الرابط.</p>';
   if (type === 'event') h += '<div class="row"><label>النوع<select name="kind">' + Object.entries(KINDS).map(([k, v]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>التاريخ<input name="date" type="date" required value="' + esc(x.date) + '"></label><label>الوقت<input name="time" type="time" value="' + esc(x.time) + '"></label></div><label>المكان (اختياري)<input name="place" maxlength="60" value="' + esc(x.place) + '"></label>';
@@ -237,7 +241,7 @@ async function submit() {
       if (v.username !== me.displayName) await fb.updateProfile(me, { displayName: v.username });
       account = { ...(account || {}), ...data, showProfile: show };
     } else if (ctx.kind === 'post') {
-      const d = { type: ctx.type, course: v.course, title: v.title, body: v.body || '' };
+      const d = { type: ctx.type, course: ctx.type === 'announcement' ? 'إعلان' : v.course, title: v.title, body: v.body || '' };
       if (ctx.type === 'file') { if (!/^https:\/\//i.test(v.url)) throw { local: 'الرابط لازم يبدأ بـ https.' }; d.url = v.url; }
       if (ctx.type === 'event') Object.assign(d, { kind: v.kind, date: v.date, time: v.time || '', place: v.place || '' });
       if (ctx.type === 'question') d.solved = ctx.p ? !!ctx.p.solved : false;
@@ -258,14 +262,14 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = ['finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+function route() { const h = location.hash.slice(1); view = ['news', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
 addEventListener('hashchange', route);
 $('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; render(); } });
 $('#addBtn').addEventListener('click', () => {
   if (!configured) { note('الإضافة تشتغل بعد ربط الموقع بـ Firebase.'); return; }
   if (!me) { authForm('in'); return; }
-  postForm({ home: 'question', summaries: 'summary', files: 'file', questions: 'question', schedule: 'event' }[view]);
+  postForm({ home: 'question', news: 'announcement', summaries: 'summary', files: 'file', questions: 'question', schedule: 'event' }[view]);
 });
 $('#who').addEventListener('click', async e => {
   if (e.target.id === 'inBtn') authForm('in');
