@@ -8,7 +8,7 @@ body:`
 <li>يعني هو <b>run-time error</b> (خطأ وقت التشغيل) ما قدر الـ script يتعامل معه.</li>
 <li>الـ exception هو <b>Python object</b> يمثل الخطأ.</li>
 <li>بايثون تعطينا طريقة <b>نعالج handle</b> فيها الـ exception عشان الكود يكمل بدون انقطاع. لو ما عالجناه، المفسر ما ينفذ الكود اللي بعده.</li></ul>
-<div class="box ex"><b>تشبيه</b>تسوقون والطريق مسكر فجأة (exception). بدون خطة بديلة توقفون مكانك. مع try…except عندك طريق ثاني تكملون فيه.</div>
+<div class="box ex"><b>تشبيه</b>تسوقون والطريق مسكر فجأة (exception). بدون خطة بديلة توقفون مكانك. مع try…except عندكم طريق ثاني تكملون فيه.</div>
 
 <h2>2. Syntax Error مقابل Exception <span class="sl">سلايد 3 و4</span></h2>
 <table class="stack"><thead><tr><th></th><th>Syntax Error</th><th>Exception</th></tr></thead><tbody>

@@ -52,12 +52,12 @@ print(speed)          # 100.0</code></pre>
 <table class="stack"><thead><tr><th>الميزة</th><th>الشرح</th></tr></thead><tbody>
 <tr><td><b>Simple</b></td><td>لغة بسيطة ومختصرة</td></tr>
 <tr><td><b>Easy to learn</b></td><td>سهل تبدون فيها، وقواعد كتابتها (syntax) بسيطة جدًا</td></tr>
-<tr><td><b>Free and Open Source</b></td><td>مثال على <b>FLOSS</b>: توزعون نسخ مجانًا، تقرون الكود، تعدلينه، وتستخدمون أجزاء منه في برامج مجانية جديدة</td></tr>
+<tr><td><b>Free and Open Source</b></td><td>مثال على <b>FLOSS</b>: توزعون نسخ مجانًا، تقرون الكود، تعدلونه، وتستخدمون أجزاء منه في برامج مجانية جديدة</td></tr>
 <tr><td><b>High-level</b></td><td>ما تهتمون بالتفاصيل المنخفضة مثل إدارة الذاكرة</td></tr>
 <tr><td><b>Portable</b></td><td>بسبب إنها مفتوحة المصدر، البرامج تشتغل على منصات كثيرة <b>بدون أي تغيير</b></td></tr>
 <tr><td><b>Interpreted</b></td><td>تشغلون البرنامج مباشرة من الكود. داخليًا بايثون تحول الكود لشكل وسيط اسمه <b>bytecodes</b>، ثم للغة جهازك وتشغله</td></tr>
 <tr><td><b>Object-Oriented</b></td><td>تدعم البرمجة الإجرائية procedure-oriented والكائنية object-oriented، وطريقتها في OOP أبسط من C++ و Java</td></tr>
-<tr><td><b>Extensible</b></td><td>لو تبين جزء يشتغل بسرعة كبيرة، تكتبينه بـ C أو C++ وتستخدمينه من بايثون</td></tr>
+<tr><td><b>Extensible</b></td><td>لو تبون جزء يشتغل بسرعة كبيرة، تكتبونه بـ C أو C++ وتستخدمينه من بايثون</td></tr>
 <tr><td><b>Embeddable</b></td><td>تقدرون تدمجون بايثون <b>داخل</b> برامج C/C++ عشان تعطون المستخدمين قدرة "scripting"</td></tr>
 <tr><td><b>Extensive Libraries</b></td><td>مكتبة قياسية ضخمة: regular expressions، multi-threading، قواعد بيانات، متصفح، HTML، واجهات GUI…</td></tr></tbody></table>
 <div class="box warn"><b>لا تخلطون</b>Extensible = نجيب C <b>لداخل</b> بايثون. Embeddable = نحط بايثون <b>داخل</b> C.</div>
@@ -74,7 +74,7 @@ print(speed)          # 100.0</code></pre>
 <tr><td>التفاعل</td><td>تكتبون سطر، ينفذه فورًا، ويستناك للسطر الثاني (محادثة تفاعلية)</td><td>لا</td></tr>
 <tr><td>مثال</td><td><b>Python</b></td><td><b>C و C++</b></td></tr>
 <tr><td>الناتج</td><td>ما في ملف تنفيذي</td><td>ملفات <b>.exe</b> (executable) و <b>.dll</b> (dynamic link library) في ويندوز</td></tr></tbody></table>
-<div class="box ex"><b>تشبيه من عندي</b>Interpreter = مترجم فوري في مؤتمر يترجم جملة جملة. Compiler = مترجم كتاب يترجم الكتاب كامل ويطبعه، وبعدين تقرينه متى ما تبين.</div>
+<div class="box ex"><b>تشبيه من عندي</b>Interpreter = مترجم فوري في مؤتمر يترجم جملة جملة. Compiler = مترجم كتاب يترجم الكتاب كامل ويطبعه، وبعدين تقرونه متى ما تبون.</div>
 
 <h2>8. أول برنامج: Hello World <span class="sl">سلايد 30</span></h2>
 <pre><code># program begins
@@ -87,12 +87,12 @@ print("Hello world!")
 <h2>9. بيئة البرمجة: Jupyter Notebook <span class="sl">سلايد 31 إلى 38</span></h2>
 <p>Jupyter Notebook يسمح بـ: <span class="sl">سلايد 32</span></p>
 <ul><li>إنشاء وتنفيذ برامج تفاعلية (الكود ونتيجته في مستند واحد).</li><li>تشتغلون عليه من متصفح عادي.</li><li>مشاركة مباشرة.</li><li>نص منسق.</li><li>رسوم بيانية تفاعلية بسهولة.</li></ul>
-<p><b>كيف تفتحينه:</b> Anaconda Navigator ← Jupyter Notebooks ← تفتح صفحة في المتصفح ← <b>New</b> ← <b>Python 3</b>. <span class="sl">سلايد 33 و34</span></p>
+<p><b>كيف تفتحونه:</b> Anaconda Navigator ← Jupyter Notebooks ← تفتح صفحة في المتصفح ← <b>New</b> ← <b>Python 3</b>. <span class="sl">سلايد 33 و34</span></p>
 <h3>الخلايا Cells <span class="sl">سلايد 37</span></h3>
 <p>النوتبوك سلسلة من <b>الخلايا</b>. الخلية: مربع نص متعدد الأسطر نقدر ننفذه.</p>
 <table class="stack"><thead><tr><th>النوع</th><th>الوصف</th></tr></thead><tbody>
 <tr><td><b>Code cell</b></td><td>فيها كود ينفذ، والنتيجة تطلع تحتها</td></tr>
-<tr><td><b>Markdown cell</b></td><td>نص منسق بـ Markdown، يطلع منسق مكانه لما تشغلينها</td></tr>
+<tr><td><b>Markdown cell</b></td><td>نص منسق بـ Markdown، يطلع منسق مكانه لما تشغلونها</td></tr>
 <tr><td><b>Raw cell</b></td><td>ما فيها فرق بين دخل وخرج، تبقى مثل ما هي</td></tr></tbody></table>
 <h3>نصائح <span class="sl">سلايد 38</span></h3>
 <ul><li>تشغيل خلية: <b>Shift+Enter</b> أو <b>Ctrl+Enter</b>.</li><li>تشغيل الكل: <b>Run All</b>.</li><li>تقدرون تضيفون وتحذفون وتحركون الخلايا.</li><li>أرقام الأسطر: View ← Toggle Line numbers.</li><li>يحفظ تلقائيًا كثير.</li><li>تنزيل: File ← Download As: <b>.ipynb</b> أو <b>.py</b> أو pdf أو html.</li></ul>

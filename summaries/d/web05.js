@@ -53,7 +53,7 @@ article { text-indent: 30px; }</pre>
 <li>aside مع float:right و width:250px يصير عمود جانبي على اليمين.</li>
 <li>border-radius يدور زوايا إطار main.</li>
 <li>text-indent يزيح أول سطر من الفقرة لداخل.</li></ul>
-<div class="box warn"><b>أخطاء كتابة في السلايدات</b>سلايد 25 مكتوب <code>text-ransform</code> والصحيح <b>text-transform</b>. وسلايد 26 مكتوب <code>Aside</code> و <code>Nav</code> بحرف كبير؛ المتصفح يقبلها لأن أسماء عناصر HTML ما تفرق كبير وصغير، بس الأصح تكتبينها صغيرة.</div>
+<div class="box warn"><b>أخطاء كتابة في السلايدات</b>سلايد 25 مكتوب <code>text-ransform</code> والصحيح <b>text-transform</b>. وسلايد 26 مكتوب <code>Aside</code> و <code>Nav</code> بحرف كبير؛ المتصفح يقبلها لأن أسماء عناصر HTML ما تفرق كبير وصغير، بس الأصح تكتبونها صغيرة.</div>
 <div class="box sx"><b>سلايد 28: مثال كامل</b><pre>&lt;html&gt;
 &lt;head&gt;
 &lt;style&gt;

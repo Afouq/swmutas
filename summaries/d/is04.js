@@ -4,13 +4,13 @@ body:`
 <div class="box key"><b>خريطة الفصل</b> <span class="sl">سلايد 2 إلى 4</span>
 4 أجزاء: <b>4.1</b> مفهوم البرمجة ← <b>4.2</b> تطور لغات البرمجة (Machine, Assembly, High-level، والمترجمات Compiler/Interpreter/Assembler) ← <b>4.3</b> دورة حياة تطوير البرمجيات SDLC (7 مراحل وأدوار الفريق) ← <b>4.4</b> حل المشكلات: IPO، الخوارزمية، Pseudocode، Flowchart، وهياكل التحكم الثلاثة (Sequential, Selection, Repetition) ثم 10 تمارين محلولة.<br>
 <b>Outcomes</b> <span class="sl">سلايد 3</span>: Outcome 5 = تشرحون SDLC. Outcome 6 = تصممون algorithms و flowcharts لمسائل بسيطة.<br>
-هذا الفصل نصه حفظ (تعريفات ومراحل) ونصه <b>تطبيق</b> (تكتبون IPO و pseudocode وترسمون flowchart). التطبيق هو اللي يجيب الدرجات، فحلي التمارين بيدك.</div>
+هذا الفصل نصه حفظ (تعريفات ومراحل) ونصه <b>تطبيق</b> (تكتبون IPO و pseudocode وترسمون flowchart). التطبيق هو اللي يجيب الدرجات، فحلوا التمارين بأيديكم.</div>
 
 <h1>الجزء 4.1: مفهوم البرمجة</h1>
 <h2>1. شنو البرمجة؟ <span class="sl">سلايد 6</span></h2>
 <p><b>Computer programming</b> (أو بس programming) = عملية <b>تصميم وكتابة تعليمات (code)</b> يتبعها الكمبيوتر عشان ينفذ مهام معينة أو يحل مشاكل.</p>
 <p>المبرمج يستخدم <b>programming languages</b> عشان "يكلم" الكمبيوتر ويسوي software applications أو scripts أو algorithms. هذي اللغات تعطي <b>قواعد وsyntax</b> للتعبير عن التعليمات المنطقية والحسابية بشكل يقدر الإنسان يقراه (human-readable).</p>
-<div class="box ex"><b>مثال من الحياة 🔸</b>تخيلي تكتبون وصفة كبسة لوحدة ما تعرف تطبخ أبدا. لازم كل خطوة واضحة وبالترتيب: "اغسلوا الرز، قطعوا البصل، حمسوه 3 دقايق...". الكمبيوتر مثلها بالضبط: ما يفهم إلا التعليمات الدقيقة المرتبة. الوصفة = البرنامج، واللغة اللي كتبتوا فيها = لغة البرمجة.</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b>تخيلوا تكتبون وصفة كبسة لوحدة ما تعرف تطبخ أبدا. لازم كل خطوة واضحة وبالترتيب: "اغسلوا الرز، قطعوا البصل، حمسوه 3 دقايق...". الكمبيوتر مثلها بالضبط: ما يفهم إلا التعليمات الدقيقة المرتبة. الوصفة = البرنامج، واللغة اللي كتبتوا فيها = لغة البرمجة.</div>
 
 <h2>2. خطوات البرمجة الأربع <span class="sl">سلايد 7</span></h2>
 <table class="stack"><thead><tr><th>#</th><th>الخطوة</th><th>شنو تعني</th></tr></thead><tbody>
@@ -51,7 +51,7 @@ body:`
 <tr><td>الناتج</td><td>ملف تنفيذي (executable file) محفوظ يشتغل مباشرة على نظام التشغيل</td><td><b>ما يطلع</b> ملف machine code منفصل</td></tr>
 <tr><td>المراحل / الاستخدام</td><td>مراحل: lexical analysis، syntax analysis، semantic analysis، code optimization، code generation</td><td>يستخدم لما يكون التطوير السريع والـ debugging مهم، لأنه يخليك تجربون وتعدلون الكود بشكل تفاعلي</td></tr>
 <tr><td>أمثلة (حسب السلايد)</td><td>C, C++, C#, Cobol, Fortran</td><td>Java, Perl, Python, Ruby</td></tr></tbody></table>
-<div class="box ex"><b>مثال من الحياة 🔸</b><b>Compiler</b> = مترجم يترجم كتاب كامل ويطبعه، بعدين تقرينه بدون المترجم. <b>Interpreter</b> = مترجم فوري في مؤتمر: يسمع جملة ويترجمها فورا، وكل مرة تبين تسمعون لازم يكون موجود.</div>
+<div class="box ex"><b>مثال من الحياة 🔸</b><b>Compiler</b> = مترجم يترجم كتاب كامل ويطبعه، بعدين تقرونه بدون المترجم. <b>Interpreter</b> = مترجم فوري في مؤتمر: يسمع جملة ويترجمها فورا، وكل مرة تبون تسمعون لازم يكون موجود.</div>
 <div class="box warn"><b>ملاحظة 🔸</b>السلايد يحط Java مع اللغات interpreted. في الواقع Java تتحول أول لـ bytecode بـ compiler، وبعدين الـ JVM يشغلها. في الامتحان اعتمدوا على كلام السلايد: Java, Perl, Python, Ruby = interpreted.</div>
 
 <h2>9. الصورة الكاملة: من مشكلة لبرنامج <span class="sl">سلايد 20</span></h2>
@@ -124,7 +124,7 @@ body:`
 <li>نحدد العمليات (حسابات رياضية، تحليل منطقي...).</li>
 <li>في التحليل نستخدم IPO <b>بدون</b> ما نفكر في هياكل التحكم (control structures).</li></ul>
 <p><b>Variable name</b> <span class="sl">37</span> = اسم نعطيه لمكان في ذاكرة الكمبيوتر نخزن فيه قيمة نستخدمها ونعدل عليها في البرنامج. القيمة ممكن تتغير بس العملية على المتغير تظل نفسها. لازم نختار اسم يدل على المعلومة اللي فيه (مثلا <code>Sum</code> مو <code>x</code>).</p>
-<table class="stack"><thead><tr><th>الجزء</th><th>كيف تعرفينه من نص السؤال <span class="sl">38</span></th></tr></thead><tbody>
+<table class="stack"><thead><tr><th>الجزء</th><th>كيف تعرفونه من نص السؤال <span class="sl">38</span></th></tr></thead><tbody>
 <tr><td><b>Input</b></td><td>كلمات: <b>Enter, Read, Get, Accept</b></td></tr>
 <tr><td><b>Output</b></td><td>كلمات: <b>Display, Print, Write</b></td></tr>
 <tr><td><b>Process</b></td><td>أفعال (action words)، أو assignment بعلامة <b>=</b>، أو comparison operators للتحليل المنطقي</td></tr></tbody></table>
@@ -200,7 +200,7 @@ N+1. End</pre></div>
 3. Total = A + B + C
 4. Average = Total / 3
 5. Print Total, Average
-6. Stop</pre>الكتاب يقول Read و Print ممكن تنكتب كخطوات منفصلة لو تبين. Flowchart: ⬭ Start ← ▱ Read A, B, C ← ▭ Total = A+B+C ← ▭ Average = Total/3 ← ▱ Print Total, Average ← ⬭ Stop.</div>
+6. Stop</pre>الكتاب يقول Read و Print ممكن تنكتب كخطوات منفصلة لو تبون. Flowchart: ⬭ Start ← ▱ Read A, B, C ← ▭ Total = A+B+C ← ▭ Average = Total/3 ← ▱ Print Total, Average ← ⬭ Stop.</div>
 <div class="box ex"><b>3) Accept 2 numbers and perform the four basic operations 📘</b><table class="stack"><thead><tr><th>Input</th><th>Process</th><th>Output</th></tr></thead><tbody><tr><td>N1, N2</td><td>Sum = N1 + N2<br>Product = N1 * N2<br>Difference = N1 - N2<br>Quotient = N1 / N2</td><td>Sum, Product, Difference, Quotient</td></tr></tbody></table><pre>1. Start
 2. Read N1, N2
 3. Sum = N1 + N2
@@ -361,7 +361,7 @@ Until (Condition)</pre></td></tr>
       Message = "Negative"
    Endif
 4. Display Message
-5. Stop</pre>Flowchart: ⬭ Start ← ▱ Read Num ← ◇ Num >= 0? ← True: ▱ Display "Positive" / False: ▱ Display "Negative" ← يلتقون ← ⬭ Stop.<br>ملاحظة: الصفر رياضيا لا موجب ولا سالب. لو تبين دقة أكثر: <code>If Num > 0 ← Positive, Else If Num &lt; 0 ← Negative, Else ← Zero</code>.</div>
+5. Stop</pre>Flowchart: ⬭ Start ← ▱ Read Num ← ◇ Num >= 0? ← True: ▱ Display "Positive" / False: ▱ Display "Negative" ← يلتقون ← ⬭ Stop.<br>ملاحظة: الصفر رياضيا لا موجب ولا سالب. لو تبون دقة أكثر: <code>If Num > 0 ← Positive, Else If Num &lt; 0 ← Negative, Else ← Zero</code>.</div>
 <div class="box sx"><b>Q#6: صححوا الخوارزمية لطباعة الأصغر من عددين (سلايد 81 و82)</b>الخوارزمية الغلط:<pre>Step 1: read three numbers
         Read a, b, c
 Step 2: Start

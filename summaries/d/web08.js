@@ -34,7 +34,7 @@ body:`
 <pre>table, th, td { border: solid 1px black; }</pre>
 <p>المشكلة: كل خلية لها إطار خاص فتطلع <b>حدود مزدوجة (double borders)</b>. الحل:</p>
 <pre>table { border-collapse: collapse; }</pre>
-<p><b>border-collapse: collapse</b> يدمج الحدود في خط واحد. 🔸 السلايد يحطها على table, th, td مع بعض، ويكفي تحطينها على table.</p>
+<p><b>border-collapse: collapse</b> يدمج الحدود في خط واحد. 🔸 السلايد يحطها على table, th, td مع بعض، ويكفي تحطونها على table.</p>
 
 <h1>8.3 العرض والارتفاع والمحاذاة <span class="sl">سلايد 7 إلى 9</span></h1>
 <pre>table { width: 100%; }

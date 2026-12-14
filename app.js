@@ -22,7 +22,7 @@ const toDate = ds => { const [y, m, d] = String(ds).split('-').map(Number); retu
 const daysTo = ds => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((toDate(ds) - t) / 864e5); };
 const fmtDate = (ds, o) => { try { return toDate(ds).toLocaleDateString('ar-OM-u-nu-latn', o || { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ds; } };
 const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
-const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باجر' : n === 2 ? 'بعد يومين' : n < 0 ? 'انتهى' : 'بعد ' + n + ' يوم';
+const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باكر' : n === 2 ? 'بعد يومين' : n < 0 ? 'انتهى' : 'بعد ' + n + ' يوم';
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة'; const d = Math.round(h / 24); return d < 30 ? 'قبل ' + d + ' يوم' : new Date(ts).toLocaleDateString('ar-OM-u-nu-latn'); };
 const key = r => r.c + '|' + r.x + '|' + r.d;
 const canPost = () => !!(fb && me);
@@ -61,7 +61,7 @@ function renderHeader() {
     c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(fmtTime(r.s)) + ' · قاعة ' + esc(r.r) + '</div>';
   } else if (TT.length) {
     const first = TT.find(r => r.d >= t);
-    if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم' : '') + '</div><div class="d">اختر موادك من جدول الفاينل عشان يحسب لك أقرب اختبار.</div>'; }
+    if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم' : '') + '</div><div class="d">اختاروا موادكم من جدول الفاينل عشان يحسب لكم أقرب اختبار.</div>'; }
     else c.innerHTML = '<small>الفاينل</small><div class="t">خلص جدول الفاينل. بالتوفيق!</div>';
   } else c.innerHTML = '<small>أقرب اختبار</small><div class="t">جاري التحميل…</div>';
   if (!mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
@@ -95,13 +95,13 @@ function myList() {
   const rows = myRows();
   if (!rows.length) return '<div class="empty">ما اخترت مواد للحين. دوّر مادتك في جدول الفاينل واضغط "أضف" جنب شعبتك.</div>';
   const t = today();
-  return '<div class="mine">' + rows.map(r => '<div class="row1"><div><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + ' · شعبة ' + esc(r.x) + '</span><div class="meta"><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(fmtTime(r.s)) + ' إلى ' + esc(fmtTime(r.e)) + '</span><span>قاعة ' + esc(r.r) + '</span><span>' + esc(r.d >= t ? inDays(daysTo(r.d)) : 'انتهى') + '</span></div></div><button class="pick" aria-pressed="true" data-exam="' + esc(key(r)) + '">شيل</button></div>').join('') + '</div>' + (me ? '' : '<p class="meta">قائمتك محفوظة في هذا الجهاز بس. سجّل دخول عشان توصلها من أي جهاز.</p>');
+  return '<div class="mine">' + rows.map(r => '<div class="row1"><div><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + ' · شعبة ' + esc(r.x) + '</span><div class="meta"><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(fmtTime(r.s)) + ' إلى ' + esc(fmtTime(r.e)) + '</span><span>قاعة ' + esc(r.r) + '</span><span>' + esc(r.d >= t ? inDays(daysTo(r.d)) : 'انتهى') + '</span></div></div><button class="pick" aria-pressed="true" data-exam="' + esc(key(r)) + '">شيل</button></div>').join('') + '</div>' + (me ? '' : '<p class="meta">قائمتك محفوظة في هذا الجهاز بس. سجّلوا دخول عشان توصلون لها من أي جهاز.</p>');
 }
 
 function finalsView() {
   const rows = TT.filter(matchRow);
   if (!TT.length) return '<div class="empty">جاري تحميل الجدول…</div>';
-  if (!rows.length) return '<div class="empty">ما لقينا شي يطابق البحث. جرّب رمز المادة مثل CSPG1205.</div>';
+  if (!rows.length) return '<div class="empty">ما لقينا شي يطابق البحث. جرّبوا رمز المادة مثل CSPG1205.</div>';
   const days = {};
   for (const r of rows) ((days[r.d] ||= {})[r.c + '|' + r.s] ||= []).push(r);
   return Object.entries(days).map(([d, groups]) => '<section class="day"><h3>' + esc(fmtDate(d)) + ' <span class="meta">' + esc(inDays(daysTo(d))) + '</span></h3><div class="grid">' +
@@ -174,10 +174,11 @@ function render() {
 /* ---------- study plan ---------- */
 // محاضرات المواد اللي لها شروحات في الموقع، بنفس ترتيب المقرر
 const UNITS = {
-  CSSY1208: { sid: 'sec', u: [['l01', 'المحاضرة 1: ما هو أمن المعلومات؟'], ['l02', 'المحاضرة 2: التعريف والمصادقة'], ['l03', 'المحاضرة 3: التحكم في الوصول'], ['l04', 'المحاضرة 4: التدقيق والمساءلة'], ['l05', 'المحاضرة 5: التشفير'], ['l06', 'المحاضرة 6: أمن العمليات OPSEC'], ['l07', 'المحاضرة 7: أمن العنصر البشري'], ['l08', 'المحاضرة 8: أمن الشبكات والأمن المادي'], ['l09', 'المحاضرة 9: أمن نظام التشغيل والتطبيقات'], ['l10', 'المحاضرة 10: أمن الجوال وإنترنت الأشياء'], ['labs', 'اللابات 1 إلى 11']] },
-  CSPG1205: { sid: 'prog', u: [['t01', 'Topic 1: مقدمة في البرمجة وبايثون'], ['t02', 'Topic 2: المتغيرات والتعابير'], ['t03', 'Topic 3: التنفيذ الشرطي (if)'], ['t04', 'Topic 4: التكرار (Loops)'], ['t05', 'Topic 5: الدوال (Functions)'], ['t06', 'Topic 6: Lambda و Recursion'], ['t07l', 'Topic 7: القوائم (Lists)'], ['t07d', 'Topic 7: القاموس (Dictionary)'], ['t07s', 'Topic 7: المجموعات (Sets)'], ['t08', 'Topic 8: النصوص (Strings)'], ['t09', 'Topic 9: معالجة الأخطاء'], ['t10', 'Topic 10: الملفات (Files)'], ['t11', 'Topic 11: Modules و Packages']] },
-  CSCM1101: { sid: 'is', u: [['c1', 'الفصل 1: الحوسبة ونظم المعلومات'], ['c2', 'الفصل 2: نظم المعلومات في المنظمات'], ['c3', 'الفصل 3: الأنظمة العددية والبوابات المنطقية'], ['c4', 'الفصل 4: حل المشكلات ومنطق البرمجة']] },
-  CSWD1103: { sid: 'web', u: [['c2', 'الشابتر 2: البداية مع HTML5'], ['c3', 'الشابتر 3: الصور والروابط والقوائم'], ['c4', 'الشابتر 4: CSS'], ['c5', 'الشابتر 5: عناصر HTML5 الجديدة'], ['c6', 'الشابتر 6: الفيديو والصوت'], ['c7', 'الشابتر 7: التصميم المتجاوب'], ['c8', 'الشابتر 8: الجداول'], ['c9', 'الشابتر 9: النماذج Forms'], ['c10', 'الشابتر 10: iframe'], ['c11', 'الشابتر 11: مقدمة في JavaScript'], ['c12', 'الشابتر 12: الدوال والأحداث في JavaScript']] }
+  CSOP1207: { sid: 'os', u: [['c1', 'Chapter 1: Introduction to Operating Systems and its Architecture'], ['c2', 'Chapter 2: Introduction to Linux'], ['c3', 'Chapter 3: Process Management'], ['c4', 'Chapter 4: CPU Scheduling'], ['c5', 'Chapter 5: Deadlock'], ['c6', 'Chapter 6: Memory Management'], ['c7', 'Chapter 7: Storage Management'], ['c8', 'Chapter 8: Windows Server Programming'], ['c9', 'Chapter 9: Protection']] },
+  CSSY1208: { sid: 'sec', u: [['l01', 'Lecture 1: What is Information Security?'], ['l02', 'Lecture 2: Identification and Authentication'], ['l03', 'Lecture 3: Authorization and Access Controls'], ['l04', 'Lecture 4: Auditing and Accountability'], ['l05', 'Lecture 5: Cryptography'], ['l06', 'Lecture 6: Operations Security'], ['l07', 'Lecture 7: Human Element Security'], ['l08', 'Lecture 8: Network & Physical Security'], ['l09', 'Lecture 9: OS & Application Security'], ['l10', 'Lecture 10: Mobile, Embedded & IoT Security'], ['labs', 'Labs 1–11']] },
+  CSPG1205: { sid: 'prog', u: [['t01', 'Topic 1: Introduction'], ['t02', 'Topic 2: Variables, Expressions & Statements'], ['t03', 'Topic 3: Conditional Execution'], ['t04', 'Topic 4: Iteration'], ['t05', 'Topic 5: Functions'], ['t06', 'Topic 6: Advanced Functions'], ['t07l', 'Topic 7: Lists'], ['t07d', 'Topic 7: Dictionary'], ['t07s', 'Topic 7: Sets'], ['t08', 'Topic 8: Strings and Regular Expressions'], ['t09', 'Topic 9: Exception Handling'], ['t10', 'Topic 10: File Handling'], ['t11', 'Topic 11: Modules and Packages']] },
+  CSCM1101: { sid: 'is', u: [['c1', 'Chapter 1: Overview of Computing and Information Systems'], ['c2', 'Chapter 2: Information Systems in Organizations'], ['c3', 'Chapter 3: Understanding Data'], ['c4', 'Chapter 4: Understanding Problem Solving and Programming Logic']] },
+  CSWD1103: { sid: 'web', u: [['c2', 'Chapter 2: Getting started with HTML5'], ['c3', 'Chapter 3: Enhancing website with Image, Link and List'], ['c4', 'Chapter 4: Applying CSS styles to web pages'], ['c5', 'Chapter 5: HTML5 New Elements'], ['c6', 'Chapter 6: HTML Media'], ['c7', 'Chapter 7: Responsive Design'], ['c8', 'Chapter 8: HTML Tables'], ['c9', 'Chapter 9: HTML Forms'], ['c10', 'Chapter 10: HTML iframes'], ['c11', 'Chapter 11: Introduction to JavaScript'], ['c12', 'Chapter 12: JavaScript Functions, Events and Forms']] }
 };
 const PK = 'utas-plan';
 // مستوى الفهم: الأضعف ياخذ جلسات أكثر ويبدأ بدري، والأقوى مراجعة أخف
@@ -258,7 +259,7 @@ function planView() {
   h += '<section class="pstep"><button class="add pgo" data-planshow>📅 اعرض الجدول</button></section>';
   if (!planCfg.shown) return h + '</div>';
   const units = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u').length, 0), studyN = p.days.filter(d => d.it.some(i => i.k === 'u')).length;
-  h += '<div id="pres"><h2>جدولكم</h2><p class="meta">' + units + ' جلسة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
+  h += '<div id="pres"><div class="phead"><h2>جدولكم</h2><button class="add" data-planpdf>⬇️ تنزيل PDF</button></div><p class="meta">' + units + ' جلسة على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
   for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة). زيدوا جلسة في اليوم، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
   const shown = planAll ? p.days : p.days.slice(0, 7);
   h += '<div class="pdays">' + shown.map(dy => {
@@ -269,6 +270,31 @@ function planView() {
   }).join('') + '</div>';
   if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
   return h + '</div></div>';
+}
+/* ---------- plan PDF (print layout; browsers save it as PDF with Arabic shaped correctly) ---------- */
+function planPrintHTML() {
+  const p = makePlan(); if (!p) return '';
+  const rows = p.days.map(dy => {
+    const li = dy.it.map(i => i.k === 'exam' ? '<li class="pex">اختبار ' + esc(i.x.name) + ' (' + esc(i.x.c) + ')</li>'
+      : i.k === 'rev' ? '<li class="prev">مراجعة شاملة لـ ' + esc(i.x.name) + '</li>'
+      : '<li><b dir="ltr">' + esc(i.x.c) + '</b> ' + esc(i.u.l) + '</li>').join('');
+    return '<tr><td class="pd">' + esc(fmtDate(dy.d)) + '</td><td><ul>' + (li || '<li class="rest">يوم خفيف: راحة أو تسميع سريع</li>') + '</ul></td></tr>';
+  }).join('');
+  const cs = [...p.C].sort((a, b) => a.d.localeCompare(b.d)).map(x => '<tr><td dir="ltr">' + esc(x.c) + '</td><td>' + esc(x.name) + '</td><td>' + esc(fmtDate(x.d, { weekday: 'long', day: 'numeric', month: 'long' })) + '</td><td>' + LV[x.lv] + '</td></tr>').join('');
+  return '<h1>خطة المذاكرة</h1><p class="pm">ملتقى طلاب UTAS · ' + p.spd + ' جلسة في اليوم · تاريخ الإنشاء ' + esc(fmtDate(today(), { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
+    '<h2>المواد والاختبارات</h2><table><thead><tr><th>الرمز</th><th>المادة</th><th>يوم الاختبار</th><th>مستوى الفهم</th></tr></thead><tbody>' + cs + '</tbody></table>' +
+    p.late.map(x => '<p class="pn">الوقت ما يكفي لكل ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة).</p>').join('') +
+    '<h2>الجدول يوم بيوم</h2><table class="pt"><thead><tr><th>اليوم</th><th>المذاكرة</th></tr></thead><tbody>' + rows + '</tbody></table><p class="pm">بالتوفيق في الاختبارات 🍀</p>';
+}
+function printPlan() {
+  let el = document.getElementById('printplan');
+  if (!el) { el = document.createElement('div'); el.id = 'printplan'; el.setAttribute('dir', 'rtl'); document.body.appendChild(el); }
+  el.innerHTML = planPrintHTML();
+  const old = document.title; document.title = 'خطة-المذاكرة';
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); document.title = old; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
 }
 /* ---------- dialogs ---------- */
 const dlg = $('#dlg'), frm = $('#frm');
@@ -291,7 +317,7 @@ function authForm(tab = 'in') {
 }
 function nameForm() {
   const n = (me.displayName || '').slice(0, 30);
-  show('<h3>أهلًا! اختر اسم مستخدم</h3><label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname" value="' + esc(n) + '"></label><p class="meta" style="margin:0">إيميلك ما يظهر لأي طالب.</p>' + btns('حفظ'), { kind: 'gname' });
+  show('<h3>أهلًا! اختاروا اسم مستخدم</h3><label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname" value="' + esc(n) + '"></label><p class="meta" style="margin:0">إيميلك ما يظهر لأي طالب.</p>' + btns('حفظ'), { kind: 'gname' });
 }
 async function googleIn() {
   const err = $('#ferr') || {}; err.textContent = '';
@@ -310,9 +336,9 @@ function postForm(type, p) {
   const x = p || {};
   let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : courseIn(x.course, type)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
   if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000" placeholder="ارفق رابط درايف الخاص بك">' + esc(x.body) + '</textarea></label>';
-  if (type === 'announcement') h += '<label>نص الإعلان<textarea name="body" required maxlength="5000" placeholder="تقدرين تحطين رابط يبدأ بـ https">' + esc(x.body) + '</textarea></label>';
+  if (type === 'announcement') h += '<label>نص الإعلان<textarea name="body" required maxlength="5000" placeholder="تقدرون تحطون رابط يبدأ بـ https">' + esc(x.body) + '</textarea></label>';
   if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
-  if (type === 'file') h += '<label>الرابط (يبدأ بـ https)<input name="url" type="url" required value="' + esc(x.url) + '" placeholder="https://drive.google.com/…"></label><label>وصف (اختياري)<textarea name="body" maxlength="1000" style="min-height:70px">' + esc(x.body) + '</textarea></label><p class="meta" style="margin:0">تأكد إن الرابط مفتوح للي معه الرابط.</p>';
+  if (type === 'file') h += '<label>الرابط (يبدأ بـ https)<input name="url" type="url" required value="' + esc(x.url) + '" placeholder="https://drive.google.com/…"></label><label>وصف (اختياري)<textarea name="body" maxlength="1000" style="min-height:70px">' + esc(x.body) + '</textarea></label><p class="meta" style="margin:0">تأكدوا إن الرابط مفتوح للي معه الرابط.</p>';
   if (type === 'event') h += '<div class="row"><label>النوع<select name="kind">' + Object.entries(KINDS).map(([k, v]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>التاريخ<input name="date" type="date" required value="' + esc(x.date) + '"></label><label>الوقت<input name="time" type="time" value="' + esc(x.time) + '"></label></div><label>المكان (اختياري)<input name="place" maxlength="60" value="' + esc(x.place) + '"></label>';
   show(h + btns(), { kind: 'post', type, p });
 }
@@ -320,20 +346,20 @@ function postForm(type, p) {
 const fail = e => {
   const c = e && e.code || '';
   return ({
-    'auth/email-already-in-use': 'هذا الإيميل عنده حساب. جرّب تسجيل الدخول.',
+    'auth/email-already-in-use': 'هذا الإيميل عنده حساب. جرّبوا تسجيل الدخول.',
     'auth/invalid-email': 'الإيميل مو صحيح.',
     'auth/weak-password': 'كلمة السر ضعيفة. خلها 8 أحرف أو أكثر.',
     'auth/invalid-credential': 'الإيميل أو كلمة السر غلط.',
     'auth/wrong-password': 'الإيميل أو كلمة السر غلط.',
     'auth/user-not-found': 'الإيميل أو كلمة السر غلط.',
-    'auth/too-many-requests': 'محاولات كثيرة. جرّب بعد شوي.',
-    'auth/network-request-failed': 'ما في اتصال. جرّب مرة ثانية.',
-    'auth/popup-blocked': 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع وجرّب مرة ثانية.',
+    'auth/too-many-requests': 'محاولات كثيرة. جرّبوا بعد شوي.',
+    'auth/network-request-failed': 'ما في اتصال. جرّبوا مرة ثانية.',
+    'auth/popup-blocked': 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع وجرّبوا مرة ثانية.',
     'auth/operation-not-allowed': 'الدخول بـ Google مو مفعّل للحين.',
     'auth/unauthorized-domain': 'هذا الموقع مو مضاف في Firebase.',
-    'auth/account-exists-with-different-credential': 'هذا الإيميل عنده حساب بطريقة ثانية. ادخل بالإيميل وكلمة السر.',
-    'permission-denied': 'ما عندك صلاحية لهذا. تأكد إنك مسجل دخول.'
-  })[c] || 'صار خطأ. جرّب مرة ثانية.';
+    'auth/account-exists-with-different-credential': 'هذا الإيميل عنده حساب بطريقة ثانية. ادخلوا بالإيميل وكلمة السر.',
+    'permission-denied': 'ما عندكم صلاحية لهذا. تأكدوا إنكم مسجلين دخول.'
+  })[c] || 'صار خطأ. جرّبوا مرة ثانية.';
 };
 
 async function submit() {
@@ -404,6 +430,7 @@ $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.go) { location.hash = d.go; return; }
   if (d.spd) { planCfg.spd = +d.spd; savePlan(); render(); return; }
+  if ('planpdf' in d) { printPlan(); return; }
   if ('planall' in d) { planAll = !planAll; render(); return; }
   if ('planshow' in d) { planCfg.shown = true; savePlan(); render(); const r = $('#pres'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.exam) { toggleExam(d.exam); return; }
@@ -411,7 +438,7 @@ $('#main').addEventListener('click', async e => {
   if (d.q) { openQ.has(d.q) ? openQ.delete(d.q) : openQ.add(d.q); render(); return; }
   if (d.answer) { if (!me) { authForm('in'); return; } show('<h3>إجابتك</h3><label>الإجابة<textarea name="body" required maxlength="5000"></textarea></label>' + btns(), { kind: 'answer', qid: d.answer }); return; }
   if (d.edit) { const p = posts.find(x => x.id === d.edit); if (p) postForm(p.type, p); return; }
-  if (d.del) { show('<h3>متأكد تبي تحذفه؟</h3><p class="meta" style="margin:0">ما نقدر نرجعه بعد الحذف.</p>' + btns('احذف'), { kind: 'del', col: d.col, id: d.del }); return; }
+  if (d.del) { show('<h3>متأكدين تبون تحذفونه؟</h3><p class="meta" style="margin:0">ما نقدر نرجعه بعد الحذف.</p>' + btns('احذف'), { kind: 'del', col: d.col, id: d.del }); return; }
   if (d.solve) { const p = posts.find(x => x.id === d.solve); if (p) try { await fb.updateDoc(fb.doc(fb.db, 'posts', p.id), { solved: !p.solved }); } catch (er) { note(fail(er)); } }
 });
 
@@ -428,7 +455,7 @@ if (configured) {
     const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
     const a = app.initializeApp(firebaseConfig);
     fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
-    const sub = (col, set) => fb.onSnapshot(fb.query(fb.collection(fb.db, col), fb.orderBy('at', 'desc'), fb.limit(400)), s => { set(s.docs.map(x => ({ ...x.data(), id: x.id }))); ready = true; render(); }, () => { fbError = 'ما قدرنا نحمّل منشورات الطلاب. تأكد من إعدادات Firebase.'; ready = true; render(); });
+    const sub = (col, set) => fb.onSnapshot(fb.query(fb.collection(fb.db, col), fb.orderBy('at', 'desc'), fb.limit(400)), s => { set(s.docs.map(x => ({ ...x.data(), id: x.id }))); ready = true; render(); }, () => { fbError = 'ما قدرنا نحمّل منشورات الطلاب. تأكدوا من إعدادات Firebase.'; ready = true; render(); });
     sub('posts', l => posts = l);
     sub('answers', l => answers = l);
     let unsubMe = null, unsubAdmin = null, gen = 0;
@@ -454,5 +481,5 @@ if (configured) {
       }
       render();
     });
-  } catch (e) { fbError = 'ما قدرنا نوصل لـ Firebase. تأكد من الإعدادات في firebase-config.js.'; render(); }
+  } catch (e) { fbError = 'ما قدرنا نوصل لـ Firebase. تأكدوا من الإعدادات في firebase-config.js.'; render(); }
 }

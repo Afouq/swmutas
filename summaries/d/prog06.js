@@ -4,7 +4,7 @@ body:`
 <h2>1. الدالة المجهولة Anonymous (Lambda) <span class="sl">سلايد 2 إلى 12</span></h2>
 <p>دالة <b>سريعة وبسيطة وبسطر واحد</b>. تتعرف <b>بدون اسم</b> بكلمة <code>lambda</code>. تاخذ <b>أي عدد من الـ arguments</b> بس لها <b>expression واحد بس</b>.</p>
 <pre><code>lambda arguments : expression</code></pre>
-<div class="box key"><b>كيف تقرينها</b><code>lambda t: t*t</code> = "دالة تاخذ t وترجع t*t". ما فيها <code>return</code> ولا <code>def</code>، الـ expression نفسه هو اللي يرجع.</div>
+<div class="box key"><b>كيف تقرونها</b><code>lambda t: t*t</code> = "دالة تاخذ t وترجع t*t". ما فيها <code>return</code> ولا <code>def</code>، الـ expression نفسه هو اللي يرجع.</div>
 <div class="box sx"><b>سلايد 3</b>
 <pre><code>#lambda function
 square= lambda t: t*t

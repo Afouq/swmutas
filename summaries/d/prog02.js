@@ -57,7 +57,7 @@ of characters')</code></pre>
 <h2>2. المتغيرات Variables <span class="sl">سلايد 16 إلى 24</span></h2>
 <ul><li><b>المتغير variable</b> أو <b>identifier</b>: <b>اسم يشير لقيمة</b>.</li>
 <li>هو جزء من ذاكرة الكمبيوتر نخزن فيه معلومة.</li>
-<li>تخيليه <b>صندوق عليه ملصق label</b>: الملصق يخليك ترجعون للصندوق بعدين.</li>
+<li>تخيلوه <b>صندوق عليه ملصق label</b>: الملصق يخليك ترجعون للصندوق بعدين.</li>
 <li>قيمته ممكن <b>تتغير</b> (عشان كذا اسمه variable).</li>
 <li>في بايثون <b>ما نحتاج declaration</b> (تعريف النوع مسبقًا). <span class="sl">سلايد 18</span></li></ul>
 <p><b>جملة الإسناد assignment statement</b> تسوي متغير جديد وتعطيه قيمة: <span class="sl">سلايد 19</span></p>
@@ -243,7 +243,7 @@ print("Hello", name, "! Your age is", age, "years")
 # Hello Hilal ! Your age is 21 years   ← الفاصلة تحط مسافة بين القيم</code></pre>
 <p><b>الإخراج المنسق formatted output (f-string)</b> <span class="sl">سلايد 75</span>: حطوا <code>f</code> قبل النص، والمتغيرات بين <code>{}</code>:</p>
 <pre><code>print(f"Hello {name} ! Your age is {age} years")</code></pre>
-<p><b>الطباعة على نفس السطر</b> <span class="sl">سلايد 76 و77</span>: <code>print()</code> افتراضيًا تنتهي بـ <code>end='\\n'</code> (سطر جديد). تقدرون تغيرينها:</p>
+<p><b>الطباعة على نفس السطر</b> <span class="sl">سلايد 76 و77</span>: <code>print()</code> افتراضيًا تنتهي بـ <code>end='\\n'</code> (سطر جديد). تقدرون تغيرونها:</p>
 <pre><code>print("Hello", end='\\n')    # Hello
 print("World")              # World   (سطرين)
 

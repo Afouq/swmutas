@@ -14,7 +14,7 @@ body:`
 <p><b>INFORMATION</b> = بيانات <b>انتظمت</b> فصار لها <b>معنى وقيمة</b> عند المستلم. هي <b>نتيجة معالجة البيانات</b>، غالبًا بالكمبيوتر.</p>
 <table class="stack"><thead><tr><th>Data</th><th>Information</th></tr></thead><tbody>
 <tr><td>3,6,9,12</td><td>أول أربع نتائج في جدول الضرب 3</td></tr>
-<tr><td>camel, cows, goats, donkeys</td><td>حيوانات تلقينها في جبال ظفار</td></tr>
+<tr><td>camel, cows, goats, donkeys</td><td>حيوانات تلقونها في جبال ظفار</td></tr>
 <tr><td>161.2, 175.3 ...</td><td>أطوال طلاب في صف بالسنتيمتر</td></tr></tbody></table>
 <div class="box key"><b>المعادلة</b> <span class="sl">سلايد 11</span><b>Data + Meaning = Information</b><br>البيانات لحالها ما لها معنى؛ تصير معلومات لما <b>تنفسر (interpreted)</b>.</div>
 

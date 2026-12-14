@@ -5,7 +5,7 @@ body:`
 ثلاث كلمات تتكرر في المادة كلها: <b>Identification</b> ثم <b>Authentication</b> ثم <b>Authorization</b>. وبعدها: المصادقة متعددة العوامل، المصادقة المتبادلة، كلمات المرور، والبصمات الحيوية Biometrics.</div>
 
 <h2>1. ليش نحتاج هذا كله؟ <span class="sl">سلايد 3</span></h2>
-<p>لما تكلمون أحد وجهًا لوجه، تعرفينه من شكله وصوته وحركاته. هذي اسمها "إشارات الثقة" <span class="en-t">trust cues</span>. في العالم الرقمي ما في جسم ولا لغة جسد، فنحتاج <b>بروتوكول موثوق</b> نتأكد فيه إن الناس والأنظمة والخدمات هم فعلًا اللي يقولون إنهم هم.</p>
+<p>لما تكلمون أحد وجهًا لوجه، تعرفونه من شكله وصوته وحركاته. هذي اسمها "إشارات الثقة" <span class="en-t">trust cues</span>. في العالم الرقمي ما في جسم ولا لغة جسد، فنحتاج <b>بروتوكول موثوق</b> نتأكد فيه إن الناس والأنظمة والخدمات هم فعلًا اللي يقولون إنهم هم.</p>
 <ul><li><b>Identification</b> = <b>الادعاء</b>: "أنا فلانة".</li><li><b>Authentication</b> = <b>إثبات</b> إن الادعاء صحيح.</li></ul>
 <p>مثال السلايد: بطاقات الدفع اللي تطلب رقم PIN. البطاقة تقول من أنتو، والـ PIN يثبت.</p>
 
@@ -16,14 +16,14 @@ body:`
 <li>من يقول مرسل الإيميل إنه هو.</li>
 <li>أي صلاحية نقول إن عندنا.</li></ul>
 <div class="box warn"><b>النقطة الأهم في السلايد</b><span class="en-t">Identification is public and unverified.</span> التعريف <b>علني وغير متحقق منه</b>. أي أحد أو أي جهاز يقدر يقول "أنا 10.0.0.5" (عنوان IP). ادعاء الهوية لحاله ما يثبت شي.</div>
-<div class="box ex"><b>مثال من عندي</b>لو أحد اتصل وقال "أنا من البنك"، هذا Identification بس. ما تصدقينه لين يثبت.</div>
+<div class="box ex"><b>مثال من عندي</b>لو أحد اتصل وقال "أنا من البنك"، هذا Identification بس. ما تصدقونه لين يثبت.</div>
 
 <h2>3. المصادقة Authentication <span class="sl">سلايد 5</span></h2>
 <p>التعريف: مجموعة الطرق اللي نستخدمها عشان نثبت إن ادعاء الهوية <b>صحيح</b>. والسلايد ينبه: المصادقة تثبت بس إن الادعاء صحيح، يعني ما تقرر إيش مسموح لك تسوون (هذا شغل Authorization).</p>
 <p>عوامل المصادقة <span class="en-t">factors</span> أربعة، وهذي أكثر شي ينسأل عنه:</p>
 <table class="stack"><thead><tr><th>العامل</th><th>بالعربي</th><th>أمثلة السلايد</th></tr></thead><tbody>
-<tr><td class="en-t">Something you know</td><td>شي تعرفينه</td><td>كلمة المرور، رقم PIN</td></tr>
-<tr><td class="en-t">Something you have</td><td>شي تملكينه</td><td>بطاقة ذكية smart card، رمز أمان security token</td></tr>
+<tr><td class="en-t">Something you know</td><td>شي تعرفونه</td><td>كلمة المرور، رقم PIN</td></tr>
+<tr><td class="en-t">Something you have</td><td>شي تملكونه</td><td>بطاقة ذكية smart card، رمز أمان security token</td></tr>
 <tr><td class="en-t">Something you are</td><td>شي إنتو هو (جسمك)</td><td>البصمة، الصوت، شبكية العين retina، قزحية العين iris</td></tr>
 <tr><td class="en-t">Where you are</td><td>وين إنتو</td><td>داخل أو برا جدار حماية الشركة، أو قرب مكان الدخول من موقعك في GPS</td></tr></tbody></table>
 <div class="box ex"><b>أمثلة من عندي</b>Know: رمز قفل جوالك. Have: الكود اللي يوصلك SMS على جوالك. Are: Face ID. Where: البنك يرفض دخول من دولة ما عمرك رحتوها.</div>
@@ -34,8 +34,8 @@ body:`
 
 <div class="box sx"><b>سيناريو الصراف الآلي ATM (سلايد 7)، أهم مثال في المحاضرة</b>
 <br><b>الخطوة 1 Identification (الادعاء):</b> تدخلون بطاقتك في الصراف. البطاقة تقرأ رقم الحساب. إنتو تقولون للجهاز "أنا صاحبة الحساب 12345". الجهاز يعرف إنك <i>تدّعون</i>، بس ما يثق فيك للحين.
-<br><b>الخطوة 2 Authentication (الإثبات):</b> الجهاز يطلب الـ PIN وتكتبينه. هذا "شي تعرفينه". الجهاز يقارنه بحسابك، ولو تطابق يقول: "إيه، إنتو فعلًا صاحبة الحساب".
-<br><b>الخطوة 3 Authorization (الإذن):</b> تبين تسحبون 500 دولار وحسابك فيه 200 بس. الجهاز يرفض: "Insufficient Funds". هو يعرف من إنتو بالضبط (تمت المصادقة)، بس ما عندك <b>صلاحية</b> تسحبون هالمبلغ. لو طلبتوا 50، يشيك على الرصيد ويوافق ويعطيك الفلوس.</div>
+<br><b>الخطوة 2 Authentication (الإثبات):</b> الجهاز يطلب الـ PIN وتكتبينه. هذا "شي تعرفونه". الجهاز يقارنه بحسابك، ولو تطابق يقول: "إيه، إنتو فعلًا صاحبة الحساب".
+<br><b>الخطوة 3 Authorization (الإذن):</b> تبون تسحبون 500 دولار وحسابك فيه 200 بس. الجهاز يرفض: "Insufficient Funds". هو يعرف من إنتو بالضبط (تمت المصادقة)، بس ما عندكم <b>صلاحية</b> تسحبون هالمبلغ. لو طلبتوا 50، يشيك على الرصيد ويوافق ويعطيك الفلوس.</div>
 <table class="stack"><thead><tr><th>المفهوم</th><th>السؤال اللي يجاوب عليه</th><th>في الصراف</th></tr></thead><tbody>
 <tr><td>Identification</td><td>من تقول إنك؟</td><td>إدخال البطاقة</td></tr>
 <tr><td>Authentication</td><td>أثبتوا إنك إنتو</td><td>كتابة الـ PIN</td></tr>
@@ -50,7 +50,7 @@ body:`
 <div class="box warn"><b>فخ</b>🔸 باسوورد + سؤال أمان = عاملين من نفس النوع (الاثنين Know)، فهذي مو Multifactor حقيقية. المتعدد لازم يكون من <b>أنواع مختلفة</b>. (هذا استنتاج من تعريف السلايد إنه "more than one factor".)</div>
 
 <h2>6. المصادقة المتبادلة Mutual Authentication <span class="sl">سلايد 9</span></h2>
-<p>الطرفين يصادقون بعض: مو بس العميل <span class="en-t">client</span> يثبت نفسه للسيرفر، السيرفر بعد يثبت نفسه للعميل. وغالبًا تتم باستخدام <b>الشهادات الرقمية</b> <span class="en-t">digital certificates</span> (تشوفينها في المحاضرة 5).</p>
+<p>الطرفين يصادقون بعض: مو بس العميل <span class="en-t">client</span> يثبت نفسه للسيرفر، السيرفر بعد يثبت نفسه للعميل. وغالبًا تتم باستخدام <b>الشهادات الرقمية</b> <span class="en-t">digital certificates</span> (تشوفونها في المحاضرة 5).</p>
 <p><b>إذا ما سوينا مصادقة متبادلة؟</b> نصير معرّضين لهجمات انتحال الشخصية <span class="en-t">impersonation</span>، واسمها المشهور <b>Man-in-the-Middle (MitM)</b>. المهاجم يدخل بين العميل والسيرفر: يتظاهر إنه السيرفر قدام العميل، ويتظاهر إنه العميل قدام السيرفر.</p>
 <div class="box ex"><b>مثال من عندي</b>كأنك ترسلون رسالة لصديقتك عن طريق شخص بالنص، وهو يفتحها ويقراها ويعدلها ويوصلها، وكل وحدة فيكم تحسب إنها تكلم الثانية مباشرة.</div>
 
@@ -84,8 +84,8 @@ defs:[
 ['Identification','الادعاء بالهوية: "أنا فلان". علني وغير متحقق منه','3، 4'],
 ['Authentication','مجموعة طرق لإثبات إن ادعاء الهوية صحيح','3، 5'],
 ['Authorization','التحقق إن الهوية المصادَق عليها عندها إذن لمورد أو فعل معين. يجي دايمًا بعد Authentication','6'],
-['Something you know','عامل مصادقة: شي تعرفينه مثل الباسوورد والـ PIN','5'],
-['Something you have','عامل مصادقة: شي تملكينه مثل البطاقة الذكية أو security token','5'],
+['Something you know','عامل مصادقة: شي تعرفونه مثل الباسوورد والـ PIN','5'],
+['Something you have','عامل مصادقة: شي تملكونه مثل البطاقة الذكية أو security token','5'],
 ['Something you are','عامل مصادقة: صفة جسدية مثل البصمة والصوت والشبكية والقزحية','5'],
 ['Where you are','عامل مصادقة: الموقع، مثل داخل أو برا Firewall الشركة أو موقع GPS','5'],
 ['PIN','رقم التعريف الشخصي، مثال على Something you know','3، 7'],
@@ -102,9 +102,9 @@ defs:[
 ['EER (Equal Error Rate)','نقطة التوازن بين FAR و FRR','13']],
 quiz:[
 ['في الصراف، إدخال البطاقة يمثل:',['Identification','Authentication','Authorization','Accountability'],0,'البطاقة تقول "أنا صاحب الحساب 12345"، هذا ادعاء = Identification (سلايد 7).'],
-['الصراف رفض سحب 500 لأن الرصيد 200. هذا:',['Identification','Authentication','Authorization','Biometrics'],2,'النظام يعرف من إنتو، بس ما عندك صلاحية لهالمبلغ = Authorization (سلايد 7).'],
+['الصراف رفض سحب 500 لأن الرصيد 200. هذا:',['Identification','Authentication','Authorization','Biometrics'],2,'النظام يعرف من إنتو، بس ما عندكم صلاحية لهالمبلغ = Authorization (سلايد 7).'],
 ['أي ترتيب صحيح؟',['Authorization ثم Authentication','Authentication ثم Authorization','Authorization ثم Identification','ما يهم الترتيب'],1,'سلايد 6: Authentication must always happen before Authorization.'],
-['Security token من أي عامل؟',['Something you know','Something you have','Something you are','Where you are'],1,'Smart card و security token = شي تملكينه (سلايد 5).'],
+['Security token من أي عامل؟',['Something you know','Something you have','Something you are','Where you are'],1,'Smart card و security token = شي تملكونه (سلايد 5).'],
 ['بطاقة + PIN + بصمة. هذا مثال على:',['Mutual authentication','Multifactor authentication','Brute force','Biometric identification فقط'],1,'ثلاث عوامل مختلفة = Multifactor، مثال سارة (سلايد 8).'],
 ['إيش الخطر لو ما سوينا Mutual Authentication؟',['Brute force','Man-in-the-Middle','FRR','Clickjacking'],1,'سلايد 9: بدونها نصير معرّضين لـ impersonation أو MitM.'],
 ['تجربة كل التركيبات الممكنة للباسوورد اسمها:',['Phishing','Brute force','Sniffing','Fabrication'],1,'سلايد 10.'],

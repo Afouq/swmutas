@@ -129,3 +129,25 @@ th{color:var(--mut);font-weight:600;border-top:0}
 .pc[hidden]{display:none}
 .pstep .plv{border:0;padding:0;margin:0;background:none}
 .pgo{min-height:48px;font-size:16px;font-weight:700;width:100%}
+
+/* plan PDF */
+.phead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+#printplan{display:none}
+@media print{
+  body.printing>*:not(#printplan){display:none!important}
+  body.printing #printplan{display:block;color:#000;background:#fff;font-size:11pt;line-height:1.5}
+  #printplan h1{font-size:20pt;margin:0 0 .2rem}
+  #printplan h2{font-size:13pt;margin:1rem 0 .4rem}
+  #printplan .pm{color:#444;margin:.2rem 0}
+  #printplan .pn{color:#8a3b00;margin:.3rem 0}
+  #printplan table{width:100%;border-collapse:collapse}
+  #printplan th,#printplan td{border:1px solid #999;padding:4px 6px;text-align:start;vertical-align:top}
+  #printplan th{background:#eee}
+  #printplan tr{break-inside:avoid}
+  #printplan td.pd{white-space:nowrap;width:9rem}
+  #printplan ul{margin:0;padding-inline-start:1rem}
+  #printplan li.pex{font-weight:700}
+  #printplan li.prev{font-style:italic}
+  #printplan li.rest{color:#666}
+  @page{size:A4;margin:12mm}
+}

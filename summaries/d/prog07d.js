@@ -155,7 +155,7 @@ car['brand']='Corolla'
 print(car)    # {'brand': 'Corolla', ...}
 print(car1)   # {'brand': 'Corolla', ...}  تأثرت!</code></pre>
 <code>dict2 = dict1</code> <b>ما تنسخ</b>، تسوي <b>reference</b> (اسم ثاني لنفس الـ dictionary)، فأي تغيير يبين في الاثنين.</div>
-<div class="box ex"><b>تشبيه</b>copy() = تصورون الورقة وتعطينها صديقتك. = تعطينها نفس الورقة الأصلية، فأي شخبطة تبين للثنتين.</div>
+<div class="box ex"><b>تشبيه</b>copy() = تصورون الورقة وتعطينها صديقتك. = تعطونها نفس الورقة الأصلية، فأي شخبطة تبان للثنتين.</div>
 <div class="box sx"><b>popitem و clear و items (سلايد 28 إلى 34)</b>
 <pre><code>d = {'a': 10, 'b': 20, 'c': 30}
 d.popitem()      # ('c', 30)

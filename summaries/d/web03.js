@@ -66,7 +66,7 @@ body:`
 <tr><td><code>&lt;img src="images/picture.jpg"&gt;</code></td><td>الملف في مجلد <b>images</b> داخل المجلد الحالي</td></tr>
 <tr><td><code>&lt;img src="/images/picture.jpg"&gt;</code></td><td>الملف في مجلد images في <b>جذر (root)</b> الموقع</td></tr>
 <tr><td><code>&lt;img src="../picture.jpg"&gt;</code></td><td>الملف في المجلد اللي <b>فوق المجلد الحالي بمستوى</b></td></tr></tbody></table>
-<div class="box ex"><b>تمرين 🔸</b>عندك: <code>site/pages/about.html</code> و <code>site/img/logo.png</code>. من داخل about.html كيف توصلون للشعار؟ تطلعون من pages لفوق (..) وتدخلون img: <code>&lt;img src="../img/logo.png"&gt;</code>.</div>
+<div class="box ex"><b>تمرين 🔸</b>عندكم: <code>site/pages/about.html</code> و <code>site/img/logo.png</code>. من داخل about.html كيف توصلون للشعار؟ تطلعون من pages لفوق (..) وتدخلون img: <code>&lt;img src="../img/logo.png"&gt;</code>.</div>
 
 <h2>target: وين ينفتح الرابط <span class="sl">سلايد 27 و28</span></h2>
 <table class="stack"><thead><tr><th>القيمة</th><th>المعنى</th><th>المثال</th></tr></thead><tbody>

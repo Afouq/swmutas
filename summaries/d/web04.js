@@ -18,7 +18,7 @@ body:`
 <h1>4.3 Inline CSS <span class="sl">سلايد 8</span></h1>
 <p>يطبق تنسيق خاص على <b>عنصر واحد</b> عن طريق attribute <b>style</b>.</p>
 <div class="box img"><b>صورة سلايد 8</b><code>&lt;h1 style="font-color: navy"&gt;Special Note&lt;/h1&gt;</code> والأجزاء: starting h1 tag، inline style begins with style=، style rule in quotation marks، marked up text، ending h1 tag.</div>
-<div class="box warn"><b>خطأ في صورة سلايد 8</b>ما فيه خاصية اسمها <code>font-color</code> في CSS. خاصية لون النص اسمها <b>color</b>. الصحيح: <code>&lt;h1 style="color: navy"&gt;Special Note&lt;/h1&gt;</code>. لو جاك سؤال "صححوا الخطأ" هذا أول شي تشوفينه.</div>
+<div class="box warn"><b>خطأ في صورة سلايد 8</b>ما فيه خاصية اسمها <code>font-color</code> في CSS. خاصية لون النص اسمها <b>color</b>. الصحيح: <code>&lt;h1 style="color: navy"&gt;Special Note&lt;/h1&gt;</code>. لو جاك سؤال "صححوا الخطأ" هذا أول شي تشوفونه.</div>
 
 <h1>4.4 و 4.5 الألوان والخلفية <span class="sl">سلايد 10 إلى 14</span></h1>
 <ul><li>نحدد اللون بـ <b>اسم جاهز</b> (red, green, white) أو بكود.</li>

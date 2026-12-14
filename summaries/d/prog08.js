@@ -11,7 +11,7 @@ body:`
 msg = "Hello World!"
 msg = """Hello World!"""
 # الثلاث يطبعون: Hello World!</code></pre>
-<div class="box warn"><b>immutable يعني 🔸</b><code>msg[0] = 'J'</code> يطلع <b>TypeError</b>. لو تبين تغيرون، تسوون string جديدة.</div>
+<div class="box warn"><b>immutable يعني 🔸</b><code>msg[0] = 'J'</code> يطلع <b>TypeError</b>. لو تبون تغيرون، تسوون string جديدة.</div>
 
 <h2>2. الـ Index <span class="sl">سلايد 4</span></h2>
 <p>مثل الـ list بالضبط. <code>msg = 'Hello World!'</code> فيها 12 حرف: index من 0 لين 11، ومن -1 لين -12.</p>

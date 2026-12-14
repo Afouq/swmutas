@@ -23,7 +23,7 @@ body:`
 <h2>Lab 2: أمن ويندوز</h2>
 <h3>النشاط 1: برامج بدء التشغيل Startup apps</h3>
 <p>ليش؟ الـ Malware كثير يعدل إعدادات البدء عشان يشتغل كل ما شغلتوا الجهاز. تنظيف القائمة يحمي ويسرّع التشغيل.</p>
-<ol><li><b>Ctrl + Shift + Esc</b> يفتح Task Manager.</li><li>تبويب <b>Startup apps</b>.</li><li>أي برنامج ما تعرفينه أو ما تستخدمينه يوميًا: كليك يمين ← <b>Disable</b>.</li></ol>
+<ol><li><b>Ctrl + Shift + Esc</b> يفتح Task Manager.</li><li>تبويب <b>Startup apps</b>.</li><li>أي برنامج ما تعرفونه أو ما تستخدمونه يوميًا: كليك يمين ← <b>Disable</b>.</li></ol>
 <h3>النشاط 2: إنشاء مستخدم محلي</h3>
 <ol><li>اكتبوا <code>control</code> ← Enter (Control Panel)، و View by: أيقونات.</li><li><b>User Accounts</b> ← <b>Manage another account</b> ← <b>Add a new user in PC settings</b>.</li><li><b>Add account</b> جنب Add other user.</li><li><b>I don't have this person's sign-in information</b>.</li><li><b>Add a user without a Microsoft account</b>.</li></ol>
 <div class="box ex"><b>أسئلة Lab 2 وأجوبتها 🔸</b>
@@ -33,7 +33,7 @@ body:`
 4. كيف الحساب المحلي المنفصل يخدم الخصوصية؟ كل مستخدم <b>ملفاته ونشاطه معزولة</b> عن غيره على الجهاز المشترك.</div>
 
 <h2>Lab 3: أمن حساب Google</h2>
-<ol><li>ادخلوا حساب Google ← تبويب <b>Security</b> على اليسار.</li><li><b>Your devices</b> ← <b>Manage all devices</b> ← أي جهاز ما تعرفينه أو جوال قديم: اضغطوه ← <b>Sign out</b>.</li><li><b>2-Step Verification</b> تحت "Signing in to Google" ← Get started ← رقم الجوال ← استلام الكود <b>برسالة نصية أو مكالمة</b> ← أدخلوا الكود.</li></ol>
+<ol><li>ادخلوا حساب Google ← تبويب <b>Security</b> على اليسار.</li><li><b>Your devices</b> ← <b>Manage all devices</b> ← أي جهاز ما تعرفونه أو جوال قديم: اضغطوه ← <b>Sign out</b>.</li><li><b>2-Step Verification</b> تحت "Signing in to Google" ← Get started ← رقم الجوال ← استلام الكود <b>برسالة نصية أو مكالمة</b> ← أدخلوا الكود.</li></ol>
 <div class="box ex"><b>أسئلة Lab 3 وأجوبتها 🔸</b>
 1. أي تبويب مركز لمراجعة الأجهزة و MFA؟ <b>Security</b>.<br>
 2. هدف 2-Step Verification؟ <b>طبقة حماية إضافية</b> لو انسرق الباسوورد.<br>
@@ -119,7 +119,7 @@ C(2)+7=9 J · R(17)+7=24 Y · Y(24)+7=31−26=5 F · P(15)+7=22 W · T(19)+7=26�
 <h3>المصافحة Handshake</h3>
 <ol><li>المتصفح: "هلا، خلنا نتكلم بأمان".</li><li>السيرفر: "هذي <b>شهادة SSL</b> حقتي" (فيها <b>المفتاح العام</b>).</li><li>المتصفح يتحقق من الشهادة مع جهة موثوقة، ويسوي <b>Session Key</b> فريد يرسله مشفر (السيرفر بس يقدر يقراه).</li><li>السيرفر: "تمام، نبدأ الجلسة الآمنة". ← 🔒 النفق جاهز.</li></ol>
 <h3>الشهادة الرقمية</h3>
-<p>مثل <b>بطاقة هوية إلكترونية</b> للموقع. كيف تفتحينها:</p>
+<p>مثل <b>بطاقة هوية إلكترونية</b> للموقع. كيف تفتحونها:</p>
 <ol><li>اضغطوا <b>القفل</b> في شريط العنوان (موقع https).</li><li><b>Connection is secure</b> (أو Details).</li><li><b>Certificate is valid</b> (أو View Certificate) ← Certificate Viewer فيه تبويب <b>General</b> و <b>Details</b>.</li><li>لتنزيل نسخة: <b>Export</b>.</li></ol>
 
 <h2>Lab 8: وقت كسر الباسوورد</h2>
@@ -159,7 +159,7 @@ C(2)+7=9 J · R(17)+7=24 Y · Y(24)+7=31−26=5 F · P(15)+7=22 W · T(19)+7=26�
 <h3>النسخ الاحتياطي Windows Backup</h3>
 <table class="stack"><thead><tr><th></th><th>File History</th><th>System Image</th></tr></thead><tbody>
 <tr><td>شنو</td><td>حماية مستمرة لملفات المستخدم (Documents، Desktop، Downloads…)</td><td>نسخة <b>طبق الأصل block-by-block</b> للقرص كامل: ويندوز، الإعدادات، البرامج، الملفات</td></tr>
-<tr><td>كل كم</td><td><b>كل ساعة</b> افتراضيًا</td><td>لما تسوينها</td></tr>
+<tr><td>كل كم</td><td><b>كل ساعة</b> افتراضيًا</td><td>لما تسوونها</td></tr>
 <tr><td>الهدف</td><td>حماية البيانات الشخصية</td><td>التعافي من الكوارث (bare-metal)</td></tr></tbody></table>
 <p><b>File History:</b> وصّلوا هارد خارجي ← Settings ← Update & Security ← <b>Backup</b> ← <b>Add a drive</b> ← فعلي <b>Automatically back up my files</b> ← More options للتكرار (من 15 دقيقة لين يومي) ومدة الاحتفاظ.</p>
 <p><b>System Image:</b> Control Panel ← System and Security ← <b>Backup and Restore (Windows 7)</b> ← <b>Create a system image</b> ← الوجهة (هارد خارجي، DVD، شبكة) ← الأقراص (System Reserved و C: مختارة افتراضيًا) ← <b>Start backup</b>.</p>

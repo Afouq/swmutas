@@ -139,7 +139,7 @@ print(patients)</code></pre></div>
 <table class="stack"><tbody>
 <tr><td><code>write(string)</code></td><td>تكتب string واحد</td></tr>
 <tr><td><code>writelines(list)</code></td><td>تكتب list من الـ strings</td></tr></tbody></table>
-<div class="box warn"><b>انتبهوا</b> <span class="sl">سلايد 22</span>الكتابة (mode 'w') <b>تمسح كل المحتوى القديم</b>. 🔸 لو تبين تضيفون بدون مسح استخدموا 'a'.</div>
+<div class="box warn"><b>انتبهوا</b> <span class="sl">سلايد 22</span>الكتابة (mode 'w') <b>تمسح كل المحتوى القديم</b>. 🔸 لو تبون تضيفون بدون مسح استخدموا 'a'.</div>
 <div class="box sx"><b>سلايد 23</b>
 <pre><code>f=open('test.txt','w')
 f.write("Welcome\\n")

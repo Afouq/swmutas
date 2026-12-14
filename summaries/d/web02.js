@@ -77,7 +77,7 @@ body:`
 <tr><td>Trademark</td><td><code>&amp;trade;</code></td><td>™</td></tr>
 <tr><td>Phone</td><td><code>&amp;phone;</code></td><td>☎</td></tr>
 <tr><td>Non breaking space</td><td><code>&amp;nbsp;</code></td><td>مسافة ما ينكسر عندها السطر</td></tr></tbody></table>
-<div class="box ex"><b>🔸 إضافة مفيدة</b>المتصفح يدمج المسافات الكثيرة في مسافة وحدة، فلو تبين 3 مسافات اكتبوا <code>&amp;nbsp;&amp;nbsp;&amp;nbsp;</code>. وأشهر رمزين بعد: <code>&amp;lt;</code> = &lt; و <code>&amp;gt;</code> = &gt; (عشان تكتبون tag كنص بدون ما ينفذ).</div>
+<div class="box ex"><b>🔸 إضافة مفيدة</b>المتصفح يدمج المسافات الكثيرة في مسافة وحدة، فلو تبون 3 مسافات اكتبوا <code>&amp;nbsp;&amp;nbsp;&amp;nbsp;</code>. وأشهر رمزين بعد: <code>&amp;lt;</code> = &lt; و <code>&amp;gt;</code> = &gt; (عشان تكتبون tag كنص بدون ما ينفذ).</div>
 
 <div class="box key"><b>تمرين 🔸</b>اكتبوا صفحة عنوان تبويبها "My CV"، فيها h1 باسمك، وفقرة فيها كلمة عريضة وكلمة مظللة، وسطر "© 2026".<pre>&lt;!DOCTYPE html&gt;
 &lt;html lang="en"&gt;

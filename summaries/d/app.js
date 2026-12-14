@@ -1,11 +1,20 @@
 {
 const S=[
- {id:'sec',name:'أمن المعلومات',code:'CSSY1208',exam:'2027-01-02',c:'#c8372d',note:'كل المحاضرات تدخل',ch:[
-  ['l01','المحاضرة 1: ما هو أمن المعلومات؟'],['l02','المحاضرة 2: التعريف والمصادقة'],['l03','المحاضرة 3: التحكم في الوصول'],['l04','المحاضرة 4: التدقيق والمساءلة'],['l05','المحاضرة 5: التشفير'],['l06','المحاضرة 6: أمن العمليات OPSEC'],['l07','المحاضرة 7: العنصر البشري'],['l08','المحاضرة 8: أمن الشبكات والأمن المادي'],['l09','المحاضرة 9: أمن نظام التشغيل والتطبيقات'],['l10','المحاضرة 10: الجوال والأجهزة المدمجة و IoT'],['labs','اللابات 1 إلى 11']]},
- {id:'prog',name:'البرمجة (بايثون)',code:'CSPG1205',exam:'2027-01-11',c:'#2456c9',note:'بدون الأجزاء المستثناة',ch:[]},
- {id:'is',name:'أنظمة المعلومات',code:'Computing & IS',exam:'2027-01-10',c:'#0d7f7a',note:'كل الفصول تدخل',ch:[]},
- {id:'web',name:'تطوير الويب',code:'CSWD1103',exam:'2026-12-28',c:'#d0650a',note:'كل الشباتر تدخل',ch:[]}
+ {id:'os',name:'Principles of Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[]},
+ {id:'web',name:'Web Development I',ar:'تطوير الويب',code:'CSWD1103',exam:'2026-12-28',c:'#d0650a',note:'كل الشباتر تدخل',ch:[]},
+ {id:'sec',name:'Introduction to Information Security',ar:'أمن المعلومات',code:'CSSY1208',exam:'2027-01-02',c:'#c8372d',note:'كل المحاضرات تدخل',ch:[]},
+ {id:'is',name:'Fundamentals of Computing and Information Systems',ar:'أنظمة المعلومات',code:'CSCM1101',exam:'2027-01-10',c:'#0d7f7a',note:'كل الفصول تدخل',ch:[]},
+ {id:'prog',name:'Introduction to Programming',ar:'البرمجة (Python)',code:'CSPG1205',exam:'2027-01-11',c:'#2456c9',note:'بدون الأجزاء المستثناة',ch:[]}
 ];
+const nm=s=>`<span dir="ltr" class="cn">${s.code} ${s.name}</span>`;
+// المواد اللي اختارها الطالب (بالكود). أول زيارة: ناخذها من جدول المذاكرة أو من اختباراتي في الصفحة الرئيسية
+const CK='sum-courses';
+let mine=(()=>{try{const v=JSON.parse(localStorage.getItem(CK)||'null');if(Array.isArray(v))return v}catch(e){}
+ let c=[];try{const p=JSON.parse(localStorage.getItem('utas-plan')||'{}');if(Array.isArray(p.courses))c=p.courses}catch(e){}
+ if(!c.length)try{c=[...new Set(JSON.parse(localStorage.getItem('utas-my-exams')||'[]').map(k=>String(k).split('|')[0]))]}catch(e){}
+ c=c.filter(x=>S.some(s=>s.code==x));if(c.length)try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}return c})();
+let showAll=false,picking=false;
+const vis=()=>showAll||!mine.length?S:S.filter(s=>mine.includes(s.code));
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let done={};try{done=JSON.parse(localStorage.getItem('done')||'{}')}catch(e){}
@@ -15,24 +24,36 @@ const MOTI=['خطوة صغيرة كل يوم تفرق في النهاية.','ا�
 const DONE_MSG=['ممتاز! فصل زيادة خلص 👏','أحسنتوا! كذا التقدم 💪','فصل ثاني انضاف للإنجاز ✨','عاش! نكمل على نفس الطريق 👏'];
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3200)}
 function toggle(s,key){const l=chs(s),n=l.length,before=l.filter(([id])=>done[s.id+'-'+id]).length;done[key]=!done[key];save();if(!done[key])return;
- const ok=before+1;if(n&&ok==n)toast('خلصت '+s.name+' كاملة 🎉 الحين وقت التسميع والمراجعة.');else if(n&&before<n/2&&ok>=n/2)toast('وصلنا نص '+s.name+' 💪 الباقي أسهل.');else toast(DONE_MSG[Math.floor(Math.random()*DONE_MSG.length)])}
-const chs=s=>s.ch.length?s.ch:Object.values(D[s.id]||{}).map(c=>[c.id,c.t]);
+ const ok=before+1;if(n&&ok==n)toast('خلصت مادة '+s.name+' كاملة 🎉 الحين وقت التسميع والمراجعة.');else if(n&&before<n/2&&ok>=n/2)toast('وصلنا نص مادة '+s.name+' 💪 الباقي أسهل.');else toast(DONE_MSG[Math.floor(Math.random()*DONE_MSG.length)])}
+const chs=s=>s.ch.length?s.ch:Object.values(D[s.id]||{}).filter(c=>c.t).map(c=>[c.id,c.en||c.t]);
 const days=d=>{const t=new Date();t.setHours(0,0,0,0);const[y,m,dd]=d.split('-').map(Number);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
 const fmt=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('ar-OM',{day:'numeric',month:'long',weekday:'long'})};
 
 function side(cur){
- $('#side').innerHTML=S.map(s=>{const l=chs(s);
-  return `<h4 style="color:${s.c}"><span>${s.name}</span><small>${s.code}</small></h4>`+
-  (l.length?l.map(([id,t])=>has(s.id,id)?`<div class="it"><button class="ck ${done[s.id+'-'+id]?'on':''}" data-ck="${s.id}|${id}" aria-pressed="${!!done[s.id+'-'+id]}" aria-label="خلصت ${esc(t)}" title="خلصته">${done[s.id+'-'+id]?'✓':''}</button><a href="#${s.id}-${id}" class="${cur==s.id+'-'+id?'on':''}">${esc(t)}</a></div>`:`<div class="soon">${esc(t)} (قريبًا)</div>`).join(''):`<div class="soon">الشرح قيد الإضافة</div>`)}).join('');
+ $('#side').innerHTML=(mine.length||showAll?'':'<p class="soon">اختاروا موادكم من الصفحة الأولى.</p>')+S.filter(s=>(mine.length||showAll)&&vis().includes(s)||cur&&cur.startsWith(s.id+'-')).map(s=>{const l=chs(s);
+  return `<h4 style="color:${s.c}"><span dir="ltr">${s.code} ${s.name}</span></h4>`+
+  (l.length?l.map(([id,t])=>has(s.id,id)?`<div class="it"><button class="ck ${done[s.id+'-'+id]?'on':''}" data-ck="${s.id}|${id}" aria-pressed="${!!done[s.id+'-'+id]}" aria-label="خلصت ${esc(t)}" title="خلصته">${done[s.id+'-'+id]?'✓':''}</button><a href="#${s.id}-${id}" dir="ltr" class="${cur==s.id+'-'+id?'on':''}">${esc(t)}</a></div>`:`<div class="soon">${esc(t)} (قريبًا)</div>`).join(''):`<div class="soon">الشرح قيد الإضافة</div>`)}).join('');
 }
 function setC(c){document.documentElement.style.setProperty('--ac',c);}
 
+function picker(){
+ return `<section class="pick"><h2>اختاروا موادكم</h2><p class="meta">الشروحات بتظهر للمواد اللي تختارونها بس. تقدرون تغيرون الاختيار أي وقت.</p>
+ <div class="pk">${S.map(s=>`<label style="--c:${s.c}"><input type="checkbox" data-pk="${s.code}" ${mine.includes(s.code)?'checked':''}> <span>${nm(s)}<small>${s.ar}</small></span></label>`).join('')}</div>
+ <p><button class="mark on" id="pkok">حفظ المواد</button>${mine.length?' <button class="mark" id="pkno">إلغاء</button>':''}</p></section>`;
+}
 function home(){
  setC('#3a3f8f');side('');
- const subs=[...S].sort((a,b)=>a.exam.localeCompare(b.exam));
+ const ask=picking||(!mine.length&&!showAll);
+ const subs=[...vis()].sort((a,b)=>a.exam.localeCompare(b.exam));
  $('#main').innerHTML=`<section class="hero"><h1>كل اللي يدخل في الفاينل، فصل فصل</h1><p>شرح بالعربي من سلايدات المقررات نفسها، مع رقم السلايد بجانب كل فكرة. اللي مو من السلايدات معلَّم بـ 🔸. لكل فصل: الشرح، المصطلحات، اختبار قصير، تسميع، وملخص بالإنجليزي.</p><p class="moti" id="moti">${MOTI[Math.floor(Math.random()*MOTI.length)]}</p></section>
- <div class="subs">${subs.map(s=>{const l=chs(s),n=l.length,ok=l.filter(([id])=>done[s.id+'-'+id]).length,first=l.find(([id])=>has(s.id,id));const dd=days(s.exam);
-  return `<a class="sub" style="--c:${s.c}" href="${first?'#'+s.id+'-'+first[0]:'#home'}"><h3>${s.name}</h3><div class="meta">${s.code} · ${s.note}</div><div class="big">${dd>0?dd+' يوم':dd==0?'اليوم':'انتهى'}</div><div class="meta">الاختبار ${fmt(s.exam)}</div><div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div><div class="meta">${n?`تم إنجاز ${ok} من ${n}`+(ok==n?' 🎉':''):'الشرح قيد الإضافة'}</div></a>`}).join('')}</div>`;
+ ${ask?picker():`<div class="pbar"><span>${showAll?'معروض كل المواد':'موادكم: '+mine.length}</span><button class="mark" id="pkch">تغيير المواد</button><button class="mark" id="pkall">${showAll?'عرض موادي بس':'عرض كل المواد'}</button></div>`}
+ ${ask?'':`<div class="subs">${subs.map(s=>{const l=chs(s),n=l.length,ok=l.filter(([id])=>done[s.id+'-'+id]).length,first=l.find(([id])=>has(s.id,id));const dd=days(s.exam);
+  return `<a class="sub" style="--c:${s.c}" href="${first?'#'+s.id+'-'+first[0]:'#home'}"><h3>${nm(s)}</h3><div class="meta">${s.ar} · ${s.note}</div><div class="big">${dd>0?dd+' يوم':dd==0?'اليوم':'انتهى'}</div><div class="meta">الاختبار ${fmt(s.exam)}</div><div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div><div class="meta">${n?`تم إنجاز ${ok} من ${n}`+(ok==n?' 🎉':''):'الشرح قيد الإضافة'}</div></a>`}).join('')}</div>`}
+ ${ask&&!mine.length?`<p><button class="mark" id="pkall">${showAll?'عرض موادي بس':'عرض كل المواد'}</button></p>`:''}`;
+ const ok=$('#pkok');if(ok)ok.onclick=()=>{mine=[...document.querySelectorAll('[data-pk]')].filter(x=>x.checked).map(x=>x.dataset.pk);try{localStorage.setItem(CK,JSON.stringify(mine))}catch(e){}picking=false;if(mine.length)showAll=false;home()};
+ const no=$('#pkno');if(no)no.onclick=()=>{picking=false;home()};
+ const ch=$('#pkch');if(ch)ch.onclick=()=>{picking=true;home()};
+ const al=$('#pkall');if(al)al.onclick=()=>{showAll=!showAll;picking=false;home()};
 }
 
 let LANG='ar';try{LANG=localStorage.getItem('lang')||'ar'}catch(e){}
@@ -50,15 +71,15 @@ function body(c,pane){
  pane.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(e){}body(c,pane)});
 }
 function chapter(sid,cid,tab){
- const s=S.find(x=>x.id==sid),c=has(sid,cid);if(!s||!c)return home();
+ const s=S.find(x=>x.id==sid),c=has(sid,cid);if(!s||!c||!c.body)return home();
  setC(s.c);side(sid+'-'+cid);
  const l=chs(s).filter(([id])=>has(sid,id)),i=l.findIndex(([id])=>id==cid),pv=l[i-1],nx=l[i+1],key=sid+'-'+cid;
  const T=[['b','الشرح'],['d','المصطلحات ('+(c.defs||[]).length+')'],['q','اختبار قصير ('+(c.quiz||[]).length+')'],...(c.recall?[['r','تسميع ('+c.recall.length+')']]:[]),['s','English summary']];
- $('#main').innerHTML=`<article class="chap"><div class="crumb">${s.name} · ${s.code}</div><h1>${esc(c.t)}</h1><p class="en">${esc(c.en||'')}</p>
+ $('#main').innerHTML=`<article class="chap"><div class="crumb">${nm(s)} · ${s.ar}</div><h1 dir="ltr" style="text-align:right">${esc(c.en||c.t)}</h1>${c.en&&c.en!=c.t?`<p class="art">${esc(c.t)}</p>`:''}
  <div class="src">${c.src||''}</div>
  <div class="tabs">${T.map(([k,n])=>`<button data-t="${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</div>
  <div id="pane"></div>
- <div class="nextprev">${pv?`<a href="#${sid}-${pv[0]}">→ ${esc(pv[1])}</a>`:'<span></span>'}<button class="mark ${done[key]?'on':''}" id="mk" aria-pressed="${!!done[key]}">${done[key]?'✓ خلصته':'☐ خلصته؟'}</button>${nx?`<a href="#${sid}-${nx[0]}">${esc(nx[1])} ←</a>`:'<span></span>'}</div></article>`;
+ <div class="nextprev">${pv?`<a href="#${sid}-${pv[0]}">→ <span dir="ltr">${esc(pv[1])}</span></a>`:'<span></span>'}<button class="mark ${done[key]?'on':''}" id="mk" aria-pressed="${!!done[key]}">${done[key]?'✓ خلصته':'☐ خلصته؟'}</button>${nx?`<a href="#${sid}-${nx[0]}"><span dir="ltr">${esc(nx[1])}</span> ←</a>`:'<span></span>'}</div></article>`;
  const pane=$('#pane');
  const show=k=>{document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==k));
   if(k=='b')body(c,pane);
@@ -66,7 +87,7 @@ function chapter(sid,cid,tab){
    const r=f=>$('#dl').innerHTML=(c.defs||[]).filter(d=>!f||d.join(' ').toLowerCase().includes(f.toLowerCase())).map(d=>`<div class="def"><b>${esc(d[0])}</b>: ${esc(d[1])} ${d[2]?`<small>(${/^Lab/.test(d[2])?'':'سلايد '}${esc(d[2])})</small>`:''}</div>`).join('')||'<p>ما في نتيجة.</p>';
    r('');$('#df').oninput=e=>r(e.target.value);}
   if(k=='q')quiz(c,pane);
-  if(k=='r')pane.innerHTML=`<div class="recall"><div class="box key"><b>طريقة التسميع</b>بعد ما تخلصون الشرح، سكروا الصفحة وجاوبوا كل سؤال من راسك، بصوت أو بكلمتين على ورقة. بعدين افتحوا الجواب وقارنوا. اللي ما عرفتوه علّموه وارجعوا له بكرة.</div>${c.recall.map((r,i)=>`<div class="rc"><b>${i+1}. ${esc(r[0])}</b><details><summary>شوفوا الجواب</summary><p>${esc(r[1])}</p></details></div>`).join('')}</div>`;
+  if(k=='r')pane.innerHTML=`<div class="recall"><div class="box key"><b>طريقة التسميع</b>بعد ما تخلصون الشرح، سكروا الصفحة وجاوبوا كل سؤال من راسك، بصوت أو بكلمتين على ورقة. بعدين افتحوا الجواب وقارنوا. اللي ما عرفتوه علّموه وارجعوا له باكر.</div>${c.recall.map((r,i)=>`<div class="rc"><b>${i+1}. ${esc(r[0])}</b><details><summary>شوفوا الجواب</summary><p>${esc(r[1])}</p></details></div>`).join('')}</div>`;
   if(k=='s')pane.innerHTML=`<div class="sum">${c.sum||''}</div>`;
  };
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
@@ -87,19 +108,19 @@ function quiz(c,pane){
 
 function search(f){
  f=f.trim().toLowerCase();if(!f)return route();
- const hits=[];for(const s of S)for(const c of Object.values(D[s.id]||{}))for(const d of c.defs||[])if(d.join(' ').toLowerCase().includes(f))hits.push([s,c,d]);
+ const hits=[];for(const s of vis())for(const c of Object.values(D[s.id]||{}))for(const d of c.defs||[])if(d.join(' ').toLowerCase().includes(f))hits.push([s,c,d]);
  setC('#3a3f8f');
- $('#main').innerHTML=`<h1>نتائج البحث عن "${esc(f)}"</h1>`+(hits.length?hits.map(([s,c,d])=>`<div class="hit"><b class="en-t">${esc(d[0])}</b>: ${esc(d[1])}<br><a href="#${s.id}-${c.id}" style="color:${s.c}">${s.name} · ${esc(c.t)}</a></div>`).join(''):'<p>ما لقيت المصطلح. جربوا كلمة ثانية، بالإنجليزي أو بالعربي.</p>');
+ $('#main').innerHTML=`<h1>نتائج البحث عن "${esc(f)}"</h1>`+(hits.length?hits.map(([s,c,d])=>`<div class="hit"><b class="en-t">${esc(d[0])}</b>: ${esc(d[1])}<br><a href="#${s.id}-${c.id}" style="color:${s.c}" dir="ltr">${s.code} · ${esc(c.en||c.t)}</a></div>`).join(''):'<p>ما لقيت المصطلح. جربوا كلمة ثانية، بالإنجليزي أو بالعربي.</p>');
 }
 
 function route(keep){
- const h=location.hash.slice(1);const m=h.match(/^(sec|prog|is|web)-(.+)$/);
+ const h=location.hash.slice(1);const m=h.match(/^(os|sec|prog|is|web)-(.+)$/);
  if(m)chapter(m[1],m[2],'b');else home();
  if(!keep){window.scrollTo(0,0);$('#side').classList.remove('open')}
 }
 window.addEventListener('hashchange',route);
 $('#q').addEventListener('input',e=>search(e.target.value));
 $('#menu').onclick=()=>$('#side').classList.toggle('open');
-$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const[sid,id]=b.dataset.ck.split('|');toggle(S.find(x=>x.id==sid),sid+'-'+id);const h=location.hash.slice(1);if(h==sid+'-'+id||!/^(sec|prog|is|web)-/.test(h))route(true);else side(h)});
+$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const[sid,id]=b.dataset.ck.split('|');toggle(S.find(x=>x.id==sid),sid+'-'+id);const h=location.hash.slice(1);if(h==sid+'-'+id||!/^(os|sec|prog|is|web)-/.test(h))route(true);else side(h)});
 route();
 }
