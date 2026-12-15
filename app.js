@@ -27,6 +27,8 @@ const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number);
 const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باكر' : n === 2 ? 'بعد يومين' : n < 0 ? 'انتهى' : 'بعد ' + n + ' يوم';
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة'; const d = Math.round(h / 24); return d < 30 ? 'قبل ' + d + ' يوم' : new Date(ts).toLocaleDateString('ar-OM-u-nu-latn'); };
 const key = r => r.c + '|' + r.x + '|' + r.d;
+const isF = r => r.g === 'F';
+const timeTxt = r => r.s ? fmtTime(r.s) + (r.e ? ' إلى ' + fmtTime(r.e) : '') : 'الوقت غير محدد';
 const canPost = () => !!(fb && me);
 const mine = x => me && (x.by === me.uid || admin);
 
@@ -60,7 +62,7 @@ function renderHeader() {
   const c = $('#count');
   if (mineUp.length) {
     const r = mineUp[0], n = daysTo(r.d);
-    c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(fmtTime(r.s)) + ' · قاعة ' + esc(r.r) + '</div>';
+    c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(r.s ? fmtTime(r.s) : 'الوقت غير محدد') + (r.r ? ' · قاعة ' + esc(r.r) : '') + '</div>';
   } else if (TT.length) {
     const first = TT.find(r => r.d >= t);
     if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم' : '') + '</div><div class="d">اختاروا موادكم من جدول الفاينل عشان يحسب لكم أقرب اختبار.</div>'; }
@@ -75,17 +77,17 @@ function renderHeader() {
 
 function renderChips() {
   let list;
-  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); if (myCodes().length && TT.some(r => isMine(r.c))) list.unshift(['@mine', 'مواد مرحلتي']); }
+  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = TT.some(isF) ? [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']] : []; if (fndFirst()) secs.reverse(); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
   else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
 
 function matchRow(r) {
-  if (chip === '@mine') { if (!isMine(r.c)) return false; } else if (chip && r.d !== chip) return false;
+  if (chip === '@mine') { if (!isMine(r.c)) return false; } else if (chip === '@it') { if (isF(r)) return false; } else if (chip === '@fnd') { if (!isF(r)) return false; } else if (chip && r.d !== chip) return false;
   if (!query) return true;
   const q = query.toLowerCase();
-  return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x).toLowerCase().includes(q);
+  return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x + (isF(r) ? ' foundation فاونديشن تأسيسي' : ' IT')).toLowerCase().includes(q);
 }
 function matchPost(p) {
   if (chip && p.course !== chip) return false;
@@ -98,18 +100,30 @@ function myList() {
   const rows = myRows();
   if (!rows.length) return '<div class="empty">ما اخترت مواد للحين. دوّر مادتك في جدول الفاينل واضغط "أضف" جنب شعبتك.</div>';
   const t = today();
-  return '<div class="mine">' + rows.map(r => '<div class="row1"><div><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + ' · شعبة ' + esc(r.x) + '</span><div class="meta"><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(fmtTime(r.s)) + ' إلى ' + esc(fmtTime(r.e)) + '</span><span>قاعة ' + esc(r.r) + '</span><span>' + esc(r.d >= t ? inDays(daysTo(r.d)) : 'انتهى') + '</span></div></div><button class="pick" aria-pressed="true" data-exam="' + esc(key(r)) + '">شيل</button></div>').join('') + '</div>' + (me ? '' : '<p class="meta">قائمتك محفوظة في هذا الجهاز بس. سجّلوا دخول عشان توصلون لها من أي جهاز.</p>');
+  return '<div class="mine">' + rows.map(r => '<div class="row1"><div><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + (r.x ? ' · شعبة ' + esc(r.x) : '') + '</span><div class="meta"><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(timeTxt(r)) + '</span>' + (r.r ? '<span>قاعة ' + esc(r.r) + '</span>' : '') + '<span>' + esc(r.d >= t ? inDays(daysTo(r.d)) : 'انتهى') + '</span></div></div><button class="pick" aria-pressed="true" data-exam="' + esc(key(r)) + '">شيل</button></div>').join('') + '</div>' + (me ? '' : '<p class="meta">قائمتك محفوظة في هذا الجهاز بس. سجّلوا دخول عشان توصلون لها من أي جهاز.</p>');
 }
 
+const fndFirst = () => (account?.level || '') === 'التأسيسي (Foundation)';
+function fndPart(rs) {
+  const days = {};
+  for (const r of rs) (days[r.d] ||= []).push(r);
+  return '<div class="grid">' + Object.entries(days).flatMap(([d, list]) => list.map(r => { const on = myExams.includes(key(r)); return '<div class="course fnd"><h3>' + esc(r.n) + '</h3><div class="meta"><span class="tag">' + esc(r.c) + '</span><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(inDays(daysTo(r.d))) + '</span><span>' + esc(timeTxt(r)) + '</span></div><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف لاختباراتي') + '</button></div>'; })).join('') + '</div>';
+}
 function finalsView() {
   const rows = TT.filter(matchRow);
   if (!TT.length) return '<div class="empty">جاري تحميل الجدول…</div>';
   if (!rows.length) return '<div class="empty">ما لقينا شي يطابق البحث. جرّبوا رمز المادة مثل CSPG1205.</div>';
-  const days = {};
-  for (const r of rows) ((days[r.d] ||= {})[r.c + '|' + r.s] ||= []).push(r);
-  return Object.entries(days).map(([d, groups]) => '<section class="day"><h3>' + esc(fmtDate(d)) + ' <span class="meta">' + esc(inDays(daysTo(d))) + '</span></h3><div class="grid">' +
+  const part = rs => {
+    const days = {};
+    for (const r of rs) ((days[r.d] ||= {})[r.c + '|' + r.s] ||= []).push(r);
+    return Object.entries(days).map(([d, groups]) => '<section class="day"><h3>' + esc(fmtDate(d)) + ' <span class="meta">' + esc(inDays(daysTo(d))) + '</span></h3><div class="grid">' +
     Object.values(groups).sort((a, b) => isMine(b[0].c) - isMine(a[0].c)).map(g => '<div class="course' + (isMine(g[0].c) ? ' mine' : '') + '"><h3>' + esc(g[0].n) + '</h3><div class="meta"><span class="tag">' + esc(g[0].c) + '</span>' + (isMine(g[0].c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<span>' + esc(fmtTime(g[0].s)) + ' إلى ' + esc(fmtTime(g[0].e)) + '</span></div><table><thead><tr><th>الشعبة</th><th>المحاضر</th><th>القاعة</th><th></th></tr></thead><tbody>' +
       g.map(r => { const on = myExams.includes(key(r)); return '<tr><td>' + esc(r.x) + '</td><td>' + esc(r.l) + '</td><td>' + esc(r.r) + '</td><td><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف') + '</button></td></tr>'; }).join('') + '</tbody></table></div>').join('') + '</div></section>').join('');
+  };
+  const it = rows.filter(r => !isF(r)), fd = rows.filter(isF);
+  const secs = [['قسم IT', it, part], ['قسم الفاونديشن', fd, fndPart]].filter(x => x[1].length);
+  if (fndFirst()) secs.reverse();
+  return secs.length > 1 || fd.length ? secs.map(([h, rs, fn]) => '<section class="fsec"><h2 class="fh">' + esc(h) + '</h2>' + fn(rs) + '</section>').join('') : part(rows);
 }
 
 const by = p => '<span>' + esc(p.byName || 'طالب') + '</span><span>' + esc(ago(p.at)) + '</span>';
@@ -431,6 +445,7 @@ const majorSel = (lv, cur) => { if (!lv) return pickOpts([], cur, 'اختارو�
 const STUDY = {"Y1": ["UNEN1102", "CSCM1101", "CSDB1102", "CSWD1103", "CSCN1104", "CSPG1205", "MATH1202", "UNEN1203", "CSOP1207", "CSSY1208"], "SE2": ["CSWD2101", "CSDS2101", "CSSE2101", "MATH2101", "CSSE2202", "UNEP2109", "CSSE2203", "CSSE2204", "CSSE2205"], "NCS2": ["CSNW2102", "CSWD2101", "CSNW2101", "CSSE2101", "CSSY2101", "UNEP2109", "CSSY2201", "MATH2101", "CSNW2203"], "Software Engineering": [["CSSE3101", "STAT3101", "UNEN3104", "CSSE3102", "CSDS3203", "CSDS3202", "CSPM3201", "CSRM3202", "CSSE3203", "CSIS3103"], ["CSSE4101", "CSDS4104", "CSSE4102", "CSSE4103", "CSSE4104", "CSSE4205", "UNAB4105", "MATH3202"]], "Network Computing": [["CSNW3101", "STAT3101", "UNEN3104", "CSNW3102", "CSSE2203", "CSNW3203", "CSPM3201", "CSRM3202", "CSSY3106", "CSNW3204"], ["CSNW4101", "CSSY3105", "CSNW4103", "CSNW4102", "CSNW4204", "CSSE4205", "UNAB4105", "MATH3202", "CSNW4205"]], "Cyber and Information Security": [["CSNW3204", "CSSY3106", "STAT3101", "UNEN3104", "CSPM3201", "CSRM3202", "CSSY3201", "CSSY3105", "CSSY3202", "CSSY3203"], ["CSSY4101", "CSSY4102", "CSSY4103", "CSSY4104", "CSSY4201", "CSSY4202", "UNAB4105", "CSSY4203"]], "Data Science and Artificial Intelligence": [["CSDS3101", "STAT3101", "UNEN3104", "MATH3202", "CSPM3201", "CSDS3202", "CSDS3203", "CSDS3204", "CSRM3202", "MATH3203"], ["CSDS4101", "CSDS4102", "CSDS4103", "CSDS4104", "CSDS4105", "CSDS4209", "CSDS4206", "UNAB4105", "CSDS4207", "CSDS4208"]]};
 function myCodes() {
   const a = account || {}, lv = a.level || '', mj = a.major || '';
+  if (lv === 'التأسيسي (Foundation)') return ['GE1', 'GE2', 'GE3', 'MATH', 'IT'];
   if (lv === 'دبلوم: السنة الأولى') return STUDY.Y1;
   if (lv === 'دبلوم: السنة الثانية') return mj === 'Software Engineering' ? STUDY.SE2 : mj === 'Network Computing and Security' ? STUDY.NCS2 : [];
   const y = lv === 'دبلوم متقدم: السنة الثالثة' ? 0 : lv === 'بكالوريوس B.Tech: السنة الرابعة' ? 1 : -1;

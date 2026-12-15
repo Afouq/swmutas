@@ -193,3 +193,7 @@ nav a[hidden]{display:none}
 .course.mine{outline:2px solid var(--hi);outline-offset:-2px}
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{width:clamp(56px,9vw,84px);height:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.fsec{margin-top:26px}
+.fsec>.fh{font-size:22px;margin:0 0 4px;padding:6px 12px;border-inline-start:5px solid var(--hi);background:color-mix(in srgb,var(--band) 8%,transparent);border-radius:8px}
+.course.fnd{display:flex;flex-direction:column;gap:10px}
+.course.fnd .pick{align-self:flex-start}
