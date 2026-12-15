@@ -82,7 +82,7 @@ function renderChips() {
   let list;
   if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = TT.some(isF) ? [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']] : []; if (fndFirst()) secs.reverse(); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
-  else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); if (['summaries', 'files', 'questions', 'schedule'].includes(view)) { const secs = [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']]; if (fndFirst()) secs.reverse(); list = [...secs, ...list]; } }
+  else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); if (['summaries', 'questions', 'schedule'].includes(view)) { const secs = [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']]; if (fndFirst()) secs.reverse(); list = [...secs, ...list]; } }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
 
@@ -170,7 +170,7 @@ function render() {
   try { const mc = JSON.stringify(myCodes()); if (localStorage.getItem('my-codes') !== mc) localStorage.setItem('my-codes', mc); } catch (e) { }
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
-  const lbl = { home: 'اسأل سؤال', plan: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  const lbl = { home: 'اسأل سؤال', plan: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص أو ملف', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
   if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
@@ -183,8 +183,7 @@ function render() {
   else if (view === 'rate') m.innerHTML = rateView();
   else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
-  else if (view === 'summaries') m.innerHTML = '<h2>الملخصات والشروحات</h2>' + list('summary', 'ما في ملخصات للحين. أول ملخص يكون منك؟');
-  else if (view === 'files') m.innerHTML = '<h2>الملفات</h2><p class="meta">شاركوا روابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + list('file', 'ما في ملفات للحين.');
+  else if (view === 'summaries') { const l = posts.filter(p => p.type === 'summary' || p.type === 'file').filter(matchPost).sort((a, b) => b.at - a.at); m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اكتبوا ملخص، أو شاركوا رابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات أو ملفات للحين. أول واحد يكون منك؟'))); }
   else if (view === 'questions') { const l = posts.filter(p => p.type === 'question').filter(matchPost).sort((a, b) => (a.solved - b.solved) || (b.at - a.at)); m.innerHTML = '<h2>الأسئلة والأجوبة</h2>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة للحين.'))); }
   else if (view === 'schedule') { const t = today(); const l = posts.filter(p => p.type === 'event').filter(matchPost).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); const up = l.filter(e => e.date >= t); m.innerHTML = '<h2>كويزات وتسليمات ومواعيد</h2>' + (up.length ? up.map(card).join('') : empty(loadingOr('ما في مواعيد قادمة. أضف كويز أو تسليم لمادتك.'))); }
   else {
@@ -546,7 +545,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = ['news', 'plan', 'rate', 'admin', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+function route() { const h = location.hash.slice(1); view = h === 'files' ? 'summaries' : ['news', 'plan', 'rate', 'admin', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -566,10 +565,12 @@ addEventListener('hashchange', route);
 })();
 $('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; render(); } });
+frm.addEventListener('click', e => { const b = e.target.closest('[data-newpost]'); if (b) postForm(b.dataset.newpost); });
 $('#addBtn').addEventListener('click', () => {
   if (!configured) { note('الإضافة تشتغل بعد ربط الموقع بـ Firebase.'); return; }
   if (!me) { authForm('in'); return; }
   if (view === 'news' && !admin) return;
+  if (view === 'summaries') { show('<h3>ويش تبون تضيفون؟</h3><div class="btns"><button class="add" type="button" data-newpost="summary">✍️ اكتب ملخص</button><button class="add" type="button" data-newpost="file">🔗 شارك رابط ملف</button><button class="ghost" type="button" data-close>إلغاء</button></div>', { kind: 'pick' }); return; }
   postForm({ home: 'question', news: 'announcement', summaries: 'summary', files: 'file', questions: 'question', schedule: 'event' }[view]);
 });
 $('#who').addEventListener('click', async e => {
