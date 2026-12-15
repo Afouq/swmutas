@@ -415,9 +415,25 @@ async function googleIn() {
   }
   catch (e) { if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return; err.textContent = fail(e); }
 }
+// خيارات التخصص والسنة الدراسية (من تخصصات UTAS مسقط)
+const MAJORS = [
+  ['Information Technology', ['Information Systems', 'Software Engineering', 'Networking', 'Cyber Security', 'Database', 'Data Science and AI']],
+  ['Engineering', ['Architectural Engineering', 'Civil Engineering', 'Computer Engineering', 'Electrical Engineering', 'Electronics and Communication', 'Mechanical Engineering', 'Chemical Engineering', 'Quantity Surveying', 'Land Surveying', 'Air Conditioning and Refrigeration', 'Oil and Gas']],
+  ['Business Studies', ['Accounting', 'Human Resource Management', 'Marketing', 'Office Management', 'E-Business']],
+  ['Applied Sciences', ['Applied Biology', 'Applied Chemistry', 'Environmental Science']],
+  ['تخصصات ثانية', ['Pharmacy', 'Fashion Design', 'Photography', 'Foundation (English)', 'أخرى']]
+];
+const LEVELS = [['', ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس: السنة الرابعة', 'أخرى']]];
+function pickSel(name, groups, cur) {
+  cur = cur || '';
+  const all = groups.flatMap(g => g[1]);
+  const opt = v => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>';
+  return '<select name="' + name + '"><option value="">ما اخترت</option>' + (cur && !all.includes(cur) ? opt(cur) : '') +
+    groups.map(([g, l]) => g ? '<optgroup label="' + esc(g) + '">' + l.map(opt).join('') + '</optgroup>' : l.map(opt).join('')).join('') + '</select>';
+}
 function profileForm() {
   const a = account || {};
-  show('<h3>ملفي الشخصي (اختياري)</h3><label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" value="' + esc(a.username || me.displayName || '') + '"></label><label>التخصص<input name="major" maxlength="60" value="' + esc(a.major || '') + '" placeholder="مثلًا: Cyber Security"></label><label>المستوى<input name="level" maxlength="40" value="' + esc(a.level || '') + '" placeholder="مثلًا: Diploma Year 1"></label><label>نبذة<textarea name="bio" maxlength="300" style="min-height:80px">' + esc(a.bio || '') + '</textarea></label><label class="check"><input type="checkbox" name="show"' + (a.showProfile ? ' checked' : '') + '>اعرض ملفي (الاسم والتخصص والمستوى والنبذة) للطلاب. إذا ما اخترتها، يظل ملفك لك بس.</label>' + btns(), { kind: 'profile' });
+  show('<h3>ملفي الشخصي (اختياري)</h3><label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" value="' + esc(a.username || me.displayName || '') + '"></label><label>التخصص' + pickSel('major', MAJORS, a.major) + '</label><label>السنة الدراسية' + pickSel('level', LEVELS, a.level) + '</label><label>نبذة<textarea name="bio" maxlength="300" style="min-height:80px">' + esc(a.bio || '') + '</textarea></label><label class="check"><input type="checkbox" name="show"' + (a.showProfile ? ' checked' : '') + '>اعرض ملفي (الاسم والتخصص والمستوى والنبذة) للطلاب. إذا ما اخترتها، يظل ملفك لك بس.</label>' + btns(), { kind: 'profile' });
 }
 function postForm(type, p) {
   const x = p || {};
