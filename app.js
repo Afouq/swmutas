@@ -415,19 +415,22 @@ async function googleIn() {
   }
   catch (e) { if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return; err.textContent = fail(e); }
 }
-// خيارات التخصص (من جنى) والسنة الدراسية
-const MAJORS = [['', ['Information Systems', 'Software Engineering', 'Network Computing and Security', 'Network Computing', 'Cyber and Information Security', 'Data Science and Artificial Intelligence', 'مرحلة الدبلوما', 'أخرى']]];
-const LEVELS = [['', ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس B.Tech: السنة الرابعة', 'أخرى']]];
-function pickSel(name, groups, cur) {
+// المرحلة والتخصص (أسماء التخصصات من خطط الدراسة في كلية الحوسبة وعلوم المعلومات)
+const LEVELS = ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس B.Tech: السنة الرابعة', 'أخرى'];
+const MAJ_DIP2 = ['Information Systems', 'Software Engineering', 'Network Computing and Security', 'أخرى'];
+const MAJ_ADV = ['Information Systems', 'Software Engineering', 'Network Computing', 'Cyber and Information Security', 'Data Science and Artificial Intelligence', 'أخرى'];
+const majorsFor = lv => ({ 'التأسيسي (Foundation)': [], 'دبلوم: السنة الأولى': ['مرحلة الدبلوما'], 'دبلوم: السنة الثانية': MAJ_DIP2, 'دبلوم متقدم: السنة الثالثة': MAJ_ADV, 'بكالوريوس B.Tech: السنة الرابعة': MAJ_ADV })[lv] || [...new Set([...MAJ_DIP2, ...MAJ_ADV, 'مرحلة الدبلوما'])];
+function pickOpts(list, cur, none) {
   cur = cur || '';
-  const all = groups.flatMap(g => g[1]);
   const opt = v => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>';
-  return '<select name="' + name + '"><option value="">ما اخترت</option>' + (cur && !all.includes(cur) ? opt(cur) : '') +
-    groups.map(([g, l]) => g ? '<optgroup label="' + esc(g) + '">' + l.map(opt).join('') + '</optgroup>' : l.map(opt).join('')).join('') + '</select>';
+  return '<option value="">' + none + '</option>' + (cur && !list.includes(cur) ? opt(cur) : '') + list.map(opt).join('');
 }
+const majorSel = (lv, cur) => { if (!lv) return pickOpts([], cur, 'اختاروا المرحلة أول'); const l = majorsFor(lv); return l.length ? pickOpts(l, cur, 'اختاروا التخصص') : '<option value="">ما في تخصص في هذي المرحلة</option>'; };
 function profileForm() {
   const a = account || {};
-  show('<h3>ملفي الشخصي (اختياري)</h3><label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" value="' + esc(a.username || me.displayName || '') + '"></label><label>التخصص' + pickSel('major', MAJORS, a.major) + '</label><label>السنة الدراسية' + pickSel('level', LEVELS, a.level) + '</label><label>نبذة<textarea name="bio" maxlength="300" style="min-height:80px">' + esc(a.bio || '') + '</textarea></label><label class="check"><input type="checkbox" name="show"' + (a.showProfile ? ' checked' : '') + '>اعرض ملفي (الاسم والتخصص والمستوى والنبذة) للطلاب. إذا ما اخترتها، يظل ملفك لك بس.</label>' + btns(), { kind: 'profile' });
+  show('<h3>ملفي الشخصي (اختياري)</h3><label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" value="' + esc(a.username || me.displayName || '') + '"></label><label>المرحلة<select name="level">' + pickOpts(LEVELS, a.level, 'ما اخترت') + '</select></label><label>التخصص<select name="major">' + majorSel(a.level, a.major) + '</select></label><label>نبذة<textarea name="bio" maxlength="300" style="min-height:80px">' + esc(a.bio || '') + '</textarea></label><label class="check"><input type="checkbox" name="show"' + (a.showProfile ? ' checked' : '') + '>اعرض ملفي (الاسم والتخصص والمستوى والنبذة) للطلاب. إذا ما اخترتها، يظل ملفك لك بس.</label>' + btns(), { kind: 'profile' });
+  const lv = frm.querySelector('[name=level]'), mj = frm.querySelector('[name=major]');
+  lv.addEventListener('change', () => { const keep = majorsFor(lv.value).includes(mj.value) ? mj.value : ''; mj.innerHTML = majorSel(lv.value, keep); });
 }
 function postForm(type, p) {
   const x = p || {};
