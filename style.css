@@ -197,3 +197,5 @@ nav a[hidden]{display:none}
 .fsec>.fh{font-size:22px;margin:0 0 4px;padding:6px 12px;border-inline-start:5px solid var(--hi);background:color-mix(in srgb,var(--band) 8%,transparent);border-radius:8px}
 .course.fnd{display:flex;flex-direction:column;gap:10px}
 .course.fnd .pick{align-self:flex-start}
+.tag.sec{background:color-mix(in srgb,var(--band) 12%,transparent);color:inherit}
+.tag.sec.fnd{background:color-mix(in srgb,var(--hi) 22%,transparent)}

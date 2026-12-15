@@ -26,7 +26,8 @@ service cloud.firestore {
     // Summaries, file links, questions and dates.
     match /posts/{id} {
       function validPost(d) {
-        return d.keys().hasOnly(['type','course','title','body','url','kind','date','time','place','solved','by','byName','at','edited'])
+        return d.keys().hasOnly(['type','course','title','body','url','kind','date','time','place','solved','by','byName','at','edited','sec'])
+          && (!('sec' in d) || d.sec in ['it','fnd'])
           && d.type in ['summary','file','question','event','announcement']
           && str(d.course, 80) && d.course.size() > 0
           && str(d.title, 150) && d.title.size() > 0

@@ -28,6 +28,9 @@ const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باكر' : n === 2 ? '�
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة'; const d = Math.round(h / 24); return d < 30 ? 'قبل ' + d + ' يوم' : new Date(ts).toLocaleDateString('ar-OM-u-nu-latn'); };
 const key = r => r.c + '|' + r.x + '|' + r.d;
 const isF = r => r.g === 'F';
+const FND_RE = /^(GE[123]|MATH|IT)\b/;
+const SEC_TYPES = ['summary', 'file', 'question', 'event'];
+const secOf = p => p.sec === 'fnd' || p.sec === 'it' ? p.sec : FND_RE.test(p.course || '') ? 'fnd' : 'it';
 const timeTxt = r => r.s ? fmtTime(r.s) + (r.e ? ' إلى ' + fmtTime(r.e) : '') : 'الوقت غير محدد';
 const canPost = () => !!(fb && me);
 const mine = x => me && (x.by === me.uid || admin);
@@ -79,7 +82,7 @@ function renderChips() {
   let list;
   if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = TT.some(isF) ? [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']] : []; if (fndFirst()) secs.reverse(); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
-  else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
+  else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); if (['summaries', 'files', 'questions', 'schedule'].includes(view)) { const secs = [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']]; if (fndFirst()) secs.reverse(); list = [...secs, ...list]; } }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
 
@@ -90,7 +93,7 @@ function matchRow(r) {
   return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x + (isF(r) ? ' foundation فاونديشن تأسيسي' : ' IT')).toLowerCase().includes(q);
 }
 function matchPost(p) {
-  if (chip && p.course !== chip) return false;
+  if (chip === '@it' || chip === '@fnd') { if (secOf(p) !== chip.slice(1)) return false; } else if (chip && p.course !== chip) return false;
   if (!query) return true;
   const plain = t => t.toLowerCase().replace(/[\u064B-\u0652]/g, '');
   return plain((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (p.byName || '')).includes(plain(query));
@@ -126,7 +129,8 @@ function finalsView() {
   return secs.length > 1 || fd.length ? secs.map(([h, rs, fn]) => '<section class="fsec"><h2 class="fh">' + esc(h) + '</h2>' + fn(rs) + '</section>').join('') : part(rows);
 }
 
-const by = p => '<span>' + esc(p.byName || 'طالب') + '</span><span>' + esc(ago(p.at)) + '</span>';
+const secTag = p => SEC_TYPES.includes(p.type) ? '<span class="tag sec' + (secOf(p) === 'fnd' ? ' fnd' : '') + '">' + (secOf(p) === 'fnd' ? 'فاونديشن' : 'IT') + '</span>' : '';
+const by = p => secTag(p) + '<span>' + esc(p.byName || 'طالب') + '</span><span>' + esc(ago(p.at)) + '</span>';
 function acts(p, extra, col) {
   let h = extra || '';
   if (mine(p)) {
@@ -403,6 +407,7 @@ const dlg = $('#dlg'), frm = $('#frm');
 let ctx = null;
 function show(html, c) { ctx = c; frm.innerHTML = html + '<p class="err" id="ferr"></p>'; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } const f = frm.querySelector('input,textarea'); if (f) f.focus(); }
 const btns = (save = 'حفظ') => '<div class="btns"><button class="add" type="submit" id="fsave">' + save + '</button><button class="ghost" type="button" data-close>إلغاء</button></div>';
+const secIn = v => '<label>القسم<select name="sec"><option value="it"' + (v === 'it' ? ' selected' : '') + '>IT</option><option value="fnd"' + (v === 'fnd' ? ' selected' : '') + '>الفاونديشن</option></select></label>';
 const MULTI = 'عِدة مواد في رابط واحد';
 const GENERAL = 'سؤال عام';
 const courseIn = (v, type) => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [type === 'question' ? GENERAL : MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
@@ -460,13 +465,15 @@ function profileForm() {
 }
 function postForm(type, p) {
   const x = p || {};
-  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : courseIn(x.course, type)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
+  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : secIn(p ? secOf(x) : chip === '@fnd' || (chip !== '@it' && fndFirst()) ? 'fnd' : 'it') + courseIn(x.course, type)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
   if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000" placeholder="ارفق رابط درايف الخاص بك">' + esc(x.body) + '</textarea></label>';
   if (type === 'announcement') h += '<label>نص الإعلان<textarea name="body" required maxlength="5000" placeholder="تقدرون تحطون رابط يبدأ بـ https">' + esc(x.body) + '</textarea></label>';
   if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
   if (type === 'file') h += '<label>الرابط (يبدأ بـ https)<input name="url" type="url" required value="' + esc(x.url) + '" placeholder="https://drive.google.com/…"></label><label>وصف (اختياري)<textarea name="body" maxlength="1000" style="min-height:70px">' + esc(x.body) + '</textarea></label><p class="meta" style="margin:0">تأكدوا إن الرابط مفتوح للي معه الرابط.</p>';
   if (type === 'event') h += '<div class="row"><label>النوع<select name="kind">' + Object.entries(KINDS).map(([k, v]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>التاريخ<input name="date" type="date" required value="' + esc(x.date) + '"></label><label>الوقت<input name="time" type="time" value="' + esc(x.time) + '"></label></div><label>المكان (اختياري)<input name="place" maxlength="60" value="' + esc(x.place) + '"></label>';
   show(h + btns(), { kind: 'post', type, p });
+  const cs = frm.querySelector('[name=course]'), ss = frm.querySelector('[name=sec]');
+  if (cs && ss) cs.addEventListener('input', () => { const c = cs.value.trim(); if (FND_RE.test(c)) ss.value = 'fnd'; else if (/^[A-Z]{4}\d{4}/.test(c)) ss.value = 'it'; });
 }
 
 const fail = e => {
@@ -519,8 +526,10 @@ async function submit() {
       if (ctx.type === 'file') { if (!/^https:\/\//i.test(v.url)) throw { local: 'الرابط لازم يبدأ بـ https.' }; d.url = v.url; }
       if (ctx.type === 'event') Object.assign(d, { kind: v.kind, date: v.date, time: v.time || '', place: v.place || '' });
       if (ctx.type === 'question') d.solved = ctx.p ? !!ctx.p.solved : false;
-      if (ctx.p) await fb.updateDoc(fb.doc(fb.db, 'posts', ctx.p.id), { ...d, edited: Date.now() });
-      else await fb.addDoc(fb.collection(fb.db, 'posts'), { ...d, by: me.uid, byName: account?.username || me.displayName || 'طالب', at: Date.now() });
+      if (SEC_TYPES.includes(ctx.type) && (v.sec === 'it' || v.sec === 'fnd')) d.sec = v.sec;
+      const put = x => ctx.p ? fb.updateDoc(fb.doc(fb.db, 'posts', ctx.p.id), { ...x, edited: Date.now() }) : fb.addDoc(fb.collection(fb.db, 'posts'), { ...x, by: me.uid, byName: account?.username || me.displayName || 'طالب', at: Date.now() });
+      // إذا قواعد Firestore القديمة ما تقبل حقل القسم، ينحفظ بدونه (القسم ينعرف من رمز المادة)
+      try { await put(d); } catch (e) { if (!('sec' in d) || (e && e.code) !== 'permission-denied') throw e; const { sec, ...rest } = d; await put(rest); }
     } else if (ctx.kind === 'answer') {
       await fb.addDoc(fb.collection(fb.db, 'answers'), { qid: ctx.qid, body: v.body, by: me.uid, byName: account?.username || me.displayName || 'طالب', at: Date.now() });
     } else if (ctx.kind === 'del') {
