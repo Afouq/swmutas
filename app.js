@@ -416,8 +416,8 @@ async function googleIn() {
   catch (e) { if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return; err.textContent = fail(e); }
 }
 // خيارات التخصص (من جنى) والسنة الدراسية
-const MAJORS = [['', ['Information Systems', 'Network Computing and Security', 'Software Engineering', 'مرحلة الدبلوما', 'أخرى']]];
-const LEVELS = [['', ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس: السنة الرابعة', 'أخرى']]];
+const MAJORS = [['', ['Information Systems', 'Software Engineering', 'Network Computing and Security', 'Network Computing', 'Cyber and Information Security', 'Data Science and Artificial Intelligence', 'مرحلة الدبلوما', 'أخرى']]];
+const LEVELS = [['', ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس B.Tech: السنة الرابعة', 'أخرى']]];
 function pickSel(name, groups, cur) {
   cur = cur || '';
   const all = groups.flatMap(g => g[1]);
