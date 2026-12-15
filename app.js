@@ -7,7 +7,7 @@ const KINDS = { exam: 'اختبار', quiz: 'كويز', deadline: 'تسليم', 
 const TYPES = { summary: 'ملخص', file: 'ملف', question: 'سؤال', event: 'موعد' };
 const LS = 'utas-my-exams';
 
-let TT = [], posts = [], answers = [], admin = false;
+let TT = [], posts = [], answers = [], admin = false, annAll = false;
 let users = null, usersErr = false, usersBusy = false;   // صفحة المشرفين
 let ratings = null, rateErr = false, notes = [], myNote = null, rateDraft = null, rateMsg = '';   // تقييم الموقع
 let fb = null, me = null, account = null;          // me = Firebase user, account = users/{uid} doc
@@ -189,8 +189,9 @@ function render() {
   else {
     const qs = posts.filter(p => p.type === 'question' && !p.solved).filter(matchPost).slice(0, 4);
     const ss = posts.filter(p => p.type === 'summary').filter(matchPost).slice(0, 3);
-    const an = posts.filter(p => p.type === 'announcement').slice(0, 2);
-    m.innerHTML = '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + (an.length ? '<h2>آخر الإعلانات</h2><div class="grid">' + an.map(card).join('') + '</div><button class="lnk" data-go="news">كل الإعلانات</button>' : '') + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    const allAn = posts.filter(p => p.type === 'announcement'), an = annAll ? allAn : allAn.slice(0, 3);
+    const annH = allAn.length || admin ? '<section class="ann"><div class="annhead"><h2>الإعلانات</h2>' + (admin ? '<button class="add" data-addann>أضف إعلان</button>' : '') + '</div>' + (an.length ? '<div class="grid">' + an.map(card).join('') + '</div>' : empty('ما في إعلانات للحين.')) + (allAn.length > 3 ? '<button class="lnk" data-allann>' + (annAll ? 'أخفِ الإعلانات القديمة' : 'كل الإعلانات (' + allAn.length + ')') + '</button>' : '') + '</section>' : '';
+    m.innerHTML = annH + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
 }
 
@@ -545,7 +546,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = h === 'files' ? 'summaries' : ['news', 'plan', 'rate', 'admin', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+function route() { const h = location.hash.slice(1); view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -581,6 +582,8 @@ $('#who').addEventListener('click', async e => {
 $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.go) { location.hash = d.go; return; }
+  if ('allann' in d) { annAll = !annAll; render(); return; }
+  if ('addann' in d) { if (admin && me) postForm('announcement'); return; }
   if ('planpdf' in d) { printPlan(); return; }
   if (d.star) { rateDraft = { ...(rateDraft || { comment: '' }), stars: +d.star }; rateMsg = ''; render(); return; }
   if ('rsave' in d) { saveRating(); return; }

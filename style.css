@@ -199,3 +199,6 @@ nav a[hidden]{display:none}
 .course.fnd .pick{align-self:flex-start}
 .tag.sec{background:color-mix(in srgb,var(--band) 12%,transparent);color:inherit}
 .tag.sec.fnd{background:color-mix(in srgb,var(--hi) 22%,transparent)}
+.ann{margin-bottom:22px}
+.annhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.annhead h2{margin:0}
