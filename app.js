@@ -8,6 +8,7 @@ const TYPES = { summary: 'ملخص', file: 'ملف', question: 'سؤال', event
 const LS = 'utas-my-exams';
 
 let TT = [], posts = [], answers = [], admin = false;
+let users = null, usersErr = false, usersBusy = false;   // صفحة المشرفين
 let ratings = null, rateErr = false, notes = [], myNote = null, rateDraft = null, rateMsg = '';   // تقييم الموقع
 let fb = null, me = null, account = null;          // me = Firebase user, account = users/{uid} doc
 let myExams = loadLocal();
@@ -68,13 +69,14 @@ function renderHeader() {
   if (!mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
   const cnt = ty => posts.filter(p => p.type === ty).length;
   $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك'], [cnt('summary'), 'ملخص'], [cnt('file'), 'ملف'], [posts.filter(p => p.type === 'question' && !p.solved).length, 'سؤال مفتوح']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
+  const al = $('#adminLink'); if (al) al.hidden = !admin;
   for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 
 function renderChips() {
   let list;
   if (view === 'finals') list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]);
-  else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate') list = [];
+  else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
   else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
@@ -149,7 +151,7 @@ const loadingOr = t => (!configured || ready) ? t : 'جاري التحميل…'
 function render() {
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
-  const lbl = { home: 'اسأل سؤال', plan: '', rate: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  const lbl = { home: 'اسأل سؤال', plan: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
   if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
@@ -160,6 +162,7 @@ function render() {
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
   else if (view === 'plan') m.innerHTML = planView();
   else if (view === 'rate') m.innerHTML = rateView();
+  else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries') m.innerHTML = '<h2>الملخصات والشروحات</h2>' + list('summary', 'ما في ملخصات للحين. أول ملخص يكون منك؟');
   else if (view === 'files') m.innerHTML = '<h2>الملفات</h2><p class="meta">شاركوا روابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + list('file', 'ما في ملفات للحين.');
@@ -313,6 +316,32 @@ function printPlan() {
   const done = () => { document.body.classList.remove('printing'); document.title = old; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
+}
+/* ---------- admin page ---------- */
+async function loadUsers() {
+  if (!fb || !admin || usersBusy) return;
+  usersBusy = true; usersErr = false;
+  try { const q = await fb.getDocs(fb.collection(fb.db, 'users')); users = q.docs.map(x => { const d = x.data(); return { id: x.id, username: d.username || '', major: d.major || '', level: d.level || '', created: +d.created || 0, exams: Array.isArray(d.exams) ? d.exams.length : 0, plan: !!d.plan }; }); }
+  catch (e) { usersErr = true; }
+  usersBusy = false; if (view === 'admin') render();
+}
+function adminView() {
+  let h = '<h2>لوحة المشرفين</h2>';
+  if (!me || !admin) return h + empty('هذي الصفحة للمشرفين بس.');
+  h += '<div class="adm"><div class="ract"><button class="add" data-users>تحديث</button>' + (usersBusy ? ' <span class="meta">جاري التحميل…</span>' : '') + '</div>';
+  if (usersErr) return h + '<div class="note">ما قدرنا نقرأ الحسابات. تأكدوا إن قواعد Firestore الجديدة منشورة.</div></div>';
+  if (!users) return h + '</div>';
+  const now = Date.now(), day = 864e5, t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const today = users.filter(u => u.created >= t0.getTime()).length, week = users.filter(u => u.created >= now - 7 * day).length;
+  const n = ratings ? ratings.length : 0, avg = n ? (ratings.reduce((a, r) => a + r.stars, 0) / n).toFixed(1) : '-';
+  h += '<div class="adstats">' + [[users.length, 'كل الحسابات'], [today, 'انضموا اليوم'], [week, 'آخر 7 أيام'], [users.filter(u => u.plan).length, 'سووا خطة مذاكرة'], [avg + ' من 5', 'تقييم الموقع (' + n + ')']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('') + '</div>';
+  const maj = {}; for (const u of users) { const k = u.major.trim() || 'بدون تخصص'; maj[k] = (maj[k] || 0) + 1; }
+  h += '<section><h3>حسب التخصص</h3><div class="chips">' + Object.entries(maj).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<span class="chip">' + esc(k) + ' · ' + v + '</span>').join('') + '</div></section>';
+  const l = [...users].sort((a, b) => b.created - a.created).slice(0, 100);
+  h += '<section><h3>أحدث الحسابات</h3><div class="adtable"><table><thead><tr><th>اسم المستخدم</th><th>التخصص</th><th>المستوى</th><th>تاريخ التسجيل</th></tr></thead><tbody>' +
+    l.map(u => '<tr><td>' + esc(u.username || '-') + '</td><td>' + esc(u.major || '-') + '</td><td>' + esc(u.level || '-') + '</td><td>' + (u.created ? esc(new Date(u.created).toLocaleDateString('ar-OM-u-nu-latn')) : '-') + '</td></tr>').join('') +
+    '</tbody></table></div>' + (users.length > 100 ? '<p class="meta">يظهر أحدث 100 حساب.</p>' : '') + '<p class="meta">الحسابات اللي سجلت بـ Google وما كمّلت اسم المستخدم ما تنحسب هنا. القائمة الكاملة في Firebase، Authentication ثم Users.</p></section></div>';
+  return h;
 }
 /* ---------- rate the site ---------- */
 const starsTxt = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
@@ -469,7 +498,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = ['news', 'plan', 'rate', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+function route() { const h = location.hash.slice(1); view = ['news', 'plan', 'rate', 'admin', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -506,6 +535,7 @@ $('#main').addEventListener('click', async e => {
   if ('planpdf' in d) { printPlan(); return; }
   if (d.star) { rateDraft = { ...(rateDraft || { comment: '' }), stars: +d.star }; rateMsg = ''; render(); return; }
   if ('rsave' in d) { saveRating(); return; }
+  if ('users' in d) { loadUsers(); render(); return; }
   if ('rdel' in d) { delRating(); return; }
   if ('signin' in d) { authForm('in'); return; }
   if ('planall' in d) { planAll = !planAll; render(); return; }
@@ -547,7 +577,7 @@ if (configured) {
       if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
       if (unsubNote) { unsubNote(); unsubNote = null; }
       if (unsubNotes) { unsubNotes(); unsubNotes = null; }
-      myNote = null; notes = []; rateDraft = null; rateMsg = '';
+      myNote = null; notes = []; rateDraft = null; rateMsg = ''; users = null; usersErr = false;
       if (u) {
         unsubAdmin = fb.onSnapshot(fb.doc(fb.db, 'admins', u.uid), s => {
           if (my !== gen) return; admin = s.exists();

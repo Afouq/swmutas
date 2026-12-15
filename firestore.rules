@@ -5,9 +5,10 @@ service cloud.firestore {
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function str(v, max) { return v is string && v.size() <= max; }
 
-    // Private account data: only the student can read or change it.
+    // Private account data: only the student can change it. Admins can read it for the admin page.
     match /users/{uid} {
-      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['username','major','level','bio','showProfile','exams','created','plan']);
     }
