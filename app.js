@@ -471,6 +471,22 @@ frm.addEventListener('click', e => {
 /* ---------- events ---------- */
 function route() { const h = location.hash.slice(1); view = ['news', 'plan', 'rate', 'finals', 'summaries', 'files', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
 addEventListener('hashchange', route);
+/* ---------- side menu ---------- */
+(() => {
+  const btn = $('#menuBtn'), nav = $('#nav'), back = $('#menuBack'), x = $('#menuClose');
+  if (!btn || !nav) return;
+  const set = open => {
+    document.body.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', open); back.hidden = !open;
+    if (open) (nav.querySelector('a[aria-current]') || nav.querySelector('a')).focus();
+  };
+  const close = (focus) => { if (!document.body.classList.contains('menu-open')) return; set(false); if (focus) btn.focus(); };
+  btn.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
+  x.addEventListener('click', () => close(true));
+  back.addEventListener('click', () => close(true));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) close(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
+})();
 $('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; render(); } });
 $('#addBtn').addEventListener('click', () => {
