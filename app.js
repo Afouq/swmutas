@@ -75,14 +75,14 @@ function renderHeader() {
 
 function renderChips() {
   let list;
-  if (view === 'finals') list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]);
+  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); if (myCodes().length && TT.some(r => isMine(r.c))) list.unshift(['@mine', 'مواد مرحلتي']); }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
   else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
 
 function matchRow(r) {
-  if (chip && r.d !== chip) return false;
+  if (chip === '@mine') { if (!isMine(r.c)) return false; } else if (chip && r.d !== chip) return false;
   if (!query) return true;
   const q = query.toLowerCase();
   return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x).toLowerCase().includes(q);
@@ -108,7 +108,7 @@ function finalsView() {
   const days = {};
   for (const r of rows) ((days[r.d] ||= {})[r.c + '|' + r.s] ||= []).push(r);
   return Object.entries(days).map(([d, groups]) => '<section class="day"><h3>' + esc(fmtDate(d)) + ' <span class="meta">' + esc(inDays(daysTo(d))) + '</span></h3><div class="grid">' +
-    Object.values(groups).map(g => '<div class="course"><h3>' + esc(g[0].n) + '</h3><div class="meta"><span class="tag">' + esc(g[0].c) + '</span><span>' + esc(fmtTime(g[0].s)) + ' إلى ' + esc(fmtTime(g[0].e)) + '</span></div><table><thead><tr><th>الشعبة</th><th>المحاضر</th><th>القاعة</th><th></th></tr></thead><tbody>' +
+    Object.values(groups).sort((a, b) => isMine(b[0].c) - isMine(a[0].c)).map(g => '<div class="course' + (isMine(g[0].c) ? ' mine' : '') + '"><h3>' + esc(g[0].n) + '</h3><div class="meta"><span class="tag">' + esc(g[0].c) + '</span>' + (isMine(g[0].c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<span>' + esc(fmtTime(g[0].s)) + ' إلى ' + esc(fmtTime(g[0].e)) + '</span></div><table><thead><tr><th>الشعبة</th><th>المحاضر</th><th>القاعة</th><th></th></tr></thead><tbody>' +
       g.map(r => { const on = myExams.includes(key(r)); return '<tr><td>' + esc(r.x) + '</td><td>' + esc(r.l) + '</td><td>' + esc(r.r) + '</td><td><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف') + '</button></td></tr>'; }).join('') + '</tbody></table></div>').join('') + '</div></section>').join('');
 }
 
@@ -149,6 +149,7 @@ const empty = t => '<div class="empty">' + t + '</div>';
 const loadingOr = t => (!configured || ready) ? t : 'جاري التحميل…';
 
 function render() {
+  try { const mc = JSON.stringify(myCodes()); if (localStorage.getItem('my-codes') !== mc) localStorage.setItem('my-codes', mc); } catch (e) { }
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
   const lbl = { home: 'اسأل سؤال', plan: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص', files: 'شارك رابط', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
@@ -263,10 +264,10 @@ function makePlan() {
 function planView() {
   if (!TT.length) return '<h2>خطة المذاكرة</h2>' + empty('جاري تحميل المواد…');
   const t = today(), sel = new Set(selCodes());
-  const all = [...new Map(TT.filter(r => r.d >= t).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || a.c.localeCompare(b.c));
+  const all = [...new Map(TT.filter(r => r.d >= t).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || (isMine(b.c) - isMine(a.c)) || a.c.localeCompare(b.c));
   let h = '<h2>خطة المذاكرة</h2><p class="meta">أربع خطوات، والموقع يوزّع المحاضرات بالتساوي لين يوم كل اختبار، مع يوم مراجعة قبل كل اختبار. تشتغل بدون تسجيل دخول.</p><div class="plan">';
   h += '<section class="pstep"><h3>1. المواد</h3>' + (myRows().length && !Array.isArray(planCfg.courses) ? '<p class="meta">اخترنا مواد "اختباراتي" مبدئيًا.</p>' : '') + '<input type="search" data-pf placeholder="بحث برمز المادة أو اسمها…" aria-label="بحث في المواد"><div class="pcl">' +
-    all.map(r => '<label class="pc" data-k="' + esc((r.c + ' ' + r.n).toLowerCase()) + '"><input type="checkbox" data-pc="' + esc(r.c) + '"' + (sel.has(r.c) ? ' checked' : '') + '><span><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + '</span><small class="meta"> ' + esc(fmtDate(r.d, { day: 'numeric', month: 'short' })) + '</small></span></label>').join('') + '</div></section>';
+    all.map(r => '<label class="pc" data-k="' + esc((r.c + ' ' + r.n).toLowerCase()) + '"><input type="checkbox" data-pc="' + esc(r.c) + '"' + (sel.has(r.c) ? ' checked' : '') + '><span><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + '</span>' + (isMine(r.c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<small class="meta"> ' + esc(fmtDate(r.d, { day: 'numeric', month: 'short' })) + '</small></span></label>').join('') + '</div></section>';
   const p = makePlan();
   if (!p) return h + '<section class="pstep"><h3>2. مستوى الفهم</h3>' + empty('اختاروا مادة وحدة على الأقل.') + '</section></div>';
   h += '<section class="pstep"><h3>2. مستوى الفهم لكل مادة</h3><div class="plv">' + p.C.map(x => '<label><b>' + esc(x.name) + '</b> <select data-lv="' + esc(x.c) + '">' + LV.map((l, i) => '<option value="' + i + '"' + (i === x.lv ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>').join('') +
@@ -426,6 +427,16 @@ function pickOpts(list, cur, none) {
   return '<option value="">' + none + '</option>' + (cur && !list.includes(cur) ? opt(cur) : '') + list.map(opt).join('');
 }
 const majorSel = (lv, cur) => { if (!lv) return pickOpts([], cur, 'اختاروا المرحلة أول'); const l = majorsFor(lv); return l.length ? pickOpts(l, cur, 'اختاروا التخصص') : '<option value="">ما في تخصص في هذي المرحلة</option>'; };
+// مواد كل مرحلة وتخصص (من خطط الدراسة المعتمدة اللي أرسلتها جنى)
+const STUDY = {"Y1": ["UNEN1102", "CSCM1101", "CSDB1102", "CSWD1103", "CSCN1104", "CSPG1205", "MATH1202", "UNEN1203", "CSOP1207", "CSSY1208"], "SE2": ["CSWD2101", "CSDS2101", "CSSE2101", "MATH2101", "CSSE2202", "UNEP2109", "CSSE2203", "CSSE2204", "CSSE2205"], "NCS2": ["CSNW2102", "CSWD2101", "CSNW2101", "CSSE2101", "CSSY2101", "UNEP2109", "CSSY2201", "MATH2101", "CSNW2203"], "Software Engineering": [["CSSE3101", "STAT3101", "UNEN3104", "CSSE3102", "CSDS3203", "CSDS3202", "CSPM3201", "CSRM3202", "CSSE3203", "CSIS3103"], ["CSSE4101", "CSDS4104", "CSSE4102", "CSSE4103", "CSSE4104", "CSSE4205", "UNAB4105", "MATH3202"]], "Network Computing": [["CSNW3101", "STAT3101", "UNEN3104", "CSNW3102", "CSSE2203", "CSNW3203", "CSPM3201", "CSRM3202", "CSSY3106", "CSNW3204"], ["CSNW4101", "CSSY3105", "CSNW4103", "CSNW4102", "CSNW4204", "CSSE4205", "UNAB4105", "MATH3202", "CSNW4205"]], "Cyber and Information Security": [["CSNW3204", "CSSY3106", "STAT3101", "UNEN3104", "CSPM3201", "CSRM3202", "CSSY3201", "CSSY3105", "CSSY3202", "CSSY3203"], ["CSSY4101", "CSSY4102", "CSSY4103", "CSSY4104", "CSSY4201", "CSSY4202", "UNAB4105", "CSSY4203"]], "Data Science and Artificial Intelligence": [["CSDS3101", "STAT3101", "UNEN3104", "MATH3202", "CSPM3201", "CSDS3202", "CSDS3203", "CSDS3204", "CSRM3202", "MATH3203"], ["CSDS4101", "CSDS4102", "CSDS4103", "CSDS4104", "CSDS4105", "CSDS4209", "CSDS4206", "UNAB4105", "CSDS4207", "CSDS4208"]]};
+function myCodes() {
+  const a = account || {}, lv = a.level || '', mj = a.major || '';
+  if (lv === 'دبلوم: السنة الأولى') return STUDY.Y1;
+  if (lv === 'دبلوم: السنة الثانية') return mj === 'Software Engineering' ? STUDY.SE2 : mj === 'Network Computing and Security' ? STUDY.NCS2 : [];
+  const y = lv === 'دبلوم متقدم: السنة الثالثة' ? 0 : lv === 'بكالوريوس B.Tech: السنة الرابعة' ? 1 : -1;
+  return y >= 0 && STUDY[mj] ? STUDY[mj][y] : [];
+}
+const isMine = c => myCodes().includes(c);
 function profileForm() {
   const a = account || {};
   show('<h3>ملفي الشخصي (اختياري)</h3><label>اسم المستخدم<input name="username" required minlength="3" maxlength="30" value="' + esc(a.username || me.displayName || '') + '"></label><label>المرحلة<select name="level">' + pickOpts(LEVELS, a.level, 'ما اخترت') + '</select></label><label>التخصص<select name="major">' + majorSel(a.level, a.major) + '</select></label><label>نبذة<textarea name="bio" maxlength="300" style="min-height:80px">' + esc(a.bio || '') + '</textarea></label><label class="check"><input type="checkbox" name="show"' + (a.showProfile ? ' checked' : '') + '>اعرض ملفي (الاسم والتخصص والمستوى والنبذة) للطلاب. إذا ما اخترتها، يظل ملفك لك بس.</label>' + btns(), { kind: 'profile' });

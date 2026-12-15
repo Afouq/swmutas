@@ -189,3 +189,5 @@ nav a[hidden]{display:none}
 .adstats b{font-size:26px;line-height:1.2}.adstats span{font-size:13px;color:var(--mut)}
 .adtable{overflow-x:auto}.adtable table{width:100%;border-collapse:collapse;font-size:14px}
 .adtable th,.adtable td{text-align:start;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tag.mine{background:var(--hi);color:#141726}
+.course.mine{outline:2px solid var(--hi);outline-offset:-2px}

@@ -36,15 +36,17 @@ function side(cur){
 }
 function setC(c){document.documentElement.style.setProperty('--ac',c);}
 
+const MYC=(()=>{try{const v=JSON.parse(localStorage.getItem('my-codes')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})();
+const byPlan=(a,b)=>MYC.includes(b.code)-MYC.includes(a.code);
 function picker(){
  return `<section class="pick"><h2>اختاروا موادكم</h2><p class="meta">الشروحات بتظهر للمواد اللي تختارونها بس. تقدرون تغيرون الاختيار أي وقت.</p>
- <div class="pk">${S.map(s=>`<label style="--c:${s.c}"><input type="checkbox" data-pk="${s.code}" ${mine.includes(s.code)?'checked':''}> <span>${nm(s)}<small>${s.ar}</small></span></label>`).join('')}</div>
+ <div class="pk">${[...S].sort(byPlan).map(s=>`<label style="--c:${s.c}"><input type="checkbox" data-pk="${s.code}" ${mine.includes(s.code)||(!mine.length&&MYC.includes(s.code))?'checked':''}> <span>${nm(s)}<small>${s.ar}</small></span></label>`).join('')}</div>
  <p><button class="mark on" id="pkok">حفظ المواد</button>${mine.length?' <button class="mark" id="pkno">إلغاء</button>':''}</p></section>`;
 }
 function home(){
  setC('#3a3f8f');side('');
  const ask=picking||(!mine.length&&!showAll);
- const subs=[...vis()].sort((a,b)=>a.exam.localeCompare(b.exam));
+ const subs=[...vis()].sort((a,b)=>byPlan(a,b)||a.exam.localeCompare(b.exam));
  $('#main').innerHTML=`<section class="hero"><h1>كل اللي يدخل في الفاينل، فصل فصل</h1><p>شرح بالعربي من سلايدات المقررات نفسها، مع رقم السلايد بجانب كل فكرة. اللي مو من السلايدات معلَّم بـ 🔸. لكل فصل: الشرح، المصطلحات، اختبار قصير، تسميع، وملخص بالإنجليزي.</p><p class="moti" id="moti">${MOTI[Math.floor(Math.random()*MOTI.length)]}</p></section>
  ${ask?picker():`<div class="pbar"><span>${showAll?'معروض كل المواد':'موادكم: '+mine.length}</span><button class="mark" id="pkch">تغيير المواد</button><button class="mark" id="pkall">${showAll?'عرض موادي بس':'عرض كل المواد'}</button></div>`}
  ${ask?'':`<div class="subs">${subs.map(s=>{const l=chs(s),n=l.length,ok=l.filter(([id])=>done[s.id+'-'+id]).length,first=l.find(([id])=>has(s.id,id));const dd=days(s.exam);
