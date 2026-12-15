@@ -415,14 +415,8 @@ async function googleIn() {
   }
   catch (e) { if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return; err.textContent = fail(e); }
 }
-// خيارات التخصص والسنة الدراسية (من تخصصات UTAS مسقط)
-const MAJORS = [
-  ['Information Technology', ['Information Systems', 'Software Engineering', 'Networking', 'Cyber Security', 'Database', 'Data Science and AI']],
-  ['Engineering', ['Architectural Engineering', 'Civil Engineering', 'Computer Engineering', 'Electrical Engineering', 'Electronics and Communication', 'Mechanical Engineering', 'Chemical Engineering', 'Quantity Surveying', 'Land Surveying', 'Air Conditioning and Refrigeration', 'Oil and Gas']],
-  ['Business Studies', ['Accounting', 'Human Resource Management', 'Marketing', 'Office Management', 'E-Business']],
-  ['Applied Sciences', ['Applied Biology', 'Applied Chemistry', 'Environmental Science']],
-  ['تخصصات ثانية', ['Pharmacy', 'Fashion Design', 'Photography', 'Foundation (English)', 'أخرى']]
-];
+// خيارات التخصص (من جنى) والسنة الدراسية
+const MAJORS = [['', ['Information Systems', 'Network Computing and Security', 'Software Engineering', 'مرحلة الدبلوما', 'أخرى']]];
 const LEVELS = [['', ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس: السنة الرابعة', 'أخرى']]];
 function pickSel(name, groups, cur) {
   cur = cur || '';
