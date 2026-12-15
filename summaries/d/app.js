@@ -44,7 +44,7 @@ function picker(){
  <p><button class="mark on" id="pkok">حفظ المواد</button>${mine.length?' <button class="mark" id="pkno">إلغاء</button>':''}</p></section>`;
 }
 function home(){
- setC('#3a3f8f');side('');
+ setC('#1B3987');side('');
  const ask=picking||(!mine.length&&!showAll);
  const subs=[...vis()].sort((a,b)=>byPlan(a,b)||a.exam.localeCompare(b.exam));
  $('#main').innerHTML=`<section class="hero"><h1>كل اللي يدخل في الفاينل، فصل فصل</h1><p>شرح بالعربي من سلايدات المقررات نفسها، مع رقم السلايد بجانب كل فكرة. اللي مو من السلايدات معلَّم بـ 🔸. لكل فصل: الشرح، المصطلحات، اختبار قصير، تسميع، وملخص بالإنجليزي.</p><p class="moti" id="moti">${MOTI[Math.floor(Math.random()*MOTI.length)]}</p></section>
@@ -111,7 +111,7 @@ function quiz(c,pane){
 function search(f){
  f=f.trim().toLowerCase();if(!f)return route();
  const hits=[];for(const s of vis())for(const c of Object.values(D[s.id]||{}))for(const d of c.defs||[])if(d.join(' ').toLowerCase().includes(f))hits.push([s,c,d]);
- setC('#3a3f8f');
+ setC('#1B3987');
  $('#main').innerHTML=`<h1>نتائج البحث عن "${esc(f)}"</h1>`+(hits.length?hits.map(([s,c,d])=>`<div class="hit"><b class="en-t">${esc(d[0])}</b>: ${esc(d[1])}<br><a href="#${s.id}-${c.id}" style="color:${s.c}" dir="ltr">${s.code} · ${esc(c.en||c.t)}</a></div>`).join(''):'<p>ما لقيت المصطلح. جربوا كلمة ثانية، بالإنجليزي أو بالعربي.</p>');
 }
 
