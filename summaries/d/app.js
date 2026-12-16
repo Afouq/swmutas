@@ -1,6 +1,6 @@
 {
 const S=[
- {id:'os',name:'Principles of Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[]},
+ {id:'os',name:'Principles of Operating Systems',aka:'Introduction to Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[]},
  {id:'web',name:'Web Development I',ar:'تطوير الويب',code:'CSWD1103',exam:'2026-12-28',c:'#d0650a',note:'كل الشباتر تدخل',ch:[]},
  {id:'sec',name:'Introduction to Information Security',ar:'أمن المعلومات',code:'CSSY1208',exam:'2027-01-02',c:'#c8372d',note:'كل المحاضرات تدخل',ch:[]},
  {id:'is',name:'Fundamentals of Computing and Information Systems',ar:'أنظمة المعلومات',code:'CSCM1101',exam:'2027-01-10',c:'#0d7f7a',note:'كل الفصول تدخل',ch:[]},
@@ -8,7 +8,7 @@ const S=[
  {id:'pm',name:'Project Management and Acquisition',ar:'إدارة المشاريع',code:'CSPM3201',exam:'2026-12-29',c:'#0f6e3f',note:'كل المواضيع العشرة',ch:[]},
  {id:'db',name:'Introduction to Database',ar:'قواعد البيانات',code:'CSDB1102',exam:'2026-12-31',c:'#9c5a00',note:'كل الفصول السبعة',ch:[]}
 ];
-const nm=s=>`<span dir="ltr" class="cn">${s.code} ${s.name}</span>`;
+const nm=s=>`<span dir="ltr" class="cn">${s.code} ${s.name}${s.aka?` <small>(${s.aka})</small>`:''}</span>`;
 // المواد اللي اختارها الطالب (بالكود). أول زيارة: ناخذها من جدول المذاكرة أو من اختباراتي في الصفحة الرئيسية
 const CK='sum-courses';
 let mine=(()=>{try{const v=JSON.parse(localStorage.getItem(CK)||'null');if(Array.isArray(v))return v}catch(e){}
@@ -33,7 +33,7 @@ const fmt=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).t
 
 function side(cur){
  $('#side').innerHTML=(mine.length||showAll?'':'<p class="soon">اختاروا موادكم من الصفحة الأولى.</p>')+S.filter(s=>(mine.length||showAll)&&vis().includes(s)||cur&&cur.startsWith(s.id+'-')).map(s=>{const l=chs(s);
-  return `<h4 style="color:${s.c}"><span dir="ltr">${s.code} ${s.name}</span></h4>`+
+  return `<h4 style="color:${s.c}"><span dir="ltr">${s.code} ${s.name}${s.aka?` <small>(${s.aka})</small>`:""}</span></h4>`+
   (l.length?l.map(([id,t])=>has(s.id,id)?`<div class="it"><button class="ck ${done[s.id+'-'+id]?'on':''}" data-ck="${s.id}|${id}" aria-pressed="${!!done[s.id+'-'+id]}" aria-label="خلصت ${esc(t)}" title="خلصته">${done[s.id+'-'+id]?'✓':''}</button><a href="#${s.id}-${id}" dir="ltr" class="${cur==s.id+'-'+id?'on':''}">${esc(t)}</a></div>`:`<div class="soon">${esc(t)} (قريبًا)</div>`).join(''):`<div class="soon">الشرح قيد الإضافة</div>`)}).join('');
 }
 function setC(c){document.documentElement.style.setProperty('--ac',c);}
@@ -112,9 +112,10 @@ function quiz(c,pane){
 
 function search(f){
  f=f.trim().toLowerCase();if(!f)return route();
+ const subs=S.filter(s=>[s.code,s.name,s.aka||'',s.ar].join(' ').toLowerCase().includes(f));
  const hits=[];for(const s of vis())for(const c of Object.values(D[s.id]||{}))for(const d of c.defs||[])if(d.join(' ').toLowerCase().includes(f))hits.push([s,c,d]);
  setC('#1B3987');
- $('#main').innerHTML=`<h1>نتائج البحث عن "${esc(f)}"</h1>`+(hits.length?hits.map(([s,c,d])=>`<div class="hit"><b class="en-t">${esc(d[0])}</b>: ${esc(d[1])}<br><a href="#${s.id}-${c.id}" style="color:${s.c}" dir="ltr">${s.code} · ${esc(c.en||c.t)}</a></div>`).join(''):'<p>ما لقيت المصطلح. جربوا كلمة ثانية، بالإنجليزي أو بالعربي.</p>');
+ $('#main').innerHTML=`<h1>نتائج البحث عن "${esc(f)}"</h1>`+(subs.length?`<div class="hit"><b>مواد:</b> `+subs.map(s=>`<a href="#${s.id}-${(Object.keys(D[s.id]||{})[0])||''}" style="color:${s.c}" dir="ltr">${s.code} ${s.name}${s.aka?' ('+s.aka+')':''}</a>`).join(' · ')+'</div>':'')+(hits.length?hits.map(([s,c,d])=>`<div class="hit"><b class="en-t">${esc(d[0])}</b>: ${esc(d[1])}<br><a href="#${s.id}-${c.id}" style="color:${s.c}" dir="ltr">${s.code} · ${esc(c.en||c.t)}</a></div>`).join(''):subs.length?'':'<p>ما لقيت المصطلح. جربوا كلمة ثانية، بالإنجليزي أو بالعربي.</p>');
 }
 
 function route(keep){

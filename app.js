@@ -82,7 +82,7 @@ function renderChips() {
   let list;
   if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = TT.some(isF) ? [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']] : []; if (fndFirst()) secs.reverse(); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
-  else { const s = new Set(); posts.forEach(p => p.course && s.add(p.course)); list = [...s].map(c => [c, c]); if (['summaries', 'questions', 'schedule'].includes(view)) { const secs = [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']]; if (fndFirst()) secs.reverse(); list = [...secs, ...list]; } }
+  else { const s = new Map(), add = c => { const k = ckey(c), r = TT.find(x => x.c === k); if (k && !s.has(k)) s.set(k, r ? r.c + ' ' + r.n : c); }; posts.forEach(p => p.course && add(p.course)); [...myCodes(), ...Object.keys(UNITS)].forEach(c => { const r = TT.find(x => x.c === c); if (r) add(r.c + ' ' + r.n); }); list = [...s.values()].map(c => [c, c + (AKA[ckey(c)] ? ' (' + AKA[ckey(c)] + ')' : '')]); if (['summaries', 'questions', 'schedule'].includes(view)) { const secs = [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']]; if (fndFirst()) secs.reverse(); list = [...secs, ...list]; } }
   $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
 
@@ -92,11 +92,13 @@ function matchRow(r) {
   const q = query.toLowerCase();
   return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x + (isF(r) ? ' foundation فاونديشن تأسيسي' : ' IT')).toLowerCase().includes(q);
 }
+const AKA = { CSOP1207: 'Introduction to Operating Systems' };
+const ckey = c => { const m = String(c).trim().match(/^[A-Z]{2,5}\d{3,5}\b/i); return m ? m[0].toUpperCase() : String(c).trim(); };
 function matchPost(p) {
-  if (chip === '@it' || chip === '@fnd') { if (secOf(p) !== chip.slice(1)) return false; } else if (chip && p.course !== chip) return false;
+  if (chip === '@it' || chip === '@fnd') { if (secOf(p) !== chip.slice(1)) return false; } else if (chip && ckey(p.course || '') !== ckey(chip)) return false;
   if (!query) return true;
   const plain = t => t.toLowerCase().replace(/[\u064B-\u0652]/g, '');
-  return plain((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (p.byName || '')).includes(plain(query));
+  return plain((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (AKA[ckey(p.course || '')] || '') + ' ' + (p.byName || '')).includes(plain(query));
 }
 
 function myList() {
@@ -562,7 +564,7 @@ const btns = (save = 'حفظ') => '<div class="btns"><button class="add" type="s
 const secIn = v => '<label>القسم<select name="sec"><option value="it"' + (v === 'it' ? ' selected' : '') + '>IT</option><option value="fnd"' + (v === 'fnd' ? ' selected' : '') + '>الفاونديشن</option></select></label>';
 const MULTI = 'عِدة مواد في رابط واحد';
 const GENERAL = 'سؤال عام';
-const courseIn = (v, type) => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [type === 'question' ? GENERAL : MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '">').join('') + '</datalist></label>';
+const courseIn = (v, type) => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [type === 'question' ? GENERAL : MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '"' + (AKA[ckey(c)] ? ' label="' + esc(c + ' / ' + AKA[ckey(c)]) + '"' : '') + '>').join('') + '</datalist></label>';
 
 function authForm(tab = 'in') {
   const t = (id, l) => '<button type="button" data-tab="' + id + '" aria-pressed="' + (tab === id) + '">' + l + '</button>';
