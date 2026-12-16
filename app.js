@@ -387,15 +387,16 @@ function watchStars() {
   unsubStars = fb.onSnapshot(fb.query(fb.collection(fb.db, 'pomoDays'), fb.where('day', '==', k)), q => { stars = q.docs.map(x => x.data()); paintStars(); }, () => { stars = []; starsErr = true; paintStars(); });
 }
 function starsHTML() {
-  const L = (stars || []).filter(x => x.n > 0).sort((a, b) => b.n - a.n), top = L.length ? L[0].n : 0, best = L.filter(x => x.n === top).slice(0, 3);
+  // الترتيب بدقايق المذاكرة (جولة 45 تساوي أكثر من جولة 25)
+  const L = (stars || []).filter(x => x.mins > 0).sort((a, b) => b.mins - a.mins || b.n - a.n), top = L.length ? L[0].mins : 0, best = L.filter(x => x.mins === top).slice(0, 3);
   const mine = me && L.find(x => x.uid === me.uid);
   let h = '<div class="pstar" id="pstar"><small>🏆 متميز هذا اليوم</small>';
   if (!fb) h += '<div class="pmeta">' + (configured ? 'جاري التحميل…' : 'يشتغل بعد ربط الموقع بـ Firebase.') + '</div>';
   else if (stars === null) h += '<div class="pmeta">جاري التحميل…</div>';
   else if (starsErr) h += '<div class="pmeta">ما قدرنا نحمّل الترتيب للحين.</div>';
   else if (!best.length) h += '<div class="pmeta">ما في أحد خلّص جولة اليوم للحين. كونوا أول واحد!</div>';
-  else h += best.map(x => '<div class="pname">' + esc(x.name || 'طالب') + (x.subj ? '<small>📖 يذاكر ' + esc(x.subj) + '</small>' : '') + '</div>').join('') + '<div class="pmeta">' + top + ' ' + (top === 1 ? 'جولة' : top === 2 ? 'جولتين' : 'جولات') + ' اليوم</div>';
-  h += '<div class="pmeta">' + (me ? 'جولاتكم اليوم: ' + (mine ? mine.n : 0) : 'سجّلوا دخول عشان تنحسب جولاتكم.') + (pomoMsg ? ' · ' + esc(pomoMsg) : '') + '</div></div>';
+  else h += best.map(x => '<div class="pname">' + esc(x.name || 'طالب') + (x.subj ? '<small>📖 يذاكر ' + esc(x.subj) + '</small>' : '') + '</div>').join('') + '<div class="pmeta">' + hrs(top) + ' مذاكرة اليوم</div>';
+  h += '<div class="pmeta">' + (me ? 'مذاكرتكم اليوم: ' + (mine ? hrs(mine.mins) : '0 دقيقة') : 'سجّلوا دخول عشان تنحسب جولاتكم.') + (pomoMsg ? ' · ' + esc(pomoMsg) : '') + '</div></div>';
   return h;
 }
 function paintStars() { const el = $('#pstar'); if (el) el.outerHTML = starsHTML(); }
