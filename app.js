@@ -30,7 +30,18 @@ const key = r => r.c + '|' + r.x + '|' + r.d;
 const isF = r => r.g === 'F';
 const FND_RE = /^(GE[123]|MATH|IT)\b/;
 const SEC_TYPES = ['summary', 'file', 'question', 'event'];
-const secOf = p => p.sec === 'fnd' || p.sec === 'it' ? p.sec : FND_RE.test(p.course || '') ? 'fnd' : 'it';
+const DEPTS = [['it', 'IT'], ['fnd', 'الفاونديشن'], ['eng', 'الهندسة'], ['bus', 'إدارة الأعمال'], ['sci', 'العلوم التطبيقية'], ['pha', 'الصيدلة'], ['pho', 'التصوير']];
+const DEPT_NAME = Object.fromEntries([...DEPTS, ['gen', 'متطلبات جامعية ومساندة']]);
+const SEC_KEYS = Object.keys(DEPT_NAME);
+const deptOfRow = r => r.g === 'F' ? 'fnd' : r.g || 'it';
+const inDept = (s, d) => s === d || (s === 'gen' && d !== 'fnd');
+const rowIn = (r, d) => inDept(deptOfRow(r), d);
+let myDept = (() => { try { return localStorage.getItem('utas-dept') || ''; } catch (e) { return ''; } })();
+const setDept = d => { if (!SEC_KEYS.includes(d) || d === 'gen') return; myDept = d; try { localStorage.setItem('utas-dept', d); } catch (e) { } };
+const homeDept = () => myDept || (fndFirst() ? 'fnd' : '');
+const deptOfCode = c => { const k = ckey(c || ''), r = TT.find(x => x.c === k); return r ? deptOfRow(r) : FND_RE.test(c || '') ? 'fnd' : ''; };
+const secOf = p => SEC_KEYS.includes(p.sec) ? p.sec : deptOfCode(p.course) || 'it';
+const deptOrder = () => { const h = homeDept(); return h ? [...DEPTS.filter(d => d[0] === h), ...DEPTS.filter(d => d[0] !== h)] : DEPTS; };
 const timeTxt = r => r.s ? fmtTime(r.s) + (r.e ? ' إلى ' + fmtTime(r.e) : '') : 'الوقت غير محدد';
 const canPost = () => !!(fb && me);
 const mine = x => me && (x.by === me.uid || admin);
@@ -80,22 +91,23 @@ function renderHeader() {
 
 function renderChips() {
   let list;
-  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = TT.some(isF) ? [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']] : []; if (fndFirst()) secs.reverse(); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
+  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].sort().map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = deptOrder().filter(([k]) => TT.some(r => deptOfRow(r) === k)).map(([k, n]) => ['@' + k, k === 'it' || k === 'fnd' ? 'قسم ' + n : n]); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
-  else { const s = new Map(), add = c => { const k = ckey(c), r = TT.find(x => x.c === k); if (k && !s.has(k)) s.set(k, r ? r.c + ' ' + r.n : c); }; posts.forEach(p => p.course && add(p.course)); [...myCodes(), ...Object.keys(UNITS)].forEach(c => { const r = TT.find(x => x.c === c); if (r) add(r.c + ' ' + r.n); }); list = [...s.values()].map(c => [c, c + (AKA[ckey(c)] ? ' (' + AKA[ckey(c)] + ')' : '')]); if (['summaries', 'questions', 'schedule'].includes(view)) { const secs = [['@it', 'قسم IT'], ['@fnd', 'قسم الفاونديشن']]; if (fndFirst()) secs.reverse(); list = [...secs, ...list]; } }
-  $('#chips').innerHTML = list.length ? [['', view === 'finals' ? 'كل الأيام' : 'كل المواد'], ...list].map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
+  else if (['summaries', 'questions', 'schedule'].includes(view)) list = deptOrder().map(([k, n]) => ['@' + k, n]);
+  else list = [];
+  $('#chips').innerHTML = list.length ? (view === 'summaries' ? list : [['', view === 'finals' ? 'كل الأيام' : 'كل التخصصات'], ...list]).map(([v, l]) => '<button class="chip" data-chip="' + esc(v) + '" aria-pressed="' + (v === chip) + '">' + esc(l) + '</button>').join('') : '';
 }
 
 function matchRow(r) {
-  if (chip === '@mine') { if (!isMine(r.c)) return false; } else if (chip === '@it') { if (isF(r)) return false; } else if (chip === '@fnd') { if (!isF(r)) return false; } else if (chip && r.d !== chip) return false;
+  if (chip === '@mine') { if (!isMine(r.c)) return false; } else if (chip[0] === '@') { if (!rowIn(r, chip.slice(1))) return false; } else if (chip && r.d !== chip) return false;
   if (!query) return true;
   const q = query.toLowerCase();
-  return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x + (isF(r) ? ' foundation فاونديشن تأسيسي' : ' IT')).toLowerCase().includes(q);
+  return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x + ' ' + DEPT_NAME[deptOfRow(r)] + (isF(r) ? ' foundation فاونديشن تأسيسي' : deptOfRow(r) === 'it' ? ' IT' : '')).toLowerCase().includes(q);
 }
 const AKA = {};
 const ckey = c => { const m = String(c).trim().match(/^[A-Z]{2,5}\d{3,5}\b/i); return m ? m[0].toUpperCase() : String(c).trim(); };
 function matchPost(p) {
-  if (chip === '@it' || chip === '@fnd') { if (secOf(p) !== chip.slice(1)) return false; } else if (chip && ckey(p.course || '') !== ckey(chip)) return false;
+  if (chip[0] === '@') { if (!inDept(secOf(p), chip.slice(1))) return false; } else if (chip && ckey(p.course || '') !== ckey(chip)) return false;
   if (!query) return true;
   const plain = t => t.toLowerCase().replace(/[\u064B-\u0652]/g, '');
   return plain((p.title || '') + ' ' + (p.body || '') + ' ' + (p.course || '') + ' ' + (AKA[ckey(p.course || '')] || '') + ' ' + (p.byName || '')).includes(plain(query));
@@ -125,13 +137,11 @@ function finalsView() {
     Object.values(groups).sort((a, b) => isMine(b[0].c) - isMine(a[0].c)).map(g => '<div class="course' + (isMine(g[0].c) ? ' mine' : '') + '"><h3>' + esc(g[0].n) + '</h3><div class="meta"><span class="tag">' + esc(g[0].c) + '</span>' + (isMine(g[0].c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<span>' + esc(fmtTime(g[0].s)) + ' إلى ' + esc(fmtTime(g[0].e)) + '</span></div><table><thead><tr><th>الشعبة</th><th>المحاضر</th><th>القاعة</th><th></th></tr></thead><tbody>' +
       g.map(r => { const on = myExams.includes(key(r)); return '<tr><td>' + esc(r.x) + '</td><td>' + esc(r.l) + '</td><td>' + esc(r.r) + '</td><td><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف') + '</button></td></tr>'; }).join('') + '</tbody></table></div>').join('') + '</div></section>').join('');
   };
-  const it = rows.filter(r => !isF(r)), fd = rows.filter(isF);
-  const secs = [['قسم IT', it, part], ['قسم الفاونديشن', fd, fndPart]].filter(x => x[1].length);
-  if (fndFirst()) secs.reverse();
-  return secs.length > 1 || fd.length ? secs.map(([h, rs, fn]) => '<section class="fsec"><h2 class="fh">' + esc(h) + '</h2>' + fn(rs) + '</section>').join('') : part(rows);
+  const secs = [...deptOrder(), ['gen', DEPT_NAME.gen]].map(([k, n]) => [k === 'it' || k === 'fnd' ? 'قسم ' + n : n, rows.filter(r => deptOfRow(r) === k), k === 'fnd' ? fndPart : part]).filter(x => x[1].length);
+  return secs.length > 1 || rows.some(isF) ? secs.map(([h, rs, fn]) => '<section class="fsec"><h2 class="fh">' + esc(h) + '</h2>' + fn(rs) + '</section>').join('') : part(rows);
 }
 
-const secTag = p => SEC_TYPES.includes(p.type) ? '<span class="tag sec' + (secOf(p) === 'fnd' ? ' fnd' : '') + '">' + (secOf(p) === 'fnd' ? 'فاونديشن' : 'IT') + '</span>' : '';
+const secTag = p => { if (!SEC_TYPES.includes(p.type)) return ''; const k = secOf(p); return '<span class="tag sec' + (k === 'fnd' ? ' fnd' : '') + '">' + (k === 'fnd' ? 'فاونديشن' : k === 'gen' ? 'متطلبات عامة' : DEPT_NAME[k]) + '</span>'; };
 const by = p => secTag(p) + '<span>' + esc(p.byName || 'طالب') + '</span><span>' + esc(ago(p.at)) + '</span>';
 function acts(p, extra, col) {
   let h = extra || '';
@@ -185,6 +195,7 @@ function render() {
   else if (view === 'rate') m.innerHTML = rateView();
   else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
+  else if (view === 'summaries' && chip[0] !== '@') m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اختاروا تخصصكم، وتطلع لكم ملخصاته وملفاته مع المتطلبات الجامعية والمساندة.</p><div class="deptpick">' + deptOrder().map(([k, n]) => '<button class="add" data-dept="' + k + '">' + esc(k === 'it' || k === 'fnd' ? 'قسم ' + n : n) + '</button>').join('') + '</div>';
   else if (view === 'summaries') { const l = posts.filter(p => p.type === 'summary' || p.type === 'file').filter(matchPost).sort((a, b) => b.at - a.at); m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اكتبوا ملخص، أو شاركوا رابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات أو ملفات للحين. أول واحد يكون منك؟'))); }
   else if (view === 'questions') { const l = posts.filter(p => p.type === 'question').filter(matchPost).sort((a, b) => (a.solved - b.solved) || (b.at - a.at)); m.innerHTML = '<h2>الأسئلة والأجوبة</h2>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة للحين.'))); }
   else if (view === 'schedule') { const t = today(); const l = posts.filter(p => p.type === 'event').filter(matchPost).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); const up = l.filter(e => e.date >= t); m.innerHTML = '<h2>كويزات وتسليمات ومواعيد</h2>' + (up.length ? up.map(card).join('') : empty(loadingOr('ما في مواعيد قادمة. أضف كويز أو تسليم لمادتك.'))); }
@@ -304,7 +315,7 @@ function makePlan() {
 function planView() {
   if (!TT.length) return '<h2>خطة المذاكرة</h2>' + empty('جاري تحميل المواد…');
   const t = today(), sel = new Set(selCodes());
-  const all = [...new Map(TT.filter(r => r.d >= t).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || (isMine(b.c) - isMine(a.c)) || a.c.localeCompare(b.c));
+  const hd = homeDept(), all = [...new Map(TT.filter(r => r.d >= t && (sel.has(r.c) || !hd || rowIn(r, hd))).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || (isMine(b.c) - isMine(a.c)) || a.c.localeCompare(b.c));
   let h = '<h2>خطة المذاكرة</h2><p class="meta">أربع خطوات، والموقع يوزّع المحاضرات بالتساوي لين يوم كل اختبار، مع يوم مراجعة قبل كل اختبار. تشتغل بدون تسجيل دخول.</p>' + (hoursCfg().pomo ? (watchStars(), '<div class="pomowrap">' + pomoHTML() + starsHTML() + '</div>') : '') + '<div class="plan">';
   h += '<section class="pstep"><h3>1. المواد</h3>' + (myRows().length && !Array.isArray(planCfg.courses) ? '<p class="meta">اخترنا مواد "اختباراتي" مبدئيًا.</p>' : '') + '<input type="search" data-pf placeholder="بحث برمز المادة أو اسمها…" aria-label="بحث في المواد"><div class="pcl">' +
     all.map(r => '<label class="pc" data-k="' + esc((r.c + ' ' + r.n).toLowerCase()) + '"><input type="checkbox" data-pc="' + esc(r.c) + '"' + (sel.has(r.c) ? ' checked' : '') + '><span><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + '</span>' + (isMine(r.c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<small class="meta"> ' + esc(fmtDate(r.d, { day: 'numeric', month: 'short' })) + '</small></span></label>').join('') + '</div></section>';
@@ -562,7 +573,7 @@ const dlg = $('#dlg'), frm = $('#frm');
 let ctx = null;
 function show(html, c) { ctx = c; frm.innerHTML = html + '<p class="err" id="ferr"></p>'; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } const f = frm.querySelector('input,textarea'); if (f) f.focus(); }
 const btns = (save = 'حفظ') => '<div class="btns"><button class="add" type="submit" id="fsave">' + save + '</button><button class="ghost" type="button" data-close>إلغاء</button></div>';
-const secIn = v => '<label>القسم<select name="sec"><option value="it"' + (v === 'it' ? ' selected' : '') + '>IT</option><option value="fnd"' + (v === 'fnd' ? ' selected' : '') + '>الفاونديشن</option></select></label>';
+const secIn = v => '<label>القسم أو التخصص<select name="sec">' + SEC_KEYS.map(k => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(DEPT_NAME[k]) + '</option>').join('') + '</select></label>';
 const MULTI = 'عِدة مواد في رابط واحد';
 const GENERAL = 'سؤال عام';
 const courseIn = (v, type) => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [type === 'question' ? GENERAL : MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '"' + (AKA[ckey(c)] ? ' label="' + esc(c + ' / ' + AKA[ckey(c)]) + '"' : '') + '>').join('') + '</datalist></label>';
@@ -620,7 +631,7 @@ function profileForm() {
 }
 function postForm(type, p) {
   const x = p || {};
-  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : secIn(p ? secOf(x) : chip === '@fnd' || (chip !== '@it' && fndFirst()) ? 'fnd' : 'it') + courseIn(x.course, type)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
+  let h = '<h3>' + (p ? 'تعديل' : { summary: 'ملخص جديد', file: 'شارك رابط ملف', question: 'سؤال جديد', event: 'موعد جديد', announcement: 'إعلان جديد' }[type]) + '</h3>' + (type === 'announcement' ? '' : secIn(p ? secOf(x) : chip[0] === '@' && SEC_KEYS.includes(chip.slice(1)) ? chip.slice(1) : homeDept() || 'it') + courseIn(x.course, type)) + '<label>العنوان<input name="title" required maxlength="150" value="' + esc(x.title) + '"></label>';
   if (type === 'summary') h += '<label>الملخص<textarea name="body" required maxlength="20000" placeholder="ارفق رابط درايف الخاص بك">' + esc(x.body) + '</textarea></label>';
   if (type === 'announcement') h += '<label>نص الإعلان<textarea name="body" required maxlength="5000" placeholder="تقدرون تحطون رابط يبدأ بـ https">' + esc(x.body) + '</textarea></label>';
   if (type === 'question') h += '<label>تفاصيل (اختياري)<textarea name="body" maxlength="5000">' + esc(x.body) + '</textarea></label>';
@@ -628,7 +639,7 @@ function postForm(type, p) {
   if (type === 'event') h += '<div class="row"><label>النوع<select name="kind">' + Object.entries(KINDS).map(([k, v]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>التاريخ<input name="date" type="date" required value="' + esc(x.date) + '"></label><label>الوقت<input name="time" type="time" value="' + esc(x.time) + '"></label></div><label>المكان (اختياري)<input name="place" maxlength="60" value="' + esc(x.place) + '"></label>';
   show(h + btns(), { kind: 'post', type, p });
   const cs = frm.querySelector('[name=course]'), ss = frm.querySelector('[name=sec]');
-  if (cs && ss) cs.addEventListener('input', () => { const c = cs.value.trim(); if (FND_RE.test(c)) ss.value = 'fnd'; else if (/^[A-Z]{4}\d{4}/.test(c)) ss.value = 'it'; });
+  if (cs && ss) cs.addEventListener('input', () => { const c = cs.value.trim(); const d = deptOfCode(c); if (d) ss.value = d; });
 }
 
 const fail = e => {
@@ -681,7 +692,7 @@ async function submit() {
       if (ctx.type === 'file') { if (!/^https:\/\//i.test(v.url)) throw { local: 'الرابط لازم يبدأ بـ https.' }; d.url = v.url; }
       if (ctx.type === 'event') Object.assign(d, { kind: v.kind, date: v.date, time: v.time || '', place: v.place || '' });
       if (ctx.type === 'question') d.solved = ctx.p ? !!ctx.p.solved : false;
-      if (SEC_TYPES.includes(ctx.type) && (v.sec === 'it' || v.sec === 'fnd')) d.sec = v.sec;
+      if (SEC_TYPES.includes(ctx.type) && SEC_KEYS.includes(v.sec)) d.sec = v.sec;
       const put = x => ctx.p ? fb.updateDoc(fb.doc(fb.db, 'posts', ctx.p.id), { ...x, edited: Date.now() }) : fb.addDoc(fb.collection(fb.db, 'posts'), { ...x, by: me.uid, byName: account?.username || me.displayName || 'طالب', at: Date.now() });
       // إذا قواعد Firestore القديمة ما تقبل حقل القسم، ينحفظ بدونه (القسم ينعرف من رمز المادة)
       try { await put(d); } catch (e) { if (!('sec' in d) || (e && e.code) !== 'permission-denied') throw e; const { sec, ...rest } = d; await put(rest); }
@@ -701,7 +712,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = ''; render(); }
+function route() { const h = location.hash.slice(1); view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = (view === 'summaries' || view === 'finals') && homeDept() ? '@' + homeDept() : ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -720,7 +731,8 @@ addEventListener('hashchange', route);
   addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
 })();
 $('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
-$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; render(); } });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; if (view === 'summaries' && chip[0] === '@') setDept(chip.slice(1)); render(); } });
+$('#main').addEventListener('click', e => { const b = e.target.closest('[data-dept]'); if (b) { setDept(b.dataset.dept); chip = '@' + b.dataset.dept; render(); } });
 frm.addEventListener('click', e => { const b = e.target.closest('[data-newpost]'); if (b) postForm(b.dataset.newpost); });
 $('#addBtn').addEventListener('click', () => {
   if (!configured) { note('الإضافة تشتغل بعد ربط الموقع بـ Firebase.'); return; }

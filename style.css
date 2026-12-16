@@ -240,3 +240,4 @@ nav a[hidden]{display:none}
 .teaser>img{position:relative;z-index:1;width:84px;height:84px;border-radius:50%;flex:none;align-self:flex-end}
 .teaser.done .tbody{margin-top:26px}
 @media (max-width:520px){.teaser{flex-direction:column;align-items:stretch}.teaser>img{width:64px;height:64px}.teaser .tcount{justify-content:center}}
+.deptpick{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.deptpick .add{min-width:150px}
