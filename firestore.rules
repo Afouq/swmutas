@@ -80,6 +80,36 @@ service cloud.firestore {
       allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
     }
 
+    // Pomodoro: a study round counts only after its full time has passed on the server clock.
+    // The start time is written by the server; finishing deletes the start in the same write, so one start = one round.
+    match /pomoRun/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['start', 'len'])
+        && request.resource.data.start == request.time
+        && request.resource.data.len in [25, 45];
+    }
+
+    // Star of the day: rounds per student per day (Muscat time, UTC+4).
+    match /pomoDays/{id} {
+      function muscatDay() { let t = request.time + duration.value(4, 'h'); return t.year() * 10000 + t.month() * 100 + t.day(); }
+      function runPath() { return /databases/$(database)/documents/pomoRun/$(request.auth.uid); }
+      function okRound(d) {
+        return d.keys().hasOnly(['uid', 'day', 'name', 'n', 'mins', 'last', 'subj'])
+          && (!('subj' in d) || str(d.subj, 60))
+          && d.uid == request.auth.uid && d.day == muscatDay() && id == request.auth.uid + '_' + string(muscatDay())
+          && str(d.name, 30) && d.last == request.time
+          && exists(runPath()) && !existsAfter(runPath())
+          && request.time >= get(runPath()).data.start + duration.value(get(runPath()).data.len * 60 - 10, 's');
+      }
+      allow read: if true;
+      allow create: if signedIn() && okRound(request.resource.data)
+        && request.resource.data.n == 1 && request.resource.data.mins == get(runPath()).data.len;
+      allow update: if signedIn() && okRound(request.resource.data)
+        && request.resource.data.n == resource.data.n + 1 && request.resource.data.mins == resource.data.mins + get(runPath()).data.len;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;

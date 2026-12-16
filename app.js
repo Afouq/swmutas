@@ -300,7 +300,7 @@ function planView() {
   if (!TT.length) return '<h2>خطة المذاكرة</h2>' + empty('جاري تحميل المواد…');
   const t = today(), sel = new Set(selCodes());
   const all = [...new Map(TT.filter(r => r.d >= t).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || (isMine(b.c) - isMine(a.c)) || a.c.localeCompare(b.c));
-  let h = '<h2>خطة المذاكرة</h2><p class="meta">أربع خطوات، والموقع يوزّع المحاضرات بالتساوي لين يوم كل اختبار، مع يوم مراجعة قبل كل اختبار. تشتغل بدون تسجيل دخول.</p>' + (hoursCfg().pomo ? pomoHTML() : '') + '<div class="plan">';
+  let h = '<h2>خطة المذاكرة</h2><p class="meta">أربع خطوات، والموقع يوزّع المحاضرات بالتساوي لين يوم كل اختبار، مع يوم مراجعة قبل كل اختبار. تشتغل بدون تسجيل دخول.</p>' + (hoursCfg().pomo ? (watchStars(), '<div class="pomowrap">' + pomoHTML() + starsHTML() + '</div>') : '') + '<div class="plan">';
   h += '<section class="pstep"><h3>1. المواد</h3>' + (myRows().length && !Array.isArray(planCfg.courses) ? '<p class="meta">اخترنا مواد "اختباراتي" مبدئيًا.</p>' : '') + '<input type="search" data-pf placeholder="بحث برمز المادة أو اسمها…" aria-label="بحث في المواد"><div class="pcl">' +
     all.map(r => '<label class="pc" data-k="' + esc((r.c + ' ' + r.n).toLowerCase()) + '"><input type="checkbox" data-pc="' + esc(r.c) + '"' + (sel.has(r.c) ? ' checked' : '') + '><span><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + '</span>' + (isMine(r.c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<small class="meta"> ' + esc(fmtDate(r.d, { day: 'numeric', month: 'short' })) + '</small></span></label>').join('') + '</div></section>';
   const p = makePlan();
@@ -335,11 +335,26 @@ const PT = { ph: 'w', left: PHf().w[1] * 60, on: false, n: 1, t: null, end: 0, m
 // لما تتغير طريقة المذاكرة والمؤقت واقف، يرجع من البداية بالأوقات الجديدة
 const pomoReset = () => Object.assign(PT, { ph: 'w', left: PHf().w[1] * 60, n: 1, mode: hoursCfg().mode });
 const mmss = x => pad(Math.floor(x / 60)) + ':' + pad(x % 60);
+// المادة اللي يذاكرها الطالب الحين حسب خطته: الجولة اللي وقتها الحين، أو الجاية، أو آخر جولة اليوم
+let subjC = { t: 0 };
+function curSubj() {
+  const key = today() + JSON.stringify(planCfg) + TT.length; if (subjC.key === key && Date.now() - subjC.t < 20000) return subjC.v;
+  subjC = { key, t: Date.now(), v: curSubj0() }; return subjC.v;
+}
+function curSubj0() {
+  let p; try { p = makePlan(); } catch (e) { return null; } if (!p) return null;
+  const dy = p.days.find(d => d.d === today()); if (!dy) return null;
+  const U = dy.it.filter(i => i.k === 'u'), now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+  if (!U.length) { const r = dy.it.find(i => i.k === 'rev'); return r ? { c: r.x.c, name: r.x.name, l: 'مراجعة شاملة' } : null; }
+  const i = U.find(i => m < toMin(i.tm[1])) || U[U.length - 1];
+  return { c: i.x.c, name: i.x.name, l: (i.r === 2 ? 'تكملة وتسميع: ' : '') + i.u.l };
+}
+const subjName = S => S ? (S.name + ' (' + S.c + ')').slice(0, 60) : '';
 function pomoHTML() {
   if (!PT.on && PT.mode !== hoursCfg().mode) pomoReset();
-  const PH = PHf(), full = PT.left === PH[PT.ph][1] * 60, rec = PH.w[1] > 30 ? 10 : 5;
-  return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر ' + rec + ' دقايق سمّعوا لأنفسكم' : '') + '</div></div>' +
-    '<div class="pbtns"><button class="add" data-pomo="go">' + (PT.on ? '⏸ وقّف' : full ? '▶ ابدأ' : '▶ كمّل') + '</button><button class="ghost" data-pomo="skip">تخطَّ</button><button class="ghost" data-pomo="reset">من جديد</button></div></div>';
+  const PH = PHf(), full = PT.left === PH[PT.ph][1] * 60, rec = PH.w[1] > 30 ? 10 : 5, S = (PT.on || !full) && PT.subj && PT.ph === 'w' ? PT.subj : curSubj();
+  return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر ' + rec + ' دقايق سمّعوا لأنفسكم' : '') + '</div>' + (S ? '<div class="psubj">📖 ' + esc(S.name) + ' <span class="tag">' + esc(S.c) + '</span><small>' + esc(S.l) + '</small></div>' : '<div class="psubj"><small>اختاروا موادكم تحت عشان يطلع اسم المادة هنا.</small></div>') + '</div>' +
+    '<div class="pbtns"><button class="add" data-pomo="go">' + (PT.on ? '⏸ وقّف' : full ? '▶ ابدأ' : '▶ كمّل') + '</button><button class="ghost" data-pomo="reset">من جديد</button></div></div>';
 }
 function pomoPaint() {
   const el = $('#pomo'); if (el) el.outerHTML = pomoHTML();
@@ -350,16 +365,55 @@ function beep() {
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
 }
 function pomoNext(auto) {
-  if (PT.ph === 'w') PT.ph = PT.n % 4 === 0 ? 'l' : 's'; else { PT.ph = 'w'; PT.n++; }
+  if (PT.ph === 'w') { if (auto) finishRun(); PT.ph = PT.n % 4 === 0 ? 'l' : 's'; } else { PT.ph = 'w'; PT.n++; if (PT.on) startRun(); }
   PT.left = PHf()[PT.ph][1] * 60; if (PT.on) PT.end = Date.now() + PT.left * 1000;
   if (auto) beep();
 }
 function pomoTick() { PT.left = Math.max(0, Math.round((PT.end - Date.now()) / 1000)); if (PT.left === 0) pomoNext(true); pomoPaint(); }
 function pomoAct(a) {
-  if (a === 'go') { if (PT.on) { PT.on = false; clearInterval(PT.t); } else { PT.on = true; PT.end = Date.now() + PT.left * 1000; PT.t = setInterval(pomoTick, 1000); } }
-  else if (a === 'skip') pomoNext(false);
-  else if (a === 'reset') { PT.on = false; clearInterval(PT.t); pomoReset(); }
+  if (a === 'go') { if (PT.on) { PT.on = false; clearInterval(PT.t); } else { if (PT.ph === 'w' && PT.left === PHf().w[1] * 60) startRun(); PT.on = true; PT.end = Date.now() + PT.left * 1000; PT.t = setInterval(pomoTick, 1000); } }
+  else if (a === 'reset') { PT.on = false; clearInterval(PT.t); PT.run = 0; PT.subj = null; pomoReset(); }
   pomoPaint();
+}
+
+/* ---------- pomodoro: star of the day ----------
+   الجولة تنحسب بس إذا عدّت مدتها كاملة على ساعة السيرفر (قواعد Firestore تتأكد):
+   بداية الجولة تنكتب في pomoRun بوقت السيرفر، وعند النهاية تنزاد الجولة وينمسح pomoRun في نفس العملية. */
+let stars = null, starsKey = 0, unsubStars = null, starsErr = false, pomoMsg = '';
+const muscatDay = () => { const d = new Date(Date.now() + 4 * 36e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+function watchStars() {
+  if (!fb) return; const k = muscatDay(); if (k === starsKey && unsubStars) return;
+  if (unsubStars) unsubStars(); starsKey = k; stars = null; starsErr = false;
+  unsubStars = fb.onSnapshot(fb.query(fb.collection(fb.db, 'pomoDays'), fb.where('day', '==', k)), q => { stars = q.docs.map(x => x.data()); paintStars(); }, () => { stars = []; starsErr = true; paintStars(); });
+}
+function starsHTML() {
+  const L = (stars || []).filter(x => x.n > 0).sort((a, b) => b.n - a.n), top = L.length ? L[0].n : 0, best = L.filter(x => x.n === top).slice(0, 3);
+  const mine = me && L.find(x => x.uid === me.uid);
+  let h = '<div class="pstar" id="pstar"><small>🏆 متميز هذا اليوم</small>';
+  if (!fb) h += '<div class="pmeta">' + (configured ? 'جاري التحميل…' : 'يشتغل بعد ربط الموقع بـ Firebase.') + '</div>';
+  else if (stars === null) h += '<div class="pmeta">جاري التحميل…</div>';
+  else if (starsErr) h += '<div class="pmeta">ما قدرنا نحمّل الترتيب للحين.</div>';
+  else if (!best.length) h += '<div class="pmeta">ما في أحد خلّص جولة اليوم للحين. كونوا أول واحد!</div>';
+  else h += best.map(x => '<div class="pname">' + esc(x.name || 'طالب') + (x.subj ? '<small>📖 يذاكر ' + esc(x.subj) + '</small>' : '') + '</div>').join('') + '<div class="pmeta">' + top + ' ' + (top === 1 ? 'جولة' : top === 2 ? 'جولتين' : 'جولات') + ' اليوم</div>';
+  h += '<div class="pmeta">' + (me ? 'جولاتكم اليوم: ' + (mine ? mine.n : 0) : 'سجّلوا دخول عشان تنحسب جولاتكم.') + (pomoMsg ? ' · ' + esc(pomoMsg) : '') + '</div></div>';
+  return h;
+}
+function paintStars() { const el = $('#pstar'); if (el) el.outerHTML = starsHTML(); }
+function startRun() {
+  PT.run = 0; PT.subj = curSubj(); if (!fb || !me) return; const len = PHf().w[1]; if (len !== 25 && len !== 45) return;
+  const my = me.uid;
+  fb.setDoc(fb.doc(fb.db, 'pomoRun', my), { start: fb.serverTimestamp(), len }).then(() => { if (me && me.uid === my) PT.run = len; }).catch(() => { });
+}
+async function finishRun() {
+  const len = PT.run, subj = subjName(PT.subj); PT.run = 0; if (!fb || !me || !len) return;
+  const k = muscatDay(), ref = fb.doc(fb.db, 'pomoDays', me.uid + '_' + k);
+  try {
+    const cur = await fb.getDoc(ref), c = cur.exists() ? cur.data() : null, b = fb.writeBatch(fb.db);
+    b.set(ref, { uid: me.uid, day: k, name: String(account?.username || me.displayName || 'طالب').slice(0, 30), n: (c?.n || 0) + 1, mins: (c?.mins || 0) + len, last: fb.serverTimestamp(), ...(subj ? { subj } : {}) });
+    b.delete(fb.doc(fb.db, 'pomoRun', me.uid));
+    await b.commit(); pomoMsg = 'انحسبت الجولة ✓';
+  } catch (e) { pomoMsg = 'ما انحسبت هذي الجولة'; }
+  paintStars();
 }
 
 /* ---------- plan PDF (print layout; browsers save it as PDF with Arabic shaped correctly) ---------- */

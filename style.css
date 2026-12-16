@@ -210,3 +210,14 @@ nav a[hidden]{display:none}
 .pomo .pbtns{display:flex;gap:8px;flex-wrap:wrap}
 .pomo .ghost{color:#fff;border-color:rgba(255,255,255,.6)}
 .pbrk{opacity:.75;font-size:14px;list-style:none}
+.pomowrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin:14px 0 18px;align-items:stretch}
+.pomowrap .pomo{margin:0}
+.pomo .psubj{margin-top:8px;font-size:15px;font-weight:700}
+.pomo .psubj .tag{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
+.pomo .psubj small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+.pstar{padding:14px 16px;border-radius:18px;background:light-dark(#fff4ec,#2a1d16);border:1px solid light-dark(#f6c9a8,#5a3a26);color:var(--ink)}
+.pstar>small{font-weight:700;color:var(--hi)}
+.pstar .pname{font-size:20px;font-weight:800;margin-top:6px;word-break:break-word}
+.pstar .pname small{display:block;font-size:13px;font-weight:500;opacity:.8}
+.pstar .pmeta{font-size:13px;opacity:.8;margin-top:4px}
+@media (max-width:640px){.pomowrap{grid-template-columns:1fr}}
