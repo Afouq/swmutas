@@ -202,3 +202,11 @@ nav a[hidden]{display:none}
 .ann{margin-bottom:22px}
 .annhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .annhead h2{margin:0}
+.pomo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:14px 0 18px;padding:16px 18px;border-radius:18px;background:var(--band);color:#fff}
+.pomo small{opacity:.85}
+.pomo .ptime{font-size:clamp(40px,9vw,56px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.pomo .pphase{font-size:15px}
+.pomo.ph-s,.pomo.ph-l{background:#1f6b4a}
+.pomo .pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pomo .ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.pbrk{opacity:.75;font-size:14px;list-style:none}
