@@ -312,12 +312,15 @@ function makePlan() {
   }
   return { C, days, spd, H, late: C.filter(x => x.left.length && x.lv < 3) };
 }
+let pDept = (() => { try { return localStorage.getItem('utas-pdept') || ''; } catch (e) { return ''; } })();
+const planDept = () => pDept || homeDept() || 'all';
+const pdeptIn = () => { const v = planDept(); return '<label class="meta">التخصص<select data-pdept>' + [...deptOrder().map(([k, n]) => [k, k === 'it' || k === 'fnd' ? 'قسم ' + n : n]), ['gen', 'المتطلبات الجامعية والمساندة بس'], ['all', 'كل التخصصات']].map(([k, n]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>'; };
 function planView() {
   if (!TT.length) return '<h2>خطة المذاكرة</h2>' + empty('جاري تحميل المواد…');
   const t = today(), sel = new Set(selCodes());
-  const hd = homeDept(), all = [...new Map(TT.filter(r => r.d >= t && (sel.has(r.c) || !hd || rowIn(r, hd))).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || (isMine(b.c) - isMine(a.c)) || a.c.localeCompare(b.c));
+  const hd = planDept(), all = [...new Map(TT.filter(r => r.d >= t && (sel.has(r.c) || hd === 'all' || (hd === 'gen' ? deptOfRow(r) === 'gen' : rowIn(r, hd)))).map(r => [r.c, r])).values()].sort((a, b) => (sel.has(b.c) - sel.has(a.c)) || (isMine(b.c) - isMine(a.c)) || a.c.localeCompare(b.c));
   let h = '<h2>خطة المذاكرة</h2><p class="meta">أربع خطوات، والموقع يوزّع المحاضرات بالتساوي لين يوم كل اختبار، مع يوم مراجعة قبل كل اختبار. تشتغل بدون تسجيل دخول.</p>' + (hoursCfg().pomo ? (watchStars(), '<div class="pomowrap">' + pomoHTML() + starsHTML() + '</div>') : '') + '<div class="plan">';
-  h += '<section class="pstep"><h3>1. المواد</h3>' + (myRows().length && !Array.isArray(planCfg.courses) ? '<p class="meta">اخترنا مواد "اختباراتي" مبدئيًا.</p>' : '') + '<input type="search" data-pf placeholder="بحث برمز المادة أو اسمها…" aria-label="بحث في المواد"><div class="pcl">' +
+  h += '<section class="pstep"><h3>1. المواد</h3>' + (myRows().length && !Array.isArray(planCfg.courses) ? '<p class="meta">اخترنا مواد "اختباراتي" مبدئيًا.</p>' : '') + '' + pdeptIn() + '<input type="search" data-pf placeholder="بحث برمز المادة أو اسمها…" aria-label="بحث في المواد"><div class="pcl">' +
     all.map(r => '<label class="pc" data-k="' + esc((r.c + ' ' + r.n).toLowerCase()) + '"><input type="checkbox" data-pc="' + esc(r.c) + '"' + (sel.has(r.c) ? ' checked' : '') + '><span><b>' + esc(r.n) + '</b> <span class="tag">' + esc(r.c) + '</span>' + (isMine(r.c) ? '<span class="tag mine">من خطتكم</span>' : '') + '<small class="meta"> ' + esc(fmtDate(r.d, { day: 'numeric', month: 'short' })) + '</small></span></label>').join('') + '</div></section>';
   const p = makePlan();
   if (!p) return h + '<section class="pstep"><h3>2. مستوى الفهم</h3>' + empty('اختاروا مادة وحدة على الأقل.') + '</section></div>';
@@ -769,13 +772,14 @@ $('#main').addEventListener('click', async e => {
   if (d.solve) { const p = posts.find(x => x.id === d.solve); if (p) try { await fb.updateDoc(fb.doc(fb.db, 'posts', p.id), { solved: !p.solved }); } catch (er) { note(fail(er)); } }
 });
 
+$('#main').addEventListener('change', e => { const d = e.target.closest('[data-pdept]'); if (!d) return; pDept = d.value; try { localStorage.setItem('utas-pdept', pDept); } catch (x) { } const y = scrollY; render(); scrollTo(0, y); });
 $('#main').addEventListener('input', e => { const f = e.target.closest('[data-pf]'); if (!f) return; const q = f.value.trim().toLowerCase(); document.querySelectorAll('.pc').forEach(l => { l.hidden = !!q && !l.dataset.k.includes(q); }); });
 $('#main').addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-rnote]')) { rateDraft = { ...(rateDraft || { stars: 0 }), comment: e.target.value }; } });
 $('#main').addEventListener('change', e => { const pt = e.target.closest('[data-pt]'); if (pt) { if (pt.dataset.pt === 'mode') { if (!MODES[pt.value]) return; planCfg.mode = pt.value; planCfg.len = MODES[pt.value].len; } else planCfg[pt.dataset.pt] = pt.dataset.pt === 'len' ? +pt.value : pt.value; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const c = e.target.closest('[data-pc]'); if (c) { const set = new Set(selCodes()); c.checked ? set.add(c.dataset.pc) : set.delete(c.dataset.pc); planCfg.courses = [...set]; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const l = e.target.closest('[data-lv]'); if (l) { planCfg.lv = { ...(planCfg.lv || {}), [l.dataset.lv]: Math.min(4, Math.max(0, +l.value || 0)) }; savePlan(); render(); return; } const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
 
 /* ---------- start ---------- */
 route();
-fetch('timetable.json').then(r => r.json()).then(j => { TT = j; render(); }).catch(() => note('ما قدرنا نحمّل جدول الفاينل.'));
+fetch('timetable.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { TT = j; render(); }).catch(() => note('ما قدرنا نحمّل جدول الفاينل.'));
 
 if (configured) {
   try {
