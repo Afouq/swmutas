@@ -191,7 +191,7 @@ function render() {
     const ss = posts.filter(p => p.type === 'summary').filter(matchPost).slice(0, 3);
     const allAn = posts.filter(p => p.type === 'announcement'), an = annAll ? allAn : allAn.slice(0, 3);
     const annH = allAn.length || admin ? '<section class="ann"><div class="annhead"><h2>الإعلانات</h2>' + (admin ? '<button class="add" data-addann>أضف إعلان</button>' : '') + '</div>' + (an.length ? '<div class="grid">' + an.map(card).join('') + '</div>' : empty('ما في إعلانات للحين.')) + (allAn.length > 3 ? '<button class="lnk" data-allann>' + (annAll ? 'أخفِ الإعلانات القديمة' : 'كل الإعلانات (' + allAn.length + ')') + '</button>' : '') + '</section>' : '';
-    m.innerHTML = annH + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    m.innerHTML = teaserHTML() + annH + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
 }
 
@@ -329,6 +329,27 @@ function planView() {
   if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
   return h + '</div></div>';
 }
+/* ---------- teaser: إعلان مع عد تنازلي في الرئيسية ---------- */
+// الخميس 17 ديسمبر 2026 الساعة 8:00 الصبح بتوقيت مسقط (04:00 UTC). بعد الموعد يتغير البانر ليوم كامل وبعدها يختفي.
+const TEASER = { at: Date.UTC(2026, 11, 17, 4, 0, 0), show: 24 * 36e5 };
+let teaserT = null;
+function teaserHTML() {
+  const left = TEASER.at - Date.now();
+  if (left <= -TEASER.show) return '';
+  if (!teaserT) teaserT = setInterval(teaserTick, 1000);
+  if (left <= 0) return '<section class="teaser done" id="teaser"><span class="tpill">إعلان</span><div class="tbody"><h2>وصل الجديد! 🎉</h2><p>الشي الجديد نزل في الموقع. تابعوا الإعلانات تحت وحساب swmutas@ عشان تعرفون التفاصيل.</p></div><img src="logo.png" alt="" width="84" height="84"></section>';
+  const mus = x => new Date(x + 4 * 36e5).getUTCDate(), dd = mus(TEASER.at) - mus(Date.now());
+  const when = dd === 0 ? 'اليوم الخميس' : dd === 1 ? 'باكر الخميس' : 'الخميس';
+  const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), 'يوم'], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']].filter((x, i) => i || x[0]);
+  return '<section class="teaser" id="teaser"><span class="tpill">إعلان</span><div class="tbody"><h2>شي جديد جاي <em>لموقعنا…</em></h2><p>' + when + ' 17 ديسمبر · الساعة 8:00 الصبح</p>' +
+    '<div class="tcount" role="timer" aria-label="الوقت الباقي">' + u.map(x => '<div><b>' + pad(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div><strong class="twait">ترقبوا 👀</strong></div><img src="logo.png" alt="" width="84" height="84"></section>';
+}
+function teaserTick() {
+  const el = $('#teaser'); if (!el) return;
+  if (TEASER.at - Date.now() <= -TEASER.show) { el.remove(); clearInterval(teaserT); teaserT = null; return; }
+  el.outerHTML = teaserHTML();
+}
+
 /* ---------- pomodoro timer ---------- */
 const PHf = () => { const H = hoursCfg(), p = H.pomo ? H : { len: POMO, ps: 5, pl: P_LONG }; return { w: ['وقت المذاكرة', p.len], s: ['راحة ' + p.ps + ' دقايق', p.ps], l: ['راحة طويلة ' + p.pl + ' دقيقة', p.pl] }; };
 const PT = { ph: 'w', left: PHf().w[1] * 60, on: false, n: 1, t: null, end: 0, mode: hoursCfg().mode }, baseTitle = document.title;

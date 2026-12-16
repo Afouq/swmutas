@@ -225,3 +225,18 @@ nav a[hidden]{display:none}
 .pomo .phere button{font-size:18px}
 @keyframes phere{to{background:rgba(232,96,36,.45)}}
 @media (prefers-reduced-motion:reduce){.pomo .phere{animation:none}}
+.teaser{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;margin:0 0 18px;padding:20px 20px 18px;border-radius:20px;background:#1B3987;color:#fff;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:18px 18px}
+.teaser::before{content:"";position:absolute;inset-inline-end:-50px;top:-60px;width:150px;height:150px;border-radius:50%;background:#E86024}
+.teaser .tpill{position:absolute;inset-inline-start:16px;top:14px;z-index:1;background:#fff;color:#1B3987;font-weight:700;font-size:13px;padding:2px 12px;border-radius:999px}
+.teaser .tbody{flex:1;min-width:0;position:relative;z-index:1;margin-top:22px}
+.teaser h2{margin:0;color:#fff;font-size:clamp(22px,5vw,32px);line-height:1.25}
+.teaser h2 em{font-style:normal;color:#E86024}
+.teaser p{margin:4px 0 10px;opacity:.9}
+.teaser .tcount{display:flex;gap:8px;direction:ltr;justify-content:flex-end;flex-wrap:wrap}
+.teaser .tcount div{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:6px 4px;border-radius:12px;background:#fff;color:#1B3987;box-shadow:0 3px 0 #0e1f4d}
+.teaser .tcount b{font-size:clamp(24px,6vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.teaser .tcount small{font-size:12px;color:#E86024;font-weight:700}
+.teaser .twait{display:block;margin-top:10px;font-size:22px}
+.teaser>img{position:relative;z-index:1;width:84px;height:84px;border-radius:50%;flex:none;align-self:flex-end}
+.teaser.done .tbody{margin-top:26px}
+@media (max-width:520px){.teaser{flex-direction:column;align-items:stretch}.teaser>img{width:64px;height:64px}.teaser .tcount{justify-content:center}}
