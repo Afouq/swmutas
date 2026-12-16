@@ -4,7 +4,8 @@ const S=[
  {id:'web',name:'Web Development I',ar:'تطوير الويب',code:'CSWD1103',exam:'2026-12-28',c:'#d0650a',note:'كل الشباتر تدخل',ch:[]},
  {id:'sec',name:'Introduction to Information Security',ar:'أمن المعلومات',code:'CSSY1208',exam:'2027-01-02',c:'#c8372d',note:'كل المحاضرات تدخل',ch:[]},
  {id:'is',name:'Fundamentals of Computing and Information Systems',ar:'أنظمة المعلومات',code:'CSCM1101',exam:'2027-01-10',c:'#0d7f7a',note:'كل الفصول تدخل',ch:[]},
- {id:'prog',name:'Introduction to Programming',ar:'البرمجة (Python)',code:'CSPG1205',exam:'2027-01-11',c:'#2456c9',note:'بدون الأجزاء المستثناة',ch:[]}
+ {id:'prog',name:'Introduction to Programming',ar:'البرمجة (Python)',code:'CSPG1205',exam:'2027-01-11',c:'#2456c9',note:'بدون الأجزاء المستثناة',ch:[]},
+ {id:'pm',name:'Project Management and Acquisition',ar:'إدارة المشاريع',code:'CSPM3201',exam:'2026-12-29',c:'#0f6e3f',note:'كل المواضيع العشرة',ch:[]}
 ];
 const nm=s=>`<span dir="ltr" class="cn">${s.code} ${s.name}</span>`;
 // المواد اللي اختارها الطالب (بالكود). أول زيارة: ناخذها من جدول المذاكرة أو من اختباراتي في الصفحة الرئيسية
@@ -116,13 +117,13 @@ function search(f){
 }
 
 function route(keep){
- const h=location.hash.slice(1);const m=h.match(/^(os|sec|prog|is|web)-(.+)$/);
+ const h=location.hash.slice(1);const m=h.match(/^(os|sec|prog|is|web|pm)-(.+)$/);
  if(m)chapter(m[1],m[2],'b');else home();
  if(!keep){window.scrollTo(0,0);$('#side').classList.remove('open')}
 }
 window.addEventListener('hashchange',route);
 $('#q').addEventListener('input',e=>search(e.target.value));
 $('#menu').onclick=()=>$('#side').classList.toggle('open');
-$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const[sid,id]=b.dataset.ck.split('|');toggle(S.find(x=>x.id==sid),sid+'-'+id);const h=location.hash.slice(1);if(h==sid+'-'+id||!/^(os|sec|prog|is|web)-/.test(h))route(true);else side(h)});
+$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const[sid,id]=b.dataset.ck.split('|');toggle(S.find(x=>x.id==sid),sid+'-'+id);const h=location.hash.slice(1);if(h==sid+'-'+id||!/^(os|sec|prog|is|web|pm)-/.test(h))route(true);else side(h)});
 route();
 }

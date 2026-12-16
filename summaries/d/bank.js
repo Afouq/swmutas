@@ -5,7 +5,8 @@ const S=[
  {id:'web',code:'CSWD1103',name:'Web Development I',ar:'تطوير الويب',exam:'2026-12-28',c:'#d0650a'},
  {id:'sec',code:'CSSY1208',name:'Introduction to Information Security',ar:'أمن المعلومات',exam:'2027-01-02',c:'#c8372d'},
  {id:'is',code:'CSCM1101',name:'Fundamentals of Computing and Information Systems',ar:'أنظمة المعلومات',exam:'2027-01-10',c:'#0d7f7a'},
- {id:'prog',code:'CSPG1205',name:'Introduction to Programming',ar:'البرمجة (Python)',exam:'2027-01-11',c:'#2456c9'}
+ {id:'prog',code:'CSPG1205',name:'Introduction to Programming',ar:'البرمجة (Python)',exam:'2027-01-11',c:'#2456c9'},
+ {id:'pm',code:'CSPM3201',name:'Project Management and Acquisition',ar:'إدارة المشاريع',exam:'2026-12-29',c:'#0f6e3f'}
 ].filter(s=>window.BANK&&BANK[s.id]);
 const D=window.D||{},TR=window.TRACE||{};
 const $=s=>document.querySelector(s);
@@ -63,7 +64,7 @@ function quiz(sid,cid){
  let n=0,got=0;
  $('#main').innerHTML=`<p class="crumb"><a href="#">بنك الأسئلة</a> ‹ <a href="#${sid}">${head(s)}</a></p><h1>${tt}</h1>
  <p>جاوبوا قبل لا تشوفون التصحيح. اقروا السؤال بالإنجليزي أول، والترجمة تحته لو احتجتوها.</p>`+
- Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="kind" dir="ltr">${KIND[q.k]}${cid=='all'?' · '+esc(q.src):''}</p><div class="qt" dir="ltr">${i+1}. ${q.en}</div><div class="qar" dir="rtl">${q.ar}</div>`+
+ Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="kind" dir="ltr">${KIND[q.k]}${cid=='all'?' · '+esc(q.src):''}</p><div class="qt" dir="ltr">${i+1}. ${q.en}</div>${q.ar?`<div class="qar" dir="rtl">${q.ar}</div>`:''}`+
   `<div class="${q.k=='tf'?'tf':'opts'}">`+q.o.map((o,j)=>`<button data-j="${j}" dir="ltr">${o}</button>`).join('')+`</div><div class="why" hidden></div></div>`).join('')+
  `<div class="score" id="sc" aria-live="polite">جاوبوا أول سؤال عشان تبدأ النتيجة.</div><div class="end"><button class="mark" id="rq">نفس الأسئلة بترتيب جديد</button> <a class="mark" href="#${sid}">رجوع للمادة</a></div>`;
  const upd=()=>{let t=`النتيجة: ${got} من ${n}`;if(n==Q.length){const p=Math.round(got/Q.length*100);const k=sid+'-'+cid;if(best[k]==null||p>best[k]){best[k]=p;saveBest()}
@@ -75,7 +76,7 @@ function quiz(sid,cid){
  $('#rq').onclick=()=>{quiz(sid,cid);window.scrollTo(0,0)};
 }
 function route(){
- const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(os|web|sec|is|prog)(?:-(.+))?$/);
+ const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(os|web|sec|is|prog|pm)(?:-(.+))?$/);
  if(!m)home();else if(!m[2])course(m[1]);else quiz(m[1],m[2]);window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
