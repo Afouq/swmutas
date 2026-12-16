@@ -213,26 +213,28 @@ const LV_PACE = [0.8, 0.85, 0.9, 1, 1]; // يخلص قبل يوم المراجع
 const LV_START = [1, 0.8, 0.5, 0.3, 0.2];
 // ساعات المذاكرة: من / إلى وطول الجلسة. بومودورو (الافتراضي): 25 دقيقة مذاكرة و5 راحة، وبعد كل 4 جولات راحة 20 دقيقة.
 // الجلسات الأطول: استراحة 10 دقايق بينها.
-const BRK = 10, MAXS = 6, POMO = 25, P_SHORT = 5, P_LONG = 20, P_MAX = 8;
-const brkAfter = (H, i) => H.pomo ? ((i + 1) % 4 === 0 ? P_LONG : P_SHORT) : BRK;
+const BRK = 10, MAXS = 6, POMO = 25, P_LONG = 20;
+// طرق المذاكرة: بومودورو 25 + 5، بومودورو 45 + 7، أو جلسات عادية
+const MODES = { p25: { len: 25, ps: 5, max: 8 }, p45: { len: 45, ps: 7, max: 5 }, 45: { len: 45 }, 60: { len: 60 }, 90: { len: 90 } };
+const brkAfter = (H, i) => H.pomo ? ((i + 1) % 4 === 0 ? P_LONG : H.ps) : BRK;
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const toHM = n => pad(Math.floor(n / 60) % 24) + ':' + pad(n % 60);
 const hrs = n => { const h = Math.floor(n / 60), m = n % 60, hw = h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? h + ' ساعات' : h + ' ساعة'; return (h ? hw : '') + (h && m ? ' و' : '') + (m ? m + ' دقيقة' : '') || '0'; };
 const hoursCfg = () => {
-  const from = /^\d\d:\d\d$/.test(planCfg.from || '') ? planCfg.from : '16:00', to = /^\d\d:\d\d$/.test(planCfg.to || '') ? planCfg.to : '20:00', len = [POMO, 45, 60, 90].includes(+planCfg.len) ? +planCfg.len : POMO;
-  const pomo = len === POMO, max = pomo ? P_MAX : MAXS, win = toMin(to) - toMin(from);
-  let fit = 0, at = 0; while (at + len <= win && fit < 50) { at += len + brkAfter({ pomo }, fit); fit++; }
-  return { from, to, len, pomo, win, bad: win < len, spd: Math.max(1, Math.min(max, fit)), capped: fit > max, max };
+  const from = /^\d\d:\d\d$/.test(planCfg.from || '') ? planCfg.from : '16:00', to = /^\d\d:\d\d$/.test(planCfg.to || '') ? planCfg.to : '20:00', mode = MODES[planCfg.mode] ? String(planCfg.mode) : +planCfg.len === 25 ? 'p25' : [45, 60, 90].includes(+planCfg.len) ? String(+planCfg.len) : 'p25';
+  const M = MODES[mode], len = M.len, pomo = mode[0] === 'p', ps = M.ps || BRK, pl = P_LONG, max = M.max || MAXS, win = toMin(to) - toMin(from);
+  let fit = 0, at = 0; while (at + len <= win && fit < 50) { at += len + brkAfter({ pomo, ps }, fit); fit++; }
+  return { from, to, len, mode, pomo, ps, pl, win, bad: win < len, spd: Math.max(1, Math.min(max, fit)), capped: fit > max, max };
 };
 const nSes = n => n === 1 ? 'جلسة وحدة' : n === 2 ? 'جلستين' : n + ' جلسات';
 const rnd = i => i.r === 1 ? '<b>فهم:</b> ' : i.r === 2 ? '<b>تكملة وتسميع:</b> ' : '';
 const nRnd = n => n === 1 ? 'جولة وحدة' : n === 2 ? 'جولتين' : n + ' جولات';
 // راحة طويلة بعد كل 4 جولات بومودورو، تظهر في الجدول بين الجولات
-const longBrk = (H, it, n) => { const i = it[n]; if (!H.pomo || i.k !== 'u') return ''; const nx = it.slice(n + 1).find(x => x.k === 'u'); return nx && toMin(nx.tm[0]) - toMin(i.tm[1]) >= P_LONG ? '<li class="pbrk">☕ راحة طويلة ' + P_LONG + ' دقيقة</li>' : ''; };
+const longBrk = (H, it, n) => { const i = it[n]; if (!H.pomo || i.k !== 'u') return ''; const nx = it.slice(n + 1).find(x => x.k === 'u'); return nx && toMin(nx.tm[0]) - toMin(i.tm[1]) >= H.pl ? '<li class="pbrk">☕ راحة طويلة ' + H.pl + ' دقيقة</li>' : ''; };
 const slotTime = (H, i) => { let a = toMin(H.from); for (let j = 0; j < i; j++) a += H.len + brkAfter(H, j); return [toHM(a), toHM(a + H.len)]; };
 const lvOf = c => { const v = planCfg.lv && planCfg.lv[c]; return v >= 0 && v <= 4 ? v : 2; };
 // الخطط القديمة تتحول مرة وحدة لبومودورو (pv = 1 يعني اتحولت، وبعدها اختيار الطالب يتحفظ)
-const pomoOnce = c => { if (!c.pv) { c.len = POMO; c.pv = 1; } return c; };
+const pomoOnce = c => { if (!c.pv) { c.len = POMO; c.mode = 'p25'; c.pv = 1; } return c; };
 let planCfg = (() => { try { return pomoOnce(Object.assign({ spd: 2, n: {} }, JSON.parse(localStorage.getItem(PK) || '{}'))); } catch (e) { return pomoOnce({ spd: 2, n: {} }); } })();
 let planAll = false;
 const selCodes = () => Array.isArray(planCfg.courses) ? planCfg.courses : [...new Set(myRows().filter(r => r.d >= today()).map(r => r.c))];
@@ -241,7 +243,7 @@ const sumDone = () => { try { return JSON.parse(localStorage.getItem('done') || 
 const addDay = (ds, k) => { const d = toDate(ds); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 async function savePlan() {
   try { localStorage.setItem(PK, JSON.stringify(planCfg)); } catch (e) { }
-  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { from: hoursCfg().from, to: hoursCfg().to, len: hoursCfg().len, n: planCfg.n, lv: planCfg.lv || {}, courses: selCodes(), shown: !!planCfg.shown, pv: 1 } }, { merge: true }); } catch (e) { } }
+  if (fb && me) { try { await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { plan: { from: hoursCfg().from, to: hoursCfg().to, len: hoursCfg().len, mode: hoursCfg().mode, n: planCfg.n, lv: planCfg.lv || {}, courses: selCodes(), shown: !!planCfg.shown, pv: 1 } }, { merge: true }); } catch (e) { } }
 }
 // يوزّع المحاضرات بالتساوي على الأيام اللي قبل كل اختبار، مع يوم مراجعة قبل كل اختبار
 function makePlan() {
@@ -283,7 +285,7 @@ function makePlan() {
         more = false;
         // بومودورو: كل محاضرة جولتين (فهم، وبعدها تسميع من غير ما تشوفون). المراجعة والتسميع جولة وحدة.
         for (const x of act) if (slots && x.left.length && x.acc >= 0.999) {
-          const need = H.pomo && !x.left[0].extra && spd >= 2 ? 2 : 1; if (slots < need) continue;
+          const need = H.mode === 'p25' && !x.left[0].extra && spd >= 2 ? 2 : 1; if (slots < need) continue;
           const u = x.left.shift();
           for (let r = 1; r <= need; r++) { it.push({ k: 'u', x, u, tm: slotTime(H, spd - slots), r: need > 1 ? r : 0 }); slots--; }
           x.mins = (x.mins || 0) + H.len * need; x.acc -= 1; more = true;
@@ -307,14 +309,14 @@ function planView() {
     p.C.filter(x => !x.known).map(x => '<label>عدد محاضرات ' + esc(x.c) + ' <input type="number" min="1" max="30" inputmode="numeric" data-units="' + esc(x.c) + '" value="' + x.total + '"></label>').join('') +
     '<small class="meta">المادة الأضعف تاخذ جلسات أكثر وتبدأ بدري، والمادة المفهومة تاخذ مراجعة أخف.' + (p.C.some(x => !x.known) ? ' للمواد اللي ما لها شروحات في الموقع، اكتبوا عدد محاضراتها.' : '') + '</small></div></section>';
   { const H = p.H, tsel = (k, v, lo, hi) => '<select data-pt="' + k + '">' + Array.from({ length: (hi - lo) * 2 + 2 }, (_, i) => toHM(lo * 60 + i * 30)).map(x => '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + fmtTime(x) + '</option>').join('') + '</select>';
-    h += '<section class="pstep"><h3>3. ساعات المذاكرة في اليوم</h3><div class="pset"><label>من ' + tsel('from', H.from, 6, 23) + '</label><label>إلى ' + tsel('to', H.to, 6, 23) + '</label><label>طريقة المذاكرة <select data-pt="len">' + [POMO, 45, 60, 90].map(n => '<option value="' + n + '"' + (n === H.len ? ' selected' : '') + '>' + (n === POMO ? '🍅 بومودورو (25 + 5)' : 'جلسات ' + hrs(n)) + '</option>').join('') + '</select></label></div>' +
+    h += '<section class="pstep"><h3>3. ساعات المذاكرة في اليوم</h3><div class="pset"><label>من ' + tsel('from', H.from, 6, 23) + '</label><label>إلى ' + tsel('to', H.to, 6, 23) + '</label><label>طريقة المذاكرة <select data-pt="mode">' + Object.keys(MODES).sort((a, b) => (b[0] === 'p') - (a[0] === 'p') || MODES[a].len - MODES[b].len).map(k => '<option value="' + k + '"' + (k === H.mode ? ' selected' : '') + '>' + (k[0] === 'p' ? '🍅 بومودورو (' + MODES[k].len + ' + ' + MODES[k].ps + ')' : 'جلسات ' + hrs(MODES[k].len)) + '</option>').join('') + '</select></label></div>' +
       (H.bad ? '<div class="note">الوقت من ' + fmtTime(H.from) + ' إلى ' + fmtTime(H.to) + ' أقصر من جلسة وحدة. اختاروا وقت أطول.</div>'
-        : '<small class="meta">' + (H.pomo ? 'يعني ' + nRnd(H.spd) + ' بومودورو في اليوم (' + hrs(H.spd * H.len) + ' مذاكرة). كل جولة 25 دقيقة مذاكرة وبعدها 5 دقايق راحة، وبعد كل 4 جولات راحة ' + P_LONG + ' دقيقة. في آخر 5 دقايق من كل جولة سمّعوا لأنفسكم اللي ذاكرتوه من غير ما تشوفون.' + (H.capped ? ' حطينا حد ' + P_MAX + ' جولات عشان ما يصير الجدول ثقيل.' : '')
+        : '<small class="meta">' + (H.pomo ? 'يعني ' + nRnd(H.spd) + ' بومودورو في اليوم (' + hrs(H.spd * H.len) + ' مذاكرة). كل جولة ' + H.len + ' دقيقة مذاكرة وبعدها ' + H.ps + ' دقايق راحة، وبعد كل 4 جولات راحة ' + H.pl + ' دقيقة. ' + (H.mode === 'p25' ? 'كل محاضرة تاخذ جولتين: فهم، وبعدها تكملة وتسميع.' : 'كل محاضرة تاخذ جولة، وفي آخر 10 دقايق منها سمّعوا لأنفسكم اللي ذاكرتوه من غير ما تشوفون.') + (H.capped ? ' حطينا حد ' + H.max + ' جولات عشان ما يصير الجدول ثقيل.' : '')
           : 'يعني ' + nSes(H.spd) + ' في اليوم (' + hrs(H.spd * H.len) + ' مذاكرة)، واستراحة ' + BRK + ' دقايق بين كل جلسة.' + (H.capped ? ' حطينا حد ' + MAXS + ' جلسات عشان ما يصير الجدول ثقيل.' : '')) + '</small>') + '</section>'; }
   h += '<section class="pstep"><button class="add pgo" data-planshow>📅 اعرض الجدول</button></section>';
   if (!planCfg.shown) return h + '</div>';
   const units = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u').length, 0), lects = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u' && i.r !== 2).length, 0), studyN = p.days.filter(d => d.it.some(i => i.k === 'u')).length;
-  h += '<div id="pres"><div class="phead"><h2>جدولكم</h2><button class="add" data-planpdf>⬇️ تنزيل PDF</button></div><p class="meta">' + (p.H.pomo ? units + ' جولة بومودورو (' + lects + ' محاضرة ومراجعة)' : units + ' جلسة') + ' على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
+  h += '<div id="pres"><div class="phead"><h2>جدولكم</h2><button class="add" data-planpdf>⬇️ تنزيل PDF</button></div><p class="meta">' + (p.H.pomo ? units + ' جولة بومودورو' + (lects !== units ? ' (' + lects + ' محاضرة ومراجعة)' : '') : units + ' جلسة') + ' على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
   h += '<p class="phrs"><b>توزيع الساعات:</b> ' + [...p.C].sort((a, b) => (b.mins || 0) - (a.mins || 0)).filter(x => x.mins).map(x => '<span class="tag">' + esc(x.c) + '</span> ' + hrs(x.mins)).join(' · ') + '</p>';
   for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة). زيدوا ساعات المذاكرة، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
   const shown = planAll ? p.days : p.days.slice(0, 7);
@@ -328,17 +330,20 @@ function planView() {
   return h + '</div></div>';
 }
 /* ---------- pomodoro timer ---------- */
-const PT = { ph: 'w', left: POMO * 60, on: false, n: 1, t: null, end: 0 }, baseTitle = document.title;
-const PH = { w: ['وقت المذاكرة', POMO], s: ['راحة 5 دقايق', P_SHORT], l: ['راحة طويلة ' + P_LONG + ' دقيقة', P_LONG] };
+const PHf = () => { const H = hoursCfg(), p = H.pomo ? H : { len: POMO, ps: 5, pl: P_LONG }; return { w: ['وقت المذاكرة', p.len], s: ['راحة ' + p.ps + ' دقايق', p.ps], l: ['راحة طويلة ' + p.pl + ' دقيقة', p.pl] }; };
+const PT = { ph: 'w', left: PHf().w[1] * 60, on: false, n: 1, t: null, end: 0, mode: hoursCfg().mode }, baseTitle = document.title;
+// لما تتغير طريقة المذاكرة والمؤقت واقف، يرجع من البداية بالأوقات الجديدة
+const pomoReset = () => Object.assign(PT, { ph: 'w', left: PHf().w[1] * 60, n: 1, mode: hoursCfg().mode });
 const mmss = x => pad(Math.floor(x / 60)) + ':' + pad(x % 60);
 function pomoHTML() {
-  const full = PT.left === PH[PT.ph][1] * 60;
-  return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر 5 دقايق سمّعوا لأنفسكم' : '') + '</div></div>' +
+  if (!PT.on && PT.mode !== hoursCfg().mode) pomoReset();
+  const PH = PHf(), full = PT.left === PH[PT.ph][1] * 60, rec = PH.w[1] > 30 ? 10 : 5;
+  return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر ' + rec + ' دقايق سمّعوا لأنفسكم' : '') + '</div></div>' +
     '<div class="pbtns"><button class="add" data-pomo="go">' + (PT.on ? '⏸ وقّف' : full ? '▶ ابدأ' : '▶ كمّل') + '</button><button class="ghost" data-pomo="skip">تخطَّ</button><button class="ghost" data-pomo="reset">من جديد</button></div></div>';
 }
 function pomoPaint() {
   const el = $('#pomo'); if (el) el.outerHTML = pomoHTML();
-  document.title = PT.on ? mmss(PT.left) + ' · ' + PH[PT.ph][0] : baseTitle;
+  document.title = PT.on ? mmss(PT.left) + ' · ' + PHf()[PT.ph][0] : baseTitle;
 }
 function beep() {
   try { const A = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(t => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + 0.2); }); } catch (e) { }
@@ -346,14 +351,14 @@ function beep() {
 }
 function pomoNext(auto) {
   if (PT.ph === 'w') PT.ph = PT.n % 4 === 0 ? 'l' : 's'; else { PT.ph = 'w'; PT.n++; }
-  PT.left = PH[PT.ph][1] * 60; if (PT.on) PT.end = Date.now() + PT.left * 1000;
+  PT.left = PHf()[PT.ph][1] * 60; if (PT.on) PT.end = Date.now() + PT.left * 1000;
   if (auto) beep();
 }
 function pomoTick() { PT.left = Math.max(0, Math.round((PT.end - Date.now()) / 1000)); if (PT.left === 0) pomoNext(true); pomoPaint(); }
 function pomoAct(a) {
   if (a === 'go') { if (PT.on) { PT.on = false; clearInterval(PT.t); } else { PT.on = true; PT.end = Date.now() + PT.left * 1000; PT.t = setInterval(pomoTick, 1000); } }
   else if (a === 'skip') pomoNext(false);
-  else if (a === 'reset') { PT.on = false; clearInterval(PT.t); Object.assign(PT, { ph: 'w', left: POMO * 60, n: 1 }); }
+  else if (a === 'reset') { PT.on = false; clearInterval(PT.t); pomoReset(); }
   pomoPaint();
 }
 
@@ -367,7 +372,7 @@ function planPrintHTML() {
     return '<tr><td class="pd">' + esc(fmtDate(dy.d)) + '</td><td><ul>' + (li || '<li class="rest">يوم خفيف: راحة أو تسميع سريع</li>') + '</ul></td></tr>';
   }).join('');
   const cs = [...p.C].sort((a, b) => a.d.localeCompare(b.d)).map(x => '<tr><td dir="ltr">' + esc(x.c) + '</td><td>' + esc(x.name) + '</td><td>' + esc(fmtDate(x.d, { weekday: 'long', day: 'numeric', month: 'long' })) + '</td><td>' + LV[x.lv] + '</td><td>' + (x.mins ? hrs(x.mins) : '-') + '</td></tr>').join('');
-  return '<h1>خطة المذاكرة</h1><p class="pm">ملتقى طلاب UTAS · المذاكرة من ' + fmtTime(p.H.from) + ' إلى ' + fmtTime(p.H.to) + ' (' + (p.H.pomo ? nRnd(p.spd) + ' بومودورو: 25 دقيقة مذاكرة و5 راحة، وبعد كل 4 جولات راحة 20 دقيقة' : nSes(p.spd) + '، كل وحدة ' + hrs(p.H.len)) + ') · تاريخ الإنشاء ' + esc(fmtDate(today(), { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
+  return '<h1>خطة المذاكرة</h1><p class="pm">ملتقى طلاب UTAS · المذاكرة من ' + fmtTime(p.H.from) + ' إلى ' + fmtTime(p.H.to) + ' (' + (p.H.pomo ? nRnd(p.spd) + ' بومودورو: ' + p.H.len + ' دقيقة مذاكرة و' + p.H.ps + ' راحة، وبعد كل 4 جولات راحة ' + p.H.pl + ' دقيقة' : nSes(p.spd) + '، كل وحدة ' + hrs(p.H.len)) + ') · تاريخ الإنشاء ' + esc(fmtDate(today(), { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
     '<h2>المواد والاختبارات</h2><table><thead><tr><th>الرمز</th><th>المادة</th><th>يوم الاختبار</th><th>مستوى الفهم</th><th>ساعات المذاكرة</th></tr></thead><tbody>' + cs + '</tbody></table>' +
     p.late.map(x => '<p class="pn">الوقت ما يكفي لكل ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة).</p>').join('') +
     '<h2>الجدول يوم بيوم</h2><table class="pt"><thead><tr><th>اليوم</th><th>المذاكرة</th></tr></thead><tbody>' + rows + '</tbody></table><p class="pm">بالتوفيق في الاختبارات 🍀</p>';
@@ -650,7 +655,7 @@ $('#main').addEventListener('click', async e => {
 
 $('#main').addEventListener('input', e => { const f = e.target.closest('[data-pf]'); if (!f) return; const q = f.value.trim().toLowerCase(); document.querySelectorAll('.pc').forEach(l => { l.hidden = !!q && !l.dataset.k.includes(q); }); });
 $('#main').addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-rnote]')) { rateDraft = { ...(rateDraft || { stars: 0 }), comment: e.target.value }; } });
-$('#main').addEventListener('change', e => { const pt = e.target.closest('[data-pt]'); if (pt) { planCfg[pt.dataset.pt] = pt.dataset.pt === 'len' ? +pt.value : pt.value; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const c = e.target.closest('[data-pc]'); if (c) { const set = new Set(selCodes()); c.checked ? set.add(c.dataset.pc) : set.delete(c.dataset.pc); planCfg.courses = [...set]; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const l = e.target.closest('[data-lv]'); if (l) { planCfg.lv = { ...(planCfg.lv || {}), [l.dataset.lv]: Math.min(4, Math.max(0, +l.value || 0)) }; savePlan(); render(); return; } const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
+$('#main').addEventListener('change', e => { const pt = e.target.closest('[data-pt]'); if (pt) { if (pt.dataset.pt === 'mode') { if (!MODES[pt.value]) return; planCfg.mode = pt.value; planCfg.len = MODES[pt.value].len; } else planCfg[pt.dataset.pt] = pt.dataset.pt === 'len' ? +pt.value : pt.value; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const c = e.target.closest('[data-pc]'); if (c) { const set = new Set(selCodes()); c.checked ? set.add(c.dataset.pc) : set.delete(c.dataset.pc); planCfg.courses = [...set]; savePlan(); const y = scrollY; render(); scrollTo(0, y); return; } const l = e.target.closest('[data-lv]'); if (l) { planCfg.lv = { ...(planCfg.lv || {}), [l.dataset.lv]: Math.min(4, Math.max(0, +l.value || 0)) }; savePlan(); render(); return; } const i = e.target.closest('[data-units]'); if (!i) return; const v = Math.min(30, Math.max(1, Math.round(+i.value) || 8)); planCfg.n = { ...planCfg.n, [i.dataset.units]: v }; savePlan(); render(); });
 
 /* ---------- start ---------- */
 route();
