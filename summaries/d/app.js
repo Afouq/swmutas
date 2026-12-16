@@ -1,6 +1,6 @@
 {
 const S=[
- {id:'os',name:'Principles of Operating Systems',aka:'Introduction to Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[]},
+ {id:'os',name:'Principles of Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[]},
  {id:'web',name:'Web Development I',ar:'تطوير الويب',code:'CSWD1103',exam:'2026-12-28',c:'#d0650a',note:'كل الشباتر تدخل',ch:[]},
  {id:'sec',name:'Introduction to Information Security',ar:'أمن المعلومات',code:'CSSY1208',exam:'2027-01-02',c:'#c8372d',note:'كل المحاضرات تدخل',ch:[]},
  {id:'is',name:'Fundamentals of Computing and Information Systems',ar:'أنظمة المعلومات',code:'CSCM1101',exam:'2027-01-10',c:'#0d7f7a',note:'كل الفصول تدخل',ch:[]},

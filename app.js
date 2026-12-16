@@ -92,7 +92,7 @@ function matchRow(r) {
   const q = query.toLowerCase();
   return (r.c + ' ' + r.n + ' ' + r.l + ' ' + r.r + ' شعبة ' + r.x + (isF(r) ? ' foundation فاونديشن تأسيسي' : ' IT')).toLowerCase().includes(q);
 }
-const AKA = { CSOP1207: 'Introduction to Operating Systems' };
+const AKA = {};
 const ckey = c => { const m = String(c).trim().match(/^[A-Z]{2,5}\d{3,5}\b/i); return m ? m[0].toUpperCase() : String(c).trim(); };
 function matchPost(p) {
   if (chip === '@it' || chip === '@fnd') { if (secOf(p) !== chip.slice(1)) return false; } else if (chip && ckey(p.course || '') !== ckey(chip)) return false;
