@@ -242,3 +242,6 @@ nav a[hidden]{display:none}
 @media (max-width:520px){.teaser{flex-direction:column;align-items:stretch}.teaser>img{width:64px;height:64px}.teaser .tcount{justify-content:center}}
 .deptpick{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.deptpick .add{min-width:150px}
 .pstep label.meta{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.pstep label.meta select{min-height:40px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+
+#pherefab{position:fixed;bottom:18px;inset-inline-start:18px;z-index:60;font-size:18px;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:phere 1s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#pherefab{animation:none}}

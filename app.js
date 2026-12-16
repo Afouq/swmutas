@@ -398,16 +398,38 @@ function pomoHTML() {
   const PH = PHf(), full = PT.left === PH[PT.ph][1] * 60, rec = PH.w[1] > 30 ? 10 : 5, S = (PT.on || !full) && PT.subj && PT.ph === 'w' ? PT.subj : curSubj();
   return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر ' + rec + ' دقايق سمّعوا لأنفسكم' : '') + '</div>' + (S ? '<div class="psubj">📖 ' + esc(S.name) + ' <span class="tag">' + esc(S.c) + '</span><small>' + esc(S.l) + '</small></div>' : '<div class="psubj"><small>اختاروا موادكم تحت عشان يطلع اسم المادة هنا.</small></div>') + '</div>' +
     (chkOpen() ? '<div class="phere"><button class="add" data-pomo="here">✋ أنا موجود</button><small>اضغطوا قبل ' + mmss(Math.max(0, Math.round((PT.chk.at + CHK_WIN - srvNow()) / 1000))) + ' عشان تنحسب الجولة</small></div>' : '') +
-    (PT.run && PT.chk && !PT.chk.ok && !chkOpen() && PT.ph === 'w' ? '<div class="pmeta">خلّوا هالصفحة مفتوحة: بيطلع زر «أنا موجود» مرة وحدة وسط الجولة، واضغطوه عشان تنحسب.</div>' : '') +
+    (PT.run && PT.chk && !PT.chk.ok && !chkOpen() && PT.ph === 'w' ? '<div class="pmeta">خلّوا هالصفحة مفتوحة والصوت شغال: بيطلع زر «أنا موجود» مرة وحدة وسط الجولة مع صوت تنبيه يتكرر، واضغطوه عشان تنحسب.</div>' : '') +
     '<div class="pbtns"><button class="add" data-pomo="go">' + (PT.on ? '⏸ وقّف' : full ? '▶ ابدأ' : '▶ كمّل') + '</button><button class="ghost" data-pomo="reset">من جديد</button></div></div>';
 }
 function pomoPaint() {
   const el = $('#pomo'); if (el) el.outerHTML = pomoHTML();
-  document.title = PT.on ? mmss(PT.left) + ' · ' + PHf()[PT.ph][0] : baseTitle;
+  // لو الطالب في صفحة ثانية من الموقع، يطلع زر عائم عشان يقدر يأكد من مكانه
+  let fab = $('#pherefab'); const needFab = chkOpen() && !$('#pomo');
+  if (needFab && !fab) { fab = document.createElement('button'); fab.id = 'pherefab'; fab.className = 'add'; fab.textContent = '✋ أنا موجود'; fab.onclick = () => here(); document.body.appendChild(fab); }
+  else if (!needFab && fab) fab.remove();
+  document.title = chkOpen() ? (PT.left % 2 ? '✋ اضغطوا «أنا موجود»' : '🔔 ' + mmss(PT.left) + ' أنا موجود؟') : PT.on ? mmss(PT.left) + ' · ' + PHf()[PT.ph][0] : baseTitle;
+}
+// المتصفحات ما تسمح بالصوت إلا بعد ضغطة من المستخدم، فنجهّز الصوت لما يضغطون ابدأ
+let AC = null;
+function unlockAudio() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); g.gain.value = 0; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.05); } catch (e) { }
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { }
+}
+function tones(seq, vol) {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    seq.forEach(([t, f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + t + d); o.connect(g); g.connect(AC.destination); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + d); }); } catch (e) { }
 }
 function beep() {
-  try { const A = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(t => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + 0.2); }); } catch (e) { }
+  tones([[0, 880, 0.2], [0.35, 880, 0.2], [0.7, 880, 0.2]], 0.15);
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
+}
+// تنبيه زر "أنا موجود": صوت أعلى يتكرر كل 10 ثواني لين ينضغط، وإشعار لو الصفحة بالخلفية
+function hereAlarm() {
+  tones([[0, 988, 0.18], [0.22, 1319, 0.18], [0.44, 988, 0.18], [0.66, 1319, 0.3], [1.3, 988, 0.18], [1.52, 1319, 0.18], [1.74, 988, 0.18], [1.96, 1319, 0.3]], 0.3);
+  try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) { }
+}
+function hereNotify() {
+  try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { const n = new Notification('✋ أنا موجود', { body: 'اضغطوا الزر خلال دقيقتين عشان تنحسب جولة البومودورو', tag: 'pomo-here', requireInteraction: true }); n.onclick = () => { window.focus(); n.close(); }; PT.chk.note = n; } } catch (e) { }
 }
 function pomoNext(auto) {
   if (PT.ph === 'w') { if (auto) finishRun(); PT.ph = PT.n % 4 === 0 ? 'l' : 's'; } else { PT.ph = 'w'; PT.n++; if (PT.on) startRun(); }
@@ -416,7 +438,7 @@ function pomoNext(auto) {
 }
 function pomoTick() { PT.left = Math.max(0, Math.round((PT.end - Date.now()) / 1000)); chkTick(); if (PT.left === 0) pomoNext(true); pomoPaint(); }
 function pomoAct(a) {
-  if (a === 'go') { if (PT.on) { PT.on = false; clearInterval(PT.t); } else { if (PT.ph === 'w' && PT.left === PHf().w[1] * 60) startRun(); PT.on = true; PT.end = Date.now() + PT.left * 1000; PT.t = setInterval(pomoTick, 1000); } }
+  if (a === 'go') { unlockAudio(); if (PT.on) { PT.on = false; clearInterval(PT.t); } else { if (PT.ph === 'w' && PT.left === PHf().w[1] * 60) startRun(); PT.on = true; PT.end = Date.now() + PT.left * 1000; PT.t = setInterval(pomoTick, 1000); } }
   else if (a === 'here') { here(); return; }
   else if (a === 'reset') { PT.on = false; clearInterval(PT.t); PT.run = 0; PT.chk = null; PT.subj = null; pomoReset(); }
   pomoPaint();
@@ -452,12 +474,12 @@ const srvNow = () => Date.now() + (PT.chk ? PT.chk.skew : 0);
 const chkOpen = () => !!(PT.run && PT.chk && !PT.chk.ok && PT.ph === 'w' && srvNow() >= PT.chk.at && srvNow() < PT.chk.at + CHK_WIN);
 function chkTick() {
   if (!PT.run || !PT.chk || PT.chk.ok) return;
-  if (chkOpen() && !PT.chk.beeped) { PT.chk.beeped = true; beep(); }
+  if (chkOpen()) { const t = Date.now(); if (!PT.chk.beeped) { PT.chk.beeped = true; PT.chk.lastB = t; hereAlarm(); hereNotify(); } else if (t - PT.chk.lastB >= 10000) { PT.chk.lastB = t; hereAlarm(); } }
   if (srvNow() >= PT.chk.at + CHK_WIN) { PT.run = 0; PT.chk = null; pomoMsg = 'ما أكدتوا إنكم موجودين، فهذي الجولة ما بتنحسب'; paintStars(); }
 }
 async function here() {
   if (!chkOpen() || !fb || !me) return;
-  try { await fb.updateDoc(fb.doc(fb.db, 'pomoRun', me.uid), { ok: fb.serverTimestamp() }); PT.chk.ok = true; pomoMsg = 'تمام، تأكدنا إنكم موجودين ✓'; }
+  try { await fb.updateDoc(fb.doc(fb.db, 'pomoRun', me.uid), { ok: fb.serverTimestamp() }); PT.chk.ok = true; try { PT.chk.note && PT.chk.note.close(); } catch (e) { } pomoMsg = 'تمام، تأكدنا إنكم موجودين ✓'; }
   catch (e) { pomoMsg = e && e.code === 'permission-denied' ? 'قاعدة البيانات رفضت التأكيد، فهذي الجولة ما بتنحسب. المشرفين يحتاجون ينشرون قواعد Firestore الجديدة' : 'ما انحسب التأكيد، تأكدوا من الإنترنت وحاولوا مرة ثانية'; }
   pomoPaint(); paintStars();
 }
