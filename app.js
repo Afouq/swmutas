@@ -211,6 +211,7 @@ function render() {
 /* ---------- study plan ---------- */
 // محاضرات المواد اللي لها شروحات في الموقع، بنفس ترتيب المقرر
 const UNITS = {
+  MATH1202: { sid: 'ca', u: [["c1", "Chapter 1: Limits and Continuity"], ["c2", "Chapter 2: Derivatives"], ["c3", "Chapter 3: Applications of Derivatives"], ["c4", "Chapter 4: Antiderivatives and Integration"]] },
   CSSE3101: { sid: 'aw', u: [["c1", "Chapter 1: Introduction to MERN Stack and Setup"], ["c2", "Chapter 2: React Basics and JavaScript"], ["c3", "Chapter 3: Bootstrap with React"], ["c4", "Chapter 4: Props, Hooks, Axios and React Router"], ["c5", "Lesson 5: MongoDB"]] },
   CSDS3202: { sid: 'ds', u: [["c1", "Chapter 1: Introduction to Data Science and Business Understanding"], ["c2", "Chapter 2: Statistics for Data Science"], ["c3", "Chapter 3: Python for Data Science"], ["c4", "Chapter 4: Data Collection"], ["c5", "Chapter 5: Data Science Ethics"], ["c6", "Chapter 6: Data Preprocessing"], ["c7", "Chapter 7: Data Visualization"], ["c8", "Chapter 8: Exploratory Data Analysis (EDA)"], ["c9", "Chapter 9: Dimensionality Reduction"], ["c10", "Chapter 10: Model Building"]] },
   CSSE3102: { sid: 'oo', u: [["c1", "Chapter 1: Object Oriented Concepts"], ["c20", "Chapter 2: Introduction to UML"], ["c21", "Chapter 2.1: Class and Object Diagrams"], ["c22", "Chapter 2.2: Use Case and Activity Diagrams"], ["c23", "Chapter 2.3: Sequence Diagram"], ["c24", "Chapter 2.4: State Machine Diagram and CRC Card"], ["c3", "Chapter 3: Object Oriented Analysis"], ["c4", "Chapter 4: Object Oriented Design Methodologies"]] },

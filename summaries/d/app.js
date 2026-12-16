@@ -9,7 +9,8 @@ const S=[
  {id:'db',name:'Introduction to Database',ar:'قواعد البيانات',code:'CSDB1102',exam:'2026-12-31',c:'#9c5a00',note:'كل الفصول السبعة',ch:[]},
  {id:'oo',name:'Object Oriented Analysis and Design',ar:'تحليل وتصميم كائني التوجه',code:'CSSE3102',exam:'2027-01-03',c:'#8a2f6b',note:'كل الفصول',ch:[]},
  {id:'ds',name:'Introduction to Data Science',ar:'مقدمة في علم البيانات',code:'CSDS3202',exam:'2027-01-05',c:'#0a7d8c',note:'كل الفصول العشرة',ch:[]},
- {id:'aw',name:'Advanced Web Technologies',ar:'تقنيات الويب المتقدمة',code:'CSSE3101',exam:'2027-01-10',c:'#1f6fb2',note:'كل الفصول الخمسة',ch:[]}
+ {id:'aw',name:'Advanced Web Technologies',ar:'تقنيات الويب المتقدمة',code:'CSSE3101',exam:'2027-01-10',c:'#1f6fb2',note:'كل الفصول الخمسة',ch:[]},
+ {id:'ca',name:'Calculus 1',ar:'التفاضل والتكامل 1',code:'MATH1202',exam:'2027-01-03',c:'#b5541c',note:'كل الفصول الأربعة',ch:[]}
 ];
 const nm=s=>`<span dir="ltr" class="cn">${s.code} ${s.name}${s.aka?` <small>(${s.aka})</small>`:''}</span>`;
 // المواد اللي اختارها الطالب (بالكود). أول زيارة: ناخذها من جدول المذاكرة أو من اختباراتي في الصفحة الرئيسية
@@ -122,13 +123,13 @@ function search(f){
 }
 
 function route(keep){
- const h=location.hash.slice(1);const m=h.match(/^(os|sec|prog|is|web|pm|db|oo|ds|aw)-(.+)$/);
+ const h=location.hash.slice(1);const m=h.match(/^(os|sec|prog|is|web|pm|db|oo|ds|aw|ca)-(.+)$/);
  if(m)chapter(m[1],m[2],'b');else home();
  if(!keep){window.scrollTo(0,0);$('#side').classList.remove('open')}
 }
 window.addEventListener('hashchange',route);
 $('#q').addEventListener('input',e=>search(e.target.value));
 $('#menu').onclick=()=>$('#side').classList.toggle('open');
-$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const[sid,id]=b.dataset.ck.split('|');toggle(S.find(x=>x.id==sid),sid+'-'+id);const h=location.hash.slice(1);if(h==sid+'-'+id||!/^(os|sec|prog|is|web|pm|db|oo|ds|aw)-/.test(h))route(true);else side(h)});
+$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const[sid,id]=b.dataset.ck.split('|');toggle(S.find(x=>x.id==sid),sid+'-'+id);const h=location.hash.slice(1);if(h==sid+'-'+id||!/^(os|sec|prog|is|web|pm|db|oo|ds|aw|ca)-/.test(h))route(true);else side(h)});
 route();
 }
