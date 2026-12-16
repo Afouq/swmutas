@@ -9,7 +9,8 @@ const S=[
  {id:'pm',code:'CSPM3201',name:'Project Management and Acquisition',ar:'إدارة المشاريع',exam:'2026-12-29',c:'#0f6e3f'},
  {id:'db',code:'CSDB1102',name:'Introduction to Database',ar:'قواعد البيانات',exam:'2026-12-31',c:'#9c5a00'},
  {id:'oo',code:'CSSE3102',name:'Object Oriented Analysis and Design',ar:'تحليل وتصميم كائني التوجه',exam:'2027-01-03',c:'#8a2f6b'},
- {id:'ds',code:'CSDS3202',name:'Introduction to Data Science',ar:'مقدمة في علم البيانات',exam:'2027-01-05',c:'#0a7d8c'}
+ {id:'ds',code:'CSDS3202',name:'Introduction to Data Science',ar:'مقدمة في علم البيانات',exam:'2027-01-05',c:'#0a7d8c'},
+ {id:'aw',code:'CSSE3101',name:'Advanced Web Technologies',ar:'تقنيات الويب المتقدمة',exam:'2027-01-10',c:'#1f6fb2'}
 ].filter(s=>window.BANK&&BANK[s.id]);
 const D=window.D||{},TR=window.TRACE||{};
 const $=s=>document.querySelector(s);
@@ -79,7 +80,7 @@ function quiz(sid,cid){
  $('#rq').onclick=()=>{quiz(sid,cid);window.scrollTo(0,0)};
 }
 function route(){
- const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(os|web|sec|is|prog|pm|db|oo|ds)(?:-(.+))?$/);
+ const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(os|web|sec|is|prog|pm|db|oo|ds|aw)(?:-(.+))?$/);
  if(!m)home();else if(!m[2])course(m[1]);else quiz(m[1],m[2]);window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
