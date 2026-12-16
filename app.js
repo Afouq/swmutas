@@ -398,6 +398,7 @@ function pomoHTML() {
   const PH = PHf(), full = PT.left === PH[PT.ph][1] * 60, rec = PH.w[1] > 30 ? 10 : 5, S = (PT.on || !full) && PT.subj && PT.ph === 'w' ? PT.subj : curSubj();
   return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر ' + rec + ' دقايق سمّعوا لأنفسكم' : '') + '</div>' + (S ? '<div class="psubj">📖 ' + esc(S.name) + ' <span class="tag">' + esc(S.c) + '</span><small>' + esc(S.l) + '</small></div>' : '<div class="psubj"><small>اختاروا موادكم تحت عشان يطلع اسم المادة هنا.</small></div>') + '</div>' +
     (chkOpen() ? '<div class="phere"><button class="add" data-pomo="here">✋ أنا موجود</button><small>اضغطوا قبل ' + mmss(Math.max(0, Math.round((PT.chk.at + CHK_WIN - srvNow()) / 1000))) + ' عشان تنحسب الجولة</small></div>' : '') +
+    (PT.run && PT.chk && !PT.chk.ok && !chkOpen() && PT.ph === 'w' ? '<div class="pmeta">خلّوا هالصفحة مفتوحة: بيطلع زر «أنا موجود» مرة وحدة وسط الجولة، واضغطوه عشان تنحسب.</div>' : '') +
     '<div class="pbtns"><button class="add" data-pomo="go">' + (PT.on ? '⏸ وقّف' : full ? '▶ ابدأ' : '▶ كمّل') + '</button><button class="ghost" data-pomo="reset">من جديد</button></div></div>';
 }
 function pomoPaint() {
@@ -457,18 +458,18 @@ function chkTick() {
 async function here() {
   if (!chkOpen() || !fb || !me) return;
   try { await fb.updateDoc(fb.doc(fb.db, 'pomoRun', me.uid), { ok: fb.serverTimestamp() }); PT.chk.ok = true; pomoMsg = 'تمام، تأكدنا إنكم موجودين ✓'; }
-  catch (e) { pomoMsg = 'ما انحسب التأكيد، حاولوا مرة ثانية'; }
+  catch (e) { pomoMsg = e && e.code === 'permission-denied' ? 'قاعدة البيانات رفضت التأكيد، فهذي الجولة ما بتنحسب. المشرفين يحتاجون ينشرون قواعد Firestore الجديدة' : 'ما انحسب التأكيد، تأكدوا من الإنترنت وحاولوا مرة ثانية'; }
   pomoPaint(); paintStars();
 }
 function startRun() {
-  PT.run = 0; PT.subj = curSubj(); if (!fb || !me) return; const len = PHf().w[1]; if (len !== 25 && len !== 45) return;
+  PT.run = 0; PT.subj = curSubj(); if (!fb || !me) { if (fb && !me) { pomoMsg = 'الجولة هذي ما بتنحسب لأنكم مب مسجلين دخول'; paintStars(); } return; } const len = PHf().w[1]; if (len !== 25 && len !== 45) return;
   const my = me.uid;
   PT.chk = null; const ref = fb.doc(fb.db, 'pomoRun', my);
   fb.setDoc(ref, { start: fb.serverTimestamp(), len }).then(() => fb.getDoc(ref)).then(x => {
-    if (!me || me.uid !== my || !x.exists()) return; const st = x.data().start; PT.run = len;
+    if (!me || me.uid !== my || !x.exists()) return; const st = x.data().start; PT.run = len; pomoMsg = ''; paintStars();
     // وقت التأكيد ينحسب من وقت البداية على السيرفر: بين الدقيقة 5 والدقيقة (المدة - 5)، والقواعد تتأكد منه
     PT.chk = { at: st.toMillis() + 300000 + st.toMillis() % ((len - 10) * 60000), skew: st.toMillis() - Date.now(), ok: false, beeped: false };
-  }).catch(() => { });
+  }).catch(e => { pomoMsg = e && e.code === 'permission-denied' ? 'قاعدة البيانات رفضت بداية الجولة، فما بتنحسب. المشرفين يحتاجون ينشرون قواعد Firestore الجديدة' : 'ما قدرنا نسجّل بداية الجولة، تأكدوا من الإنترنت'; paintStars(); });
 }
 async function finishRun() {
   const len = PT.run, ok = PT.chk && PT.chk.ok, subj = subjName(PT.subj); PT.run = 0; PT.chk = null; if (!fb || !me || !len) return;
@@ -479,7 +480,7 @@ async function finishRun() {
     b.set(ref, { uid: me.uid, day: k, name: String(account?.username || me.displayName || 'طالب').slice(0, 30), n: (c?.n || 0) + 1, mins: (c?.mins || 0) + len, last: fb.serverTimestamp(), ...(subj ? { subj } : {}) });
     b.delete(fb.doc(fb.db, 'pomoRun', me.uid));
     await b.commit(); pomoMsg = 'انحسبت الجولة ✓';
-  } catch (e) { pomoMsg = 'ما انحسبت هذي الجولة'; }
+  } catch (e) { pomoMsg = e && e.code === 'permission-denied' ? 'قاعدة البيانات رفضت الجولة. المشرفين يحتاجون ينشرون قواعد Firestore الجديدة' : 'ما انحسبت هذي الجولة، تأكدوا من الإنترنت'; }
   paintStars();
 }
 
