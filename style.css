@@ -221,3 +221,7 @@ nav a[hidden]{display:none}
 .pstar .pname small{display:block;font-size:13px;font-weight:500;opacity:.8}
 .pstar .pmeta{font-size:13px;opacity:.8;margin-top:4px}
 @media (max-width:640px){.pomowrap{grid-template-columns:1fr}}
+.pomo .phere{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.14);animation:phere 1s ease-in-out infinite alternate}
+.pomo .phere button{font-size:18px}
+@keyframes phere{to{background:rgba(232,96,36,.45)}}
+@media (prefers-reduced-motion:reduce){.pomo .phere{animation:none}}

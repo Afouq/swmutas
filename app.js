@@ -354,6 +354,7 @@ function pomoHTML() {
   if (!PT.on && PT.mode !== hoursCfg().mode) pomoReset();
   const PH = PHf(), full = PT.left === PH[PT.ph][1] * 60, rec = PH.w[1] > 30 ? 10 : 5, S = (PT.on || !full) && PT.subj && PT.ph === 'w' ? PT.subj : curSubj();
   return '<div class="pomo ph-' + PT.ph + '" id="pomo"><div><small>🍅 مؤقت بومودورو · الجولة ' + PT.n + '</small><div class="ptime" role="timer" aria-live="off">' + mmss(PT.left) + '</div><div class="pphase">' + PH[PT.ph][0] + (PT.ph === 'w' ? ' · آخر ' + rec + ' دقايق سمّعوا لأنفسكم' : '') + '</div>' + (S ? '<div class="psubj">📖 ' + esc(S.name) + ' <span class="tag">' + esc(S.c) + '</span><small>' + esc(S.l) + '</small></div>' : '<div class="psubj"><small>اختاروا موادكم تحت عشان يطلع اسم المادة هنا.</small></div>') + '</div>' +
+    (chkOpen() ? '<div class="phere"><button class="add" data-pomo="here">✋ أنا موجود</button><small>اضغطوا قبل ' + mmss(Math.max(0, Math.round((PT.chk.at + CHK_WIN - srvNow()) / 1000))) + ' عشان تنحسب الجولة</small></div>' : '') +
     '<div class="pbtns"><button class="add" data-pomo="go">' + (PT.on ? '⏸ وقّف' : full ? '▶ ابدأ' : '▶ كمّل') + '</button><button class="ghost" data-pomo="reset">من جديد</button></div></div>';
 }
 function pomoPaint() {
@@ -369,10 +370,11 @@ function pomoNext(auto) {
   PT.left = PHf()[PT.ph][1] * 60; if (PT.on) PT.end = Date.now() + PT.left * 1000;
   if (auto) beep();
 }
-function pomoTick() { PT.left = Math.max(0, Math.round((PT.end - Date.now()) / 1000)); if (PT.left === 0) pomoNext(true); pomoPaint(); }
+function pomoTick() { PT.left = Math.max(0, Math.round((PT.end - Date.now()) / 1000)); chkTick(); if (PT.left === 0) pomoNext(true); pomoPaint(); }
 function pomoAct(a) {
   if (a === 'go') { if (PT.on) { PT.on = false; clearInterval(PT.t); } else { if (PT.ph === 'w' && PT.left === PHf().w[1] * 60) startRun(); PT.on = true; PT.end = Date.now() + PT.left * 1000; PT.t = setInterval(pomoTick, 1000); } }
-  else if (a === 'reset') { PT.on = false; clearInterval(PT.t); PT.run = 0; PT.subj = null; pomoReset(); }
+  else if (a === 'here') { here(); return; }
+  else if (a === 'reset') { PT.on = false; clearInterval(PT.t); PT.run = 0; PT.chk = null; PT.subj = null; pomoReset(); }
   pomoPaint();
 }
 
@@ -400,13 +402,34 @@ function starsHTML() {
   return h;
 }
 function paintStars() { const el = $('#pstar'); if (el) el.outerHTML = starsHTML(); }
+// زر "أنا موجود": يطلع في وقت عشوائي وسط الجولة، وإذا ما انضغط خلال دقيقتين الجولة ما تنحسب
+const CHK_WIN = 120000;
+const srvNow = () => Date.now() + (PT.chk ? PT.chk.skew : 0);
+const chkOpen = () => !!(PT.run && PT.chk && !PT.chk.ok && PT.ph === 'w' && srvNow() >= PT.chk.at && srvNow() < PT.chk.at + CHK_WIN);
+function chkTick() {
+  if (!PT.run || !PT.chk || PT.chk.ok) return;
+  if (chkOpen() && !PT.chk.beeped) { PT.chk.beeped = true; beep(); }
+  if (srvNow() >= PT.chk.at + CHK_WIN) { PT.run = 0; PT.chk = null; pomoMsg = 'ما أكدتوا إنكم موجودين، فهذي الجولة ما بتنحسب'; paintStars(); }
+}
+async function here() {
+  if (!chkOpen() || !fb || !me) return;
+  try { await fb.updateDoc(fb.doc(fb.db, 'pomoRun', me.uid), { ok: fb.serverTimestamp() }); PT.chk.ok = true; pomoMsg = 'تمام، تأكدنا إنكم موجودين ✓'; }
+  catch (e) { pomoMsg = 'ما انحسب التأكيد، حاولوا مرة ثانية'; }
+  pomoPaint(); paintStars();
+}
 function startRun() {
   PT.run = 0; PT.subj = curSubj(); if (!fb || !me) return; const len = PHf().w[1]; if (len !== 25 && len !== 45) return;
   const my = me.uid;
-  fb.setDoc(fb.doc(fb.db, 'pomoRun', my), { start: fb.serverTimestamp(), len }).then(() => { if (me && me.uid === my) PT.run = len; }).catch(() => { });
+  PT.chk = null; const ref = fb.doc(fb.db, 'pomoRun', my);
+  fb.setDoc(ref, { start: fb.serverTimestamp(), len }).then(() => fb.getDoc(ref)).then(x => {
+    if (!me || me.uid !== my || !x.exists()) return; const st = x.data().start; PT.run = len;
+    // وقت التأكيد ينحسب من وقت البداية على السيرفر: بين الدقيقة 5 والدقيقة (المدة - 5)، والقواعد تتأكد منه
+    PT.chk = { at: st.toMillis() + 300000 + st.toMillis() % ((len - 10) * 60000), skew: st.toMillis() - Date.now(), ok: false, beeped: false };
+  }).catch(() => { });
 }
 async function finishRun() {
-  const len = PT.run, subj = subjName(PT.subj); PT.run = 0; if (!fb || !me || !len) return;
+  const len = PT.run, ok = PT.chk && PT.chk.ok, subj = subjName(PT.subj); PT.run = 0; PT.chk = null; if (!fb || !me || !len) return;
+  if (!ok) { pomoMsg = 'ما أكدتوا إنكم موجودين، فهذي الجولة ما انحسبت'; paintStars(); return; }
   const k = muscatDay(), ref = fb.doc(fb.db, 'pomoDays', me.uid + '_' + k);
   try {
     const cur = await fb.getDoc(ref), c = cur.exists() ? cur.data() : null, b = fb.writeBatch(fb.db);

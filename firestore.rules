@@ -83,11 +83,20 @@ service cloud.firestore {
     // Pomodoro: a study round counts only after its full time has passed on the server clock.
     // The start time is written by the server; finishing deletes the start in the same write, so one start = one round.
     match /pomoRun/{uid} {
+      // The presence check opens at a time picked from the server start time (between minute 5 and len-5) and stays open 2.5 minutes.
+      function chkAt(r) { return r.start + duration.value(300000 + r.start.toMillis() % ((r.len - 10) * 60000), 'ms'); }
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['start', 'len'])
         && request.resource.data.start == request.time
         && request.resource.data.len in [25, 45];
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['start', 'len', 'ok'])
+        && !('ok' in resource.data)
+        && request.resource.data.start == resource.data.start && request.resource.data.len == resource.data.len
+        && request.resource.data.ok == request.time
+        && request.time >= chkAt(resource.data)
+        && request.time <= chkAt(resource.data) + duration.value(150, 's');
     }
 
     // Star of the day: rounds per student per day (Muscat time, UTC+4).
@@ -99,7 +108,7 @@ service cloud.firestore {
           && (!('subj' in d) || str(d.subj, 60))
           && d.uid == request.auth.uid && d.day == muscatDay() && id == request.auth.uid + '_' + string(muscatDay())
           && str(d.name, 30) && d.last == request.time
-          && exists(runPath()) && !existsAfter(runPath())
+          && exists(runPath()) && !existsAfter(runPath()) && ('ok' in get(runPath()).data)
           && request.time >= get(runPath()).data.start + duration.value(get(runPath()).data.len * 60 - 10, 's');
       }
       allow read: if true;
