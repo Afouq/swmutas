@@ -316,7 +316,7 @@ function makePlan() {
   return { C, days, spd, H, late: C.filter(x => x.left.length && x.lv < 3) };
 }
 let pDept = (() => { try { return localStorage.getItem('utas-pdept') || ''; } catch (e) { return ''; } })();
-const planDept = () => pDept || homeDept() || 'all';
+const planDept = () => (pDept === 'all' || SEC_KEYS.includes(pDept)) ? pDept : 'all';
 const pdeptIn = () => { const v = planDept(); return '<label class="meta">التخصص<select data-pdept>' + [...deptOrder().map(([k, n]) => [k, k === 'it' || k === 'fnd' ? 'قسم ' + n : n]), ['gen', 'المتطلبات الجامعية والمساندة بس'], ['all', 'كل التخصصات']].map(([k, n]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>'; };
 function planView() {
   if (!TT.length) return '<h2>خطة المذاكرة</h2>' + empty('جاري تحميل المواد…');
