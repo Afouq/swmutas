@@ -285,3 +285,4 @@ nav a[hidden]{display:none}
 .caltable tr.now td{background:light-dark(#fff1e9,#3a2418);font-weight:600}
 .caltable tr.past td{opacity:.55}
 .caltable td{vertical-align:top}
+.fpick{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 14px}.fpick p{margin:4px 0}

@@ -91,7 +91,7 @@ function renderHeader() {
 
 function renderChips() {
   let list;
-  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].sort().map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); const secs = deptOrder().filter(([k]) => TT.some(r => deptOfRow(r) === k)).map(([k, n]) => ['@' + k, k === 'it' || k === 'fnd' ? 'قسم ' + n : n]); if (myCodes().length && TT.some(r => isMine(r.c))) secs.unshift(['@mine', 'مواد مرحلتي']); list = [...secs, ...list]; }
+  if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].sort().map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); }
   else if (view === 'home' || view === 'news' || view === 'plan' || view === 'rate' || view === 'admin') list = [];
   else if (['summaries', 'questions', 'schedule'].includes(view)) list = deptOrder().map(([k, n]) => ['@' + k, n]);
   else list = [];
@@ -126,9 +126,39 @@ function fndPart(rs) {
   for (const r of rs) (days[r.d] ||= []).push(r);
   return '<div class="grid">' + Object.entries(days).flatMap(([d, list]) => list.map(r => { const on = myExams.includes(key(r)); return '<div class="course fnd"><h3>' + esc(r.n) + '</h3><div class="meta"><span class="tag">' + esc(r.c) + '</span><span>' + esc(fmtDate(r.d)) + '</span><span>' + esc(inDays(daysTo(r.d))) + '</span><span>' + esc(timeTxt(r)) + '</span></div><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف لاختباراتي') + '</button></div>'; })).join('') + '</div>';
 }
+// جدول الفاينل: الطالب يختار تخصصه، وطلاب IT يختارون المستوى بعد، عشان يطلع لهم جدولهم بس
+const FLVL = [1, 2, 3, 4];
+const flvlName = n => LEVELS[n];
+let fDept = (() => { try { return localStorage.getItem('utas-fdept') || ''; } catch (e) { return ''; } })();
+let fLvl = (() => { try { return +localStorage.getItem('utas-flvl') || 0; } catch (e) { return 0; } })();
+function fDefault() {
+  if (fDept) return;
+  const i = LEVELS.indexOf(account?.level || '');
+  if (i >= 1 && i <= 4) { fDept = 'it'; fLvl = i; } else if (i === 0) fDept = 'fnd'; else if (homeDept()) fDept = homeDept();
+}
+function lvlCodes(n) {
+  const adv = k => Object.keys(STUDY).filter(m => Array.isArray(STUDY[m][0])).flatMap(m => STUDY[m][k] || []);
+  return new Set(n === 1 ? STUDY.Y1 : n === 2 ? [...STUDY.SE2, ...STUDY.NCS2] : n === 3 ? adv(0) : n === 4 ? adv(1) : []);
+}
+function pickRow(r) {
+  if (fDept !== 'it') return rowIn(r, fDept);
+  const set = lvlCodes(fLvl), m = String(r.c).match(/^[A-Z]{4}(\d)/);
+  return set.has(r.c) || (deptOfRow(r) === 'it' && !!m && +m[1] === fLvl);
+}
+function fPicker() {
+  const b = (attr, v, l, on) => '<button class="chip" data-' + attr + '="' + esc(v) + '" aria-pressed="' + on + '">' + esc(l) + '</button>';
+  let h = '<div class="fpick"><p><b>اختاروا تخصصكم</b></p><div class="chips">' + DEPTS.map(([k, n]) => b('fdept', k, k === 'it' || k === 'fnd' ? 'قسم ' + n : n, fDept === k)).join('') + '</div>';
+  if (fDept === 'it') h += '<p><b>اختاروا المستوى</b></p><div class="chips">' + FLVL.map(n => b('flvl', n, flvlName(n), fLvl === n)).join('') + '</div>';
+  return h + '</div>';
+}
 function finalsView() {
-  const rows = TT.filter(matchRow);
+  fDefault();
   if (!TT.length) return '<div class="empty">جاري تحميل الجدول…</div>';
+  const ready = fDept && (fDept !== 'it' || fLvl);
+  if (!query && !ready) return fPicker() + '<div class="empty">' + (fDept === 'it' ? 'اختاروا المستوى عشان يطلع لكم جدولكم.' : 'اختاروا التخصص عشان يطلع لكم الجدول.') + '</div>';
+  const rows = TT.filter(matchRow).filter(r => query || pickRow(r));
+  const top = query ? '' : fPicker();
+  if (!rows.length) return top + '<div class="empty">ما لقينا شي يطابق البحث. جرّبوا رمز المادة مثل CSPG1205.</div>';
   if (!rows.length) return '<div class="empty">ما لقينا شي يطابق البحث. جرّبوا رمز المادة مثل CSPG1205.</div>';
   const part = rs => {
     const days = {};
@@ -138,7 +168,7 @@ function finalsView() {
       g.map(r => { const on = myExams.includes(key(r)); return '<tr><td>' + esc(r.x) + '</td><td>' + esc(r.l) + '</td><td>' + esc(r.r) + '</td><td><button class="pick" aria-pressed="' + on + '" data-exam="' + esc(key(r)) + '">' + (on ? 'مضافة' : 'أضف') + '</button></td></tr>'; }).join('') + '</tbody></table></div>').join('') + '</div></section>').join('');
   };
   const secs = [...deptOrder(), ['gen', DEPT_NAME.gen]].map(([k, n]) => [k === 'it' || k === 'fnd' ? 'قسم ' + n : n, rows.filter(r => deptOfRow(r) === k), k === 'fnd' ? fndPart : part]).filter(x => x[1].length);
-  return secs.length > 1 || rows.some(isF) ? secs.map(([h, rs, fn]) => '<section class="fsec"><h2 class="fh">' + esc(h) + '</h2>' + fn(rs) + '</section>').join('') : part(rows);
+  return top + (secs.length > 1 || rows.some(isF) ? secs.map(([h, rs, fn]) => '<section class="fsec"><h2 class="fh">' + esc(h) + '</h2>' + fn(rs) + '</section>').join('') : part(rows));
 }
 
 const secTag = p => { if (!SEC_TYPES.includes(p.type)) return ''; const k = secOf(p); return '<span class="tag sec' + (k === 'fnd' ? ' fnd' : '') + '">' + (k === 'fnd' ? 'فاونديشن' : k === 'gen' ? 'متطلبات عامة' : DEPT_NAME[k]) + '</span>'; };
@@ -970,7 +1000,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); vidMsg = ''; view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'calendar', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = (view === 'summaries' || view === 'finals') && homeDept() ? '@' + homeDept() : ''; render(); }
+function route() { const h = location.hash.slice(1); vidMsg = ''; view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'calendar', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = view === 'summaries' && homeDept() ? '@' + homeDept() : ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -1007,6 +1037,8 @@ $('#who').addEventListener('click', async e => {
 $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.go) { location.hash = d.go; return; }
+  if (d.fdept) { fDept = d.fdept; if (fDept !== 'it') fLvl = 0; try { localStorage.setItem('utas-fdept', fDept); localStorage.setItem('utas-flvl', fLvl); } catch (x) { } if (fDept !== 'it') setDept(fDept); render(); return; }
+  if (d.flvl) { fLvl = +d.flvl; try { localStorage.setItem('utas-flvl', fLvl); } catch (x) { } render(); return; }
   if (d.pomo) { pomoAct(d.pomo); return; }
   if ('allann' in d) { annAll = !annAll; render(); return; }
   if ('addann' in d) { if (admin && me) postForm('announcement'); return; }
