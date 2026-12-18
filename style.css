@@ -286,3 +286,7 @@ nav a[hidden]{display:none}
 .caltable tr.past td{opacity:.55}
 .caltable td{vertical-align:top}
 .fpick{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 14px}.fpick p{margin:4px 0}
+.counts{display:grid;gap:12px}
+.count.vac .n{font-size:clamp(40px,6vw,64px)}
+.count.vac .vacgo{color:#fff;padding:6px 0}
+.count.vac .vacmsg{margin-top:8px;font-weight:700;font-size:18px;color:var(--hi)}

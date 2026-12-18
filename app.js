@@ -83,12 +83,33 @@ function renderHeader() {
     else c.innerHTML = '<small>الفاينل</small><div class="t">خلص جدول الفاينل. بالتوفيق!</div>';
   } else c.innerHTML = '<small>أقرب اختبار</small><div class="t">جاري التحميل…</div>';
   if (!mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
+  renderVac();
   const cnt = ty => posts.filter(p => p.type === ty).length;
   $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك'], [cnt('summary'), 'ملخص'], [cnt('file'), 'ملف'], [posts.filter(p => p.type === 'question' && !p.solved).length, 'سؤال مفتوح']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
   const al = $('#adminLink'); if (al) al.hidden = !admin; const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
   for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 
+// عداد الإجازة: من آخر اختبار للطالب (من اختباراته المضافة، وإلا من التخصص والمستوى اللي اختارهم في جدول الفاينل)
+function vacInfo() {
+  if (!TT.length) return null;
+  let rows = myRows(), from = 'mine';
+  if (!rows.length) { fDefault(); if (!fDept || (fDept === 'it' && !fLvl)) return { need: true }; rows = TT.filter(r => fDept === 'it' ? pickRow(r) : deptOfRow(r) === fDept); from = 'pick'; }
+  if (!rows.length) return null;
+  const last = rows.reduce((m, r) => (r.d + (r.e || r.s || '')) > (m.d + (m.e || m.s || '')) ? r : m);
+  return { last, from };
+}
+function renderVac() {
+  const v = $('#vac'); if (!v) return;
+  const i = vacInfo();
+  if (!i || finalsOver()) { v.hidden = true; return; }
+  v.hidden = false;
+  if (i.need) { v.innerHTML = '<small>متى تبدأ إجازتكم؟</small><div class="t">اختاروا تخصصكم' + (fDept === 'it' ? ' ومستواكم' : '') + ' في جدول الفاينل، ونحسب لكم.</div><button class="lnk vacgo" data-govac>اختاروا من جدول الفاينل</button>'; return; }
+  const r = i.last, n = daysTo(r.d), endT = r.e || r.s;
+  const done = n < 0 || (n === 0 && endT && (() => { const t = new Date(Date.now() + 4 * 36e5); return pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()) >= endT; })());
+  if (done) { v.innerHTML = '<small>عداد الإجازة</small><div class="t">بدت إجازتكم 🎉</div>'; return; }
+  v.innerHTML = '<small>إجازتكم تبدأ بعد' + (i.from === 'mine' ? ' آخر اختبار من اختباراتكم' : ' آخر اختبار في جدول ' + (fDept === 'it' ? DEPT_NAME.it + '، ' + flvlName(fLvl) : DEPT_NAME[fDept])) + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + (endT ? ' · يخلص ' + esc(fmtTime(endT)) : '') + '</div><div class="vacmsg">هانت ما باقي شي</div>';
+}
 function renderChips() {
   let list;
   if (view === 'finals') { list = [...new Set(TT.map(r => r.d))].sort().map(d => [d, fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })]); }
@@ -1029,6 +1050,7 @@ $('#addBtn').addEventListener('click', () => {
   if (view === 'summaries') { show('<h3>ويش تبون تضيفون؟</h3><div class="btns"><button class="add" type="button" data-newpost="summary">✍️ اكتب ملخص</button><button class="add" type="button" data-newpost="file">🔗 شارك رابط ملف</button><button class="ghost" type="button" data-close>إلغاء</button></div>', { kind: 'pick' }); return; }
   postForm({ home: 'question', news: 'announcement', summaries: 'summary', files: 'file', questions: 'question', schedule: 'event' }[view]);
 });
+$('#vac').addEventListener('click', e => { if (e.target.closest('[data-govac]')) location.hash = 'finals'; });
 $('#who').addEventListener('click', async e => {
   if (e.target.id === 'inBtn') authForm('in');
   if (e.target.id === 'profBtn') profileForm();
