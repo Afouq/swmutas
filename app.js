@@ -601,6 +601,7 @@ async function addVids() {
     await b.commit();
     vidMsg = 'انضاف ' + add.length + ' فيديو' + (l.length > add.length ? '، و' + (l.length - add.length) + ' كانوا موجودين من قبل' : '') + '.';
     if (ta) ta.value = '';
+    if (vidErr) vidStart();
   } catch (e) { vidMsg = 'ما انحفظت الفيديوهات. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
   render();
 }
@@ -625,7 +626,7 @@ async function mailAdd() {
   const f = $('[data-vmail]'); const l = String(f ? f.value : '').toLowerCase().split(/[\s,،;]+/).map(x => x.trim()).filter(Boolean);
   const ok = l.filter(x => /^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(x)), bad = l.filter(x => !ok.includes(x));
   if (!ok.length) { vidMsg = bad.length ? 'الإيميل مو صحيح: ' + bad.join('، ') : 'اكتبوا إيميل.'; render(); return; }
-  try { const b = fb.writeBatch(fb.db); for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها مو صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; }
+  try { const b = fb.writeBatch(fb.db); for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها مو صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; if (vidErr) vidStart(); }
   catch (e) { vidMsg = 'ما انضاف الإيميل. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
   render();
 }
@@ -652,6 +653,7 @@ function vidsView() {
   let body = '';
   if (vids === null && !vidErr) body = '<p class="meta">جاري التحميل…</p>';
   else if (vidErr && !me.emailVerified && !admin) body = '<div class="vlock"><p>لازم تأكدون إيميلكم <b dir="ltr">' + esc(me.email || '') + '</b> قبل ما تفتح الفيديوهات.</p><div class="ract"><button class="add" data-vverify>أرسلوا لي رابط التأكيد</button> <button class="ghost" data-vcheck>أكدت إيميلي</button></div></div>';
+  else if (vidErr && admin) body = '<div class="vlock"><p>ما قدرنا نحمّل الفيديوهات. إذا نشرتوا قواعد Firestore الجديدة للتو، حدّثوا الصفحة.</p><button class="ghost" data-vcheck>تحديث</button></div>';
   else if (vidErr) body = '<div class="vlock"><p>الفيديوهات مقفلة لحسابكم. إذا تبون تشوفونها، اطلبوا من المشرفين يضيفون إيميلكم:</p><p><b dir="ltr">' + esc(me.email || '') + '</b></p><button class="ghost" data-vcheck>تحديث</button></div>';
   else if (!vids.length) body = empty(admin ? 'ما في فيديوهات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات للحين.');
   else {
