@@ -74,7 +74,8 @@ function renderHeader() {
   const mineUp = myRows().filter(r => r.d >= t);
   const evUp = posts.filter(p => p.type === 'event' && p.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
   const c = $('#count');
-  if (mineUp.length) {
+  if (finalsOver()) c.innerHTML = semHeader();
+  else if (mineUp.length) {
     const r = mineUp[0], n = daysTo(r.d);
     c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(r.s ? fmtTime(r.s) : 'الوقت غير محدد') + (r.r ? ' · قاعة ' + esc(r.r) : '') + '</div>';
   } else if (TT.length) {
@@ -82,7 +83,7 @@ function renderHeader() {
     if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم' : '') + '</div><div class="d">اختاروا موادكم من جدول الفاينل عشان يحسب لكم أقرب اختبار.</div>'; }
     else c.innerHTML = '<small>الفاينل</small><div class="t">خلص جدول الفاينل. بالتوفيق!</div>';
   } else c.innerHTML = '<small>أقرب اختبار</small><div class="t">جاري التحميل…</div>';
-  if (!mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
+  if (!finalsOver() && !mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
   renderVac();
   const cnt = ty => posts.filter(p => p.type === ty).length;
   $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك'], [cnt('summary'), 'ملخص'], [cnt('file'), 'ملف'], [posts.filter(p => p.type === 'question' && !p.solved).length, 'سؤال مفتوح']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
@@ -98,6 +99,15 @@ function vacInfo() {
   if (!rows.length) return null;
   const last = rows.reduce((m, r) => (r.d + (r.e || r.s || '')) > (m.d + (m.e || m.s || '')) ? r : m);
   return { last, from };
+}
+// بعد الفاينل: العداد اللي فوق يصير عداد بداية الفصل، ولما يبدأ الفصل يصير عداد أيام الفصل مع حدث الأسبوع
+function semHeader() {
+  const t = musToday(), first = CAL[0], end = CAL[CAL.length - 1];
+  if (t < first[3]) { const n = isoDays(t, first[3]); return '<small>فصل الربيع 2027 يبدأ بعد</small><div class="n">' + esc(n) + '</div><div class="t">يوم · ' + esc(first[2]) + '</div><div class="d">' + esc(first[1]) + '</div>'; }
+  if (t > end[4]) return '<small>فصل الربيع 2027</small><div class="t">خلص الفصل</div>';
+  const i = calNow(), w = CAL[i] || null, n = isoDays(t, end[4]);
+  return '<small>' + (w ? 'الأسبوع ' + esc(w[0]) + ' · ' + esc(w[1]) : 'فصل الربيع 2027') + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم باقي على ' : '') + esc(end[2]) + '</div>' +
+    (w && w[2] ? '<div class="d">حدث الأسبوع: ' + w[2].split('\n').map(esc).join('، ') + '</div>' : '');
 }
 function renderVac() {
   const v = $('#vac'); if (!v) return;
