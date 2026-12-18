@@ -85,7 +85,7 @@ function renderHeader() {
   if (!mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
   const cnt = ty => posts.filter(p => p.type === ty).length;
   $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك'], [cnt('summary'), 'ملخص'], [cnt('file'), 'ملف'], [posts.filter(p => p.type === 'question' && !p.solved).length, 'سؤال مفتوح']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
-  const al = $('#adminLink'); if (al) al.hidden = !admin;
+  const al = $('#adminLink'); if (al) al.hidden = !admin; const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
   for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 
@@ -179,6 +179,7 @@ const empty = t => '<div class="empty">' + t + '</div>';
 const loadingOr = t => (!configured || ready) ? t : 'جاري التحميل…';
 
 function render() {
+  if (view === 'finals' && finalsOver()) { view = 'home'; chip = ''; if (location.hash === '#finals') history.replaceState(null, '', location.pathname + location.search); }
   try { const mc = JSON.stringify(myCodes()); if (localStorage.getItem('my-codes') !== mc) localStorage.setItem('my-codes', mc); } catch (e) { }
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
@@ -209,7 +210,7 @@ function render() {
     const allAn = posts.filter(p => p.type === 'announcement'), an = annAll ? allAn : allAn.slice(0, 3);
     const pin = '<article class="item pinned"><div class="meta"><span class="tag">📌 إعلان</span></div><h3>شرح مادة Web Development 1 صار متوفر للمشتركين</h3><div class="body">شرح مادة Web Development 1 صار الحين متوفر على الموقع للمشتركين. اللي حاب يسجل فيه يتواصل مع الرقم <b dir="ltr">7664 3143</b></div></article>';
     const annH = '<section class="ann"><div class="annhead"><h2>الإعلانات</h2>' + (admin ? '<button class="add" data-addann>أضف إعلان</button>' : '') + '</div><div class="grid">' + pin + an.map(card).join('') + '</div>' + (allAn.length > 3 ? '<button class="lnk" data-allann>' + (annAll ? 'أخفِ الإعلانات القديمة' : 'كل الإعلانات (' + allAn.length + ')') + '</button>' : '') + '</section>';
-    m.innerHTML = teaserHTML() + calAlertHTML(true) + annH + calCountHTML(true) + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    m.innerHTML = teaserHTML() + calAlertHTML(true) + annH + calCountHTML(true) + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + (finalsOver() ? '' : '<button class="lnk" data-go="finals">جدول الفاينل كامل</button>') + '</section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
 }
 
@@ -398,10 +399,14 @@ function calAlerts() {
   }
   return out.sort((a, b) => a[0] - b[0]);
 }
+// آخر يوم فاينل من جدول الفاينل نفسه: بعده تختفي صفحة الفاينل، ومن يومه يطلع العد التنازلي للفصل
+const finalsLast = () => TT.reduce((m, r) => r.d > m ? r.d : m, '');
+const finalsOver = () => { const l = finalsLast(); return !!l && musToday() > l; };
+const countOn = () => { const l = finalsLast(); return !!l && musToday() >= l; };
 let calT = null;
 function calCountHTML(withLink) {
   const left = CAL_START - Date.now();
-  if (left <= 0) return '';
+  if (left <= 0 || !countOn()) return '';
   if (!calT) calT = setInterval(() => { const el = $('#calcount'); if (!el) { clearInterval(calT); calT = null; return; } el.outerHTML = calCountHTML(el.dataset.link === '1'); }, 1000);
   const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), 'يوم'], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']];
   return '<section class="teaser cal" id="calcount" data-link="' + (withLink ? 1 : 0) + '"><span class="tpill">فصل الربيع 2027</span><div class="tbody"><h2>الفصل يبدأ <em>بعد…</em></h2>' +
@@ -983,7 +988,7 @@ addEventListener('hashchange', route);
   nav.addEventListener('click', e => { if (e.target.closest('a')) close(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
 })();
-$('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home') location.hash = 'finals'; else render(); });
+$('#q').addEventListener('input', e => { query = e.target.value.trim(); if (query && view === 'home' && !finalsOver()) location.hash = 'finals'; else render(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = b.dataset.chip; if (view === 'summaries' && chip[0] === '@') setDept(chip.slice(1)); render(); } });
 $('#main').addEventListener('click', e => { const b = e.target.closest('[data-dept]'); if (b) { setDept(b.dataset.dept); chip = '@' + b.dataset.dept; render(); } });
 frm.addEventListener('click', e => { const b = e.target.closest('[data-newpost]'); if (b) postForm(b.dataset.newpost); });
