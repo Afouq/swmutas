@@ -275,3 +275,13 @@ nav a[hidden]{display:none}
 .vcform{display:flex;gap:8px;align-items:flex-end}
 .vcform textarea{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px;resize:vertical}
 .vediting{display:grid;gap:8px}.vediting label{display:grid;gap:4px}.vediting input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px}
+/* academic calendar */
+.teaser.cal .caldet{list-style:none;margin:12px 0 8px;padding:0;display:grid;gap:4px;font-size:15px}
+.teaser.cal .ghost{color:#fff;border-color:rgba(255,255,255,.6);margin-top:6px}
+.calalert{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid #E86024;border-radius:16px;padding:12px 16px;margin:0 0 18px}
+.calalert h2{margin:0 0 6px;font-size:20px}
+.calalert ul{margin:6px 0;padding:0;list-style:none;display:grid;gap:6px}
+.calwk{margin:0}
+.caltable tr.now td{background:light-dark(#fff1e9,#3a2418);font-weight:600}
+.caltable tr.past td{opacity:.55}
+.caltable td{vertical-align:top}

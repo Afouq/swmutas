@@ -182,7 +182,7 @@ function render() {
   try { const mc = JSON.stringify(myCodes()); if (localStorage.getItem('my-codes') !== mc) localStorage.setItem('my-codes', mc); } catch (e) { }
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
-  const lbl = { home: 'اسأل سؤال', plan: '', videos: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص أو ملف', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  const lbl = { home: 'اسأل سؤال', plan: '', videos: '', calendar: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص أو ملف', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
   if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
@@ -195,6 +195,7 @@ function render() {
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
   else if (view === 'plan') m.innerHTML = planView();
   else if (view === 'rate') m.innerHTML = rateView();
+  else if (view === 'calendar') m.innerHTML = calView();
   else if (view === 'videos') { m.innerHTML = vidsView(); for (const [k, v] of kept) { const [a, b] = k.split('='), e = m.querySelector('[data-' + a + '="' + b + '"]'); if (e && e.value !== v && v) e.value = v; } }
   else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
@@ -208,7 +209,7 @@ function render() {
     const allAn = posts.filter(p => p.type === 'announcement'), an = annAll ? allAn : allAn.slice(0, 3);
     const pin = '<article class="item pinned"><div class="meta"><span class="tag">📌 إعلان</span></div><h3>شرح مادة Web Development 1 صار متوفر للمشتركين</h3><div class="body">شرح مادة Web Development 1 صار الحين متوفر على الموقع للمشتركين. اللي حاب يسجل فيه يتواصل مع الرقم <b dir="ltr">7664 3143</b></div></article>';
     const annH = '<section class="ann"><div class="annhead"><h2>الإعلانات</h2>' + (admin ? '<button class="add" data-addann>أضف إعلان</button>' : '') + '</div><div class="grid">' + pin + an.map(card).join('') + '</div>' + (allAn.length > 3 ? '<button class="lnk" data-allann>' + (annAll ? 'أخفِ الإعلانات القديمة' : 'كل الإعلانات (' + allAn.length + ')') + '</button>' : '') + '</section>';
-    m.innerHTML = teaserHTML() + annH + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
+    m.innerHTML = teaserHTML() + calAlertHTML(true) + annH + calCountHTML(true) + '<div class="cta"><div><b>جدول مذاكرة على حسب موادكم</b><span>اختاروا المواد ومستوى الفهم، والموقع يوزّع المحاضرات لين يوم الاختبار.</span></div><button class="add" data-go="plan">📅 إنشاء جدول مذاكرة</button></div>' + '<div class="cols"><section><h2>اختباراتي</h2>' + myList() + '<button class="lnk" data-go="finals">جدول الفاينل كامل</button></section><section><h2>أسئلة تنتظر إجابة</h2>' + (qs.length ? '<div class="grid">' + qs.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة مفتوحة.'))) + '<button class="lnk" data-go="questions">كل الأسئلة</button></section></div><h2>آخر الملخصات</h2>' + (ss.length ? '<div class="grid">' + ss.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات للحين.')));
   }
 }
 
@@ -356,6 +357,71 @@ function planView() {
   }).join('') + '</div>';
   if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
   return h + '</div></div>';
+}
+/* ---------- التقويم الأكاديمي لفصل ربيع 2027 (منقول من صورة التقويم كما هو) ---------- */
+// [الأسبوع, الفترة كما في التقويم, الحدث (كل سطر حدث), بداية, نهاية]. الحساب كله بتوقيت مسقط، ويتحدث كل يوم من تاريخ الجهاز.
+const CAL = [
+  ['التعريفي', '31 يناير – 4 فبراير 2027', 'الأسبوع التعريفي وتسجيل المواد', '2027-01-31', '2027-02-04'],
+  ['الأول', '7 فبراير – 11 فبراير 2027', 'بداية المحاضرات، آخر موعد للحذف والإضافة / تعديل (غير مكتمل): 11 فبراير 2027', '2027-02-07', '2027-02-11'],
+  ['الثاني', '14 فبراير – 18 فبراير 2027', 'اعتماد قوائم الخريجين لفصل الخريف 2026', '2027-02-14', '2027-02-18'],
+  ['الثالث', '21 فبراير – 25 فبراير 2027', '', '2027-02-21', '2027-02-25'],
+  ['الرابع', '28 فبراير – 4 مارس 2027', '', '2027-02-28', '2027-03-04'],
+  ['الخامس', '7 مارس – 11 مارس 2027', 'عيد الفطر المبارك', '2027-03-07', '2027-03-11'],
+  ['السادس', '14 مارس – 18 مارس 2027', 'البدء باستقبال طلبات الانتقال بين الفروع', '2027-03-14', '2027-03-18'],
+  ['السابع', '21 مارس – 25 مارس 2027', '', '2027-03-21', '2027-03-25'],
+  ['الثامن', '28 مارس – 1 أبريل 2027', 'آخر موعد للانسحاب من المقررات الدراسية بتقدير (W)', '2027-03-28', '2027-04-01'],
+  ['التاسع', '4 أبريل – 8 أبريل 2027', '', '2027-04-04', '2027-04-08'],
+  ['العاشر', '11 أبريل – 15 أبريل 2027', 'آخر موعد لتأجيل الدراسة من فصل الربيع 2027\nاعتماد نتائج التدريب', '2027-04-11', '2027-04-15'],
+  ['الحادي عشر', '18 أبريل – 22 أبريل 2027', '', '2027-04-18', '2027-04-22'],
+  ['الثاني عشر', '25 أبريل – 29 أبريل 2027', '', '2027-04-25', '2027-04-29'],
+  ['الثالث عشر', '2 مايو – 6 مايو 2027', '', '2027-05-02', '2027-05-06'],
+  ['الرابع عشر', '9 مايو – 13 مايو 2027', '', '2027-05-09', '2027-05-13'],
+  ['الخامس عشر', '16 مايو – 20 مايو 2027', 'نهاية الدراسة بفصل الربيع 2027\nعيد الأضحى المبارك', '2027-05-16', '2027-05-20'],
+  ['السادس عشر', '23 مايو – 27 مايو 2027', 'بداية الامتحانات النهائية للبرنامج التأسيسي والبرامج الأكاديمية', '2027-05-23', '2027-05-27'],
+  ['السابع عشر', '30 مايو – 3 يونيو 2027', '', '2027-05-30', '2027-06-03'],
+  ['الثامن عشر', '6 يونيو – 10 يونيو 2027', 'نهاية فترة الامتحانات النهائية', '2027-06-06', '2027-06-10']
+];
+const CAL_START = Date.UTC(2027, 0, 30, 20, 0, 0); // 31 يناير 2027، 12 الليل بتوقيت مسقط
+const musToday = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
+const isoDays = (a, b) => Math.round((Date.UTC(...b.split('-').map((x, i) => i === 1 ? x - 1 : +x)) - Date.UTC(...a.split('-').map((x, i) => i === 1 ? x - 1 : +x))) / 864e5);
+const isoAdd = (a, n) => { const [y, m, d] = a.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+// الأسبوع الدراسي من الأحد (أول يوم في الفترة) للسبت اللي بعده.
+const calWeekStart = r => r[3];
+const calNow = () => { const t = musToday(); return CAL.findIndex(r => { const s = calWeekStart(r); return t >= s && t <= isoAdd(s, 6); }); };
+function calAlerts() {
+  const t = musToday(), out = [];
+  for (const r of CAL) {
+    if (!r[2]) continue;
+    const toS = isoDays(t, r[3]), toE = isoDays(t, r[4]);
+    const w = toS <= 0 && toE >= 0 ? (toE === 0 ? 'هذا الأسبوع (اليوم آخر يوم)' : 'هذا الأسبوع، لين ' + r[1].split('–').pop().trim()) : toS > 0 && toS <= 7 ? inDays(toS) : '';
+    if (w) for (const ev of r[2].split('\n')) out.push([Math.max(toS, 0), ev, w]);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}
+let calT = null;
+function calCountHTML(withLink) {
+  const left = CAL_START - Date.now();
+  if (left <= 0) return '';
+  if (!calT) calT = setInterval(() => { const el = $('#calcount'); if (!el) { clearInterval(calT); calT = null; return; } el.outerHTML = calCountHTML(el.dataset.link === '1'); }, 1000);
+  const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), 'يوم'], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']];
+  return '<section class="teaser cal" id="calcount" data-link="' + (withLink ? 1 : 0) + '"><span class="tpill">فصل الربيع 2027</span><div class="tbody"><h2>الفصل يبدأ <em>بعد…</em></h2>' +
+    '<div class="tcount" role="timer" aria-label="الوقت الباقي لبداية الفصل">' + u.map(x => '<div><b>' + pad(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' +
+    '<ul class="caldet"><li><b>الأسبوع التعريفي وتسجيل المواد:</b> 31 يناير – 4 فبراير 2027</li><li><b>بداية المحاضرات:</b> 7 فبراير 2027</li><li><b>آخر موعد للحذف والإضافة:</b> 11 فبراير 2027</li></ul>' +
+    (withLink ? '<button class="ghost" data-go="calendar">التقويم الأكاديمي كامل</button>' : '') + '</div></section>';
+}
+function calAlertHTML(withLink) {
+  const a = calAlerts(), i = calNow(), t = musToday(), started = t >= CAL[0][3], ended = t > CAL[CAL.length - 1][4];
+  if (ended || (!a.length && !(started && i >= 0))) return '';
+  return '<section class="calalert"><h2>🔔 تنبيهات التقويم</h2>' + (started && i >= 0 ? '<p class="calwk">الحين: <b>الأسبوع ' + esc(CAL[i][0]) + '</b> (' + esc(CAL[i][1]) + ')</p>' : '') +
+    (a.length ? '<ul>' + a.map(([, ev, w]) => '<li><span class="tag">' + esc(w) + '</span> ' + esc(ev) + '</li>').join('') + '</ul>' : '') +
+    (withLink ? '<button class="lnk" data-go="calendar">التقويم الأكاديمي كامل</button>' : '') + '</section>';
+}
+function calView() {
+  const i = calNow(), t = musToday();
+  return '<h2>التقويم الأكاديمي: فصل الربيع 2027</h2>' + calCountHTML(false) + calAlertHTML(false) +
+    '<div class="adtable caltable"><table><thead><tr><th>الأسبوع</th><th>الفترة</th><th>الحدث</th></tr></thead><tbody>' +
+    CAL.map((r, k) => '<tr class="' + (k === i ? 'now' : t > isoAdd(calWeekStart(r), 6) ? 'past' : '') + '"><td><b>' + esc(r[0]) + '</b>' + (k === i ? ' <span class="tag">الأسبوع الحالي</span>' : '') + '</td><td>' + esc(r[1]) + '</td><td>' + (r[2] ? r[2].split('\n').map(esc).join('<br>') : '—') + '</td></tr>').join('') +
+    '</tbody></table></div>';
 }
 /* ---------- teaser: إعلان مع عد تنازلي في الرئيسية ---------- */
 // الخميس 17 ديسمبر 2026 الساعة 8:00 الصبح بتوقيت مسقط (04:00 UTC). بعد الموعد يتغير البانر ليوم كامل وبعدها يختفي.
@@ -899,7 +965,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); vidMsg = ''; view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = (view === 'summaries' || view === 'finals') && homeDept() ? '@' + homeDept() : ''; render(); }
+function route() { const h = location.hash.slice(1); vidMsg = ''; view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'calendar', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = (view === 'summaries' || view === 'finals') && homeDept() ? '@' + homeDept() : ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
