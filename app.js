@@ -182,7 +182,7 @@ function render() {
   try { const mc = JSON.stringify(myCodes()); if (localStorage.getItem('my-codes') !== mc) localStorage.setItem('my-codes', mc); } catch (e) { }
   renderWho(); renderHeader(); renderChips();
   const ab = $('#addBtn');
-  const lbl = { home: 'اسأل سؤال', plan: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص أو ملف', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
+  const lbl = { home: 'اسأل سؤال', plan: '', videos: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص أو ملف', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
   if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
@@ -193,6 +193,7 @@ function render() {
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
   else if (view === 'plan') m.innerHTML = planView();
   else if (view === 'rate') m.innerHTML = rateView();
+  else if (view === 'videos') m.innerHTML = vidsView();
   else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries' && chip[0] !== '@') m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اختاروا تخصصكم، وتطلع لكم ملخصاته وملفاته مع المتطلبات الجامعية والمساندة.</p><div class="deptpick">' + deptOrder().map(([k, n]) => '<button class="add" data-dept="' + k + '">' + esc(k === 'it' || k === 'fnd' ? 'قسم ' + n : n) + '</button>').join('') + '</div>';
@@ -544,6 +545,7 @@ async function loadUsers() {
 function adminView() {
   let h = '<h2>لوحة المشرفين</h2>';
   if (!me || !admin) return h + empty('هذي الصفحة للمشرفين بس.');
+  h += '<p class="meta">فيديوهات المشتركين وإيميلاتهم تتعدّل من صفحة <a class="lnk" href="#videos">دخول المشتركين</a>.</p>';
   h += '<div class="adm"><div class="ract"><button class="add" data-users>تحديث</button>' + (usersBusy ? ' <span class="meta">جاري التحميل…</span>' : '') + '</div>';
   if (usersErr) return h + '<div class="note">ما قدرنا نقرأ الحسابات. تأكدوا إن قواعد Firestore الجديدة منشورة.</div></div>';
   if (!users) return h + '</div>';
@@ -557,6 +559,122 @@ function adminView() {
   h += '<section><h3>أحدث الحسابات</h3><div class="adtable"><table><thead><tr><th>اسم المستخدم</th><th>التخصص</th><th>المستوى</th><th>سجّل في</th></tr></thead><tbody>' +
     l.map(u => '<tr><td>' + esc(u.username || '-') + '</td><td>' + esc(u.major || '-') + '</td><td>' + esc(u.level || '-') + '</td><td>' + (u.created ? esc(new Date(u.created).toLocaleDateString('ar-OM-u-nu-latn', { day: 'numeric', month: 'short', year: new Date(u.created).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })) : '-') + '</td></tr>').join('') +
     '</tbody></table></div>' + (users.length > 100 ? '<p class="meta">يظهر أحدث 100 حساب.</p>' : '') + '<p class="meta">الحسابات اللي سجلت بـ Google وما كمّلت اسم المستخدم ما تنحسب هنا. القائمة الكاملة في Firebase، Authentication ثم Users.</p></section></div>';
+  return h;
+}
+/* ---------- locked explanation videos ---------- */
+// الفيديوهات نفسها في Google Drive. هنا بس قائمتها، وتنقرى للإيميلات اللي يضيفها المشرفين.
+let vids = null, vidErr = '', vidEmails = null, vidOpen = null, vidMsg = '', vidUnsub = null, vidMailUnsub = null, vidGen = 0;
+const VID_RE = /^[A-Za-z0-9_-]{10,100}$/;
+const vidId = s => { const m = String(s).match(/\/file\/d\/([A-Za-z0-9_-]{10,100})/) || String(s).match(/[?&]id=([A-Za-z0-9_-]{10,100})/); return m ? m[1] : ''; };
+const myMail = () => (me && me.email || '').toLowerCase();
+function vidStop() { if (vidUnsub) { vidUnsub(); vidUnsub = null; } if (vidMailUnsub) { vidMailUnsub(); vidMailUnsub = null; } vids = null; vidEmails = null; vidErr = ''; vidOpen = null; }
+function vidStart() {
+  const my = ++vidGen; vidStop();
+  if (!fb || !me) return;
+  vidUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'videos'), fb.orderBy('order')), s => { if (my !== vidGen) return; vids = s.docs.map(x => ({ ...x.data(), id: x.id })); vidErr = ''; if (view === 'videos') render(); },
+    () => { if (my !== vidGen) return; vids = null; vidErr = 'locked'; if (view === 'videos') render(); });
+  if (admin) vidMailUnsub = fb.onSnapshot(fb.collection(fb.db, 'vidAccess'), s => { if (my !== vidGen) return; vidEmails = s.docs.map(x => ({ email: x.id, at: +x.data().at || 0 })).sort((a, b) => b.at - a.at); if (view === 'videos') render(); }, () => { if (my !== vidGen) return; vidEmails = []; });
+}
+// يقرأ الروابط الملصوقة: سطر بدون رابط = عنوان للروابط اللي بعده، والرابط بدون عنوان ياخذ آخر عنوان.
+function parseVids(txt) {
+  const out = []; let title = '';
+  for (const raw of String(txt).split(/\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const urls = line.match(/https?:\/\/\S+/g) || [];
+    const rest = line.replace(/https?:\/\/\S+/g, '').trim();
+    if (rest) title = (/^\d/.test(rest) ? 'شابتر ' + rest : rest).replace(/^شابتر(\d)/, 'شابتر $1');
+    for (const u of urls) { const id = vidId(u); if (id && !out.some(v => v.id === id)) out.push({ id, title }); }
+  }
+  const cnt = {}; for (const v of out) cnt[v.title] = (cnt[v.title] || 0) + 1;
+  const seen = {};
+  return out.map((v, i) => ({ id: v.id, title: (v.title ? v.title + (cnt[v.title] > 1 ? ' (' + (seen[v.title] = (seen[v.title] || 0) + 1) + ')' : '') : 'فيديو ' + (i + 1)).slice(0, 150) }));
+}
+async function addVids() {
+  const ta = $('[data-vpaste]'), co = $('[data-vcourse]');
+  const l = parseVids(ta ? ta.value : ''), course = (co ? co.value : '').trim().slice(0, 80);
+  if (!l.length) { vidMsg = 'ما لقينا روابط Google Drive في النص. الرابط يكون مثل drive.google.com/file/d/…'; render(); return; }
+  const have = new Set((vids || []).map(v => v.id)), add = l.filter(v => !have.has(v.id));
+  let o = Math.max(0, ...(vids || []).map(v => +v.order || 0));
+  try {
+    const b = fb.writeBatch(fb.db);
+    for (const v of add) b.set(fb.doc(fb.db, 'videos', v.id), { title: v.title, course, driveId: v.id, order: ++o, at: Date.now() });
+    await b.commit();
+    vidMsg = 'انضاف ' + add.length + ' فيديو' + (l.length > add.length ? '، و' + (l.length - add.length) + ' كانوا موجودين من قبل' : '') + '.';
+    if (ta) ta.value = '';
+  } catch (e) { vidMsg = 'ما انحفظت الفيديوهات. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
+  render();
+}
+async function vidSave(id) {
+  const v = (vids || []).find(x => x.id === id); if (!v) return;
+  const t = $('[data-vt="' + id + '"]'), c = $('[data-vc="' + id + '"]');
+  const title = (t ? t.value : v.title).trim().slice(0, 150), course = (c ? c.value : v.course || '').trim().slice(0, 80);
+  if (!title) { vidMsg = 'العنوان ما يكون فاضي.'; render(); return; }
+  try { await fb.updateDoc(fb.doc(fb.db, 'videos', id), { title, course }); vidMsg = 'انحفظ التعديل.'; } catch (e) { vidMsg = 'ما انحفظ التعديل.'; }
+  render();
+}
+async function vidMove(id, dir) {
+  const l = vids || [], i = l.findIndex(x => x.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= l.length) return;
+  try { const b = fb.writeBatch(fb.db); b.update(fb.doc(fb.db, 'videos', l[i].id), { order: +l[j].order || 0 }); b.update(fb.doc(fb.db, 'videos', l[j].id), { order: +l[i].order || 0 }); await b.commit(); } catch (e) { vidMsg = 'ما قدرنا نغيّر الترتيب.'; render(); }
+}
+async function vidDel(id) {
+  if (!confirm('متأكدين تبون تشيلون هذا الفيديو من الموقع؟ الفيديو نفسه يظل في Drive.')) return;
+  try { await fb.deleteDoc(fb.doc(fb.db, 'videos', id)); } catch (e) { vidMsg = 'ما قدرنا نحذفه.'; render(); }
+}
+async function mailAdd() {
+  const f = $('[data-vmail]'); const l = String(f ? f.value : '').toLowerCase().split(/[\s,،;]+/).map(x => x.trim()).filter(Boolean);
+  const ok = l.filter(x => /^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(x)), bad = l.filter(x => !ok.includes(x));
+  if (!ok.length) { vidMsg = bad.length ? 'الإيميل مو صحيح: ' + bad.join('، ') : 'اكتبوا إيميل.'; render(); return; }
+  try { const b = fb.writeBatch(fb.db); for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها مو صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; }
+  catch (e) { vidMsg = 'ما انضاف الإيميل. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
+  render();
+}
+async function mailDel(m) {
+  if (!confirm('تشيلون ' + m + ' من قائمة الفيديوهات؟')) return;
+  try { await fb.deleteDoc(fb.doc(fb.db, 'vidAccess', m)); } catch (e) { vidMsg = 'ما قدرنا نشيله.'; render(); }
+}
+async function vidRecheck() {
+  if (!me) return;
+  try { await me.reload(); await me.getIdToken(true); } catch (e) { }
+  vidMsg = ''; vidStart(); render();
+}
+async function vidVerify() {
+  if (!me) return;
+  try { await fb.sendEmailVerification(me); vidMsg = 'أرسلنا رابط التأكيد إلى ' + me.email + '. افتحوه، وبعدين ارجعوا هنا واضغطوا «أكدت إيميلي».'; }
+  catch (e) { vidMsg = (e && e.code) === 'auth/too-many-requests' ? 'أرسلنا الرابط قبل شوي. انتظروا دقايق وشوفوا بريدكم (وحتى الـ Spam).' : 'ما قدرنا نرسل رابط التأكيد. جرّبوا بعد شوي.'; }
+  render();
+}
+function vidsView() {
+  let h = '<h2>دخول المشتركين 🔒</h2><p class="meta">فيديوهات الشرح للمشتركين.</p>';
+  const msg = vidMsg ? '<div class="note">' + esc(vidMsg) + '</div>' : '';
+  if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
+  if (!me) return h + '<p class="meta">هذا القسم للمشتركين بس، ويفتح للإيميلات اللي ضافها المشرفين.</p><div class="vlock"><p>سجّلوا دخول بنفس الإيميل اللي انضاف لكم.</p><button class="add" data-signin>تسجيل الدخول</button></div>';
+  let body = '';
+  if (vids === null && !vidErr) body = '<p class="meta">جاري التحميل…</p>';
+  else if (vidErr && !me.emailVerified && !admin) body = '<div class="vlock"><p>لازم تأكدون إيميلكم <b dir="ltr">' + esc(me.email || '') + '</b> قبل ما تفتح الفيديوهات.</p><div class="ract"><button class="add" data-vverify>أرسلوا لي رابط التأكيد</button> <button class="ghost" data-vcheck>أكدت إيميلي</button></div></div>';
+  else if (vidErr) body = '<div class="vlock"><p>الفيديوهات مقفلة لحسابكم. إذا تبون تشوفونها، اطلبوا من المشرفين يضيفون إيميلكم:</p><p><b dir="ltr">' + esc(me.email || '') + '</b></p><button class="ghost" data-vcheck>تحديث</button></div>';
+  else if (!vids.length) body = empty(admin ? 'ما في فيديوهات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات للحين.');
+  else {
+    const groups = {}; for (const v of vids) (groups[v.course || ''] = groups[v.course || ''] || []).push(v);
+    body = '<p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
+      const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
+      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span><button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + (id ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
+        (vidOpen === v.id && id ? '<div class="vframe"><iframe src="https://drive.google.com/file/d/' + id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + '</div>';
+    }).join('') + '</div>').join('');
+  }
+  h += msg + body;
+  if (admin) {
+    const cs = [...new Set(TT.map(r => r.n).filter(Boolean))].sort();
+    h += '<section class="vadm"><h3>إدارة الفيديوهات (للمشرفين بس)</h3>' +
+      '<p class="meta">الصقوا روابط Google Drive، وكل سطر بدون رابط يصير عنوان للروابط اللي بعده. بعدين تقدرون تعدّلون العناوين.</p>' +
+      '<textarea data-vpaste rows="6" dir="auto" placeholder="شابتر 2&#10;https://drive.google.com/file/d/…/view"></textarea>' +
+      '<label>المادة (اختياري)<input data-vcourse list="vcourses" maxlength="80" placeholder="اسم المادة"></label><datalist id="vcourses">' + cs.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist>' +
+      '<div class="ract"><button class="add" data-vadd>أضف الفيديوهات</button></div>';
+    if (vids && vids.length) h += '<div class="vedit">' + vids.map((v, i) => '<div class="vrow"><input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150" aria-label="العنوان"><input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80" placeholder="المادة" aria-label="المادة"><span><button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button><button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button><button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></span></div>').join('') + '</div>';
+    h += '<h3>الإيميلات اللي تفتح لها الفيديوهات</h3><p class="meta">لازم تكون نفس الإيميلات اللي يدخلون فيها الموقع، ونفسها اللي تشاركون معها الفيديوهات في Drive. تقدرون تكتبون أكثر من إيميل بينهم فاصلة.</p>' +
+      '<div class="vmailadd"><input data-vmail dir="ltr" placeholder="name@gmail.com"><button class="add" data-vmailadd>أضف</button></div>' +
+      (vidEmails === null ? '<p class="meta">جاري التحميل…</p>' : vidEmails.length ? '<ul class="vmails">' + vidEmails.map(x => '<li><span dir="ltr">' + esc(x.email) + '</span> <button class="lnk" data-vmaildel="' + esc(x.email) + '">شيل</button></li>').join('') + '</ul>' : '<p class="meta">ما في إيميلات للحين.</p>') + '</section>';
+  }
   return h;
 }
 /* ---------- rate the site ---------- */
@@ -743,7 +861,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = (view === 'summaries' || view === 'finals') && homeDept() ? '@' + homeDept() : ''; render(); }
+function route() { const h = location.hash.slice(1); vidMsg = ''; view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = (view === 'summaries' || view === 'finals') && homeDept() ? '@' + homeDept() : ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -786,6 +904,16 @@ $('#main').addEventListener('click', async e => {
   if ('planpdf' in d) { printPlan(); return; }
   if (d.star) { rateDraft = { ...(rateDraft || { comment: '' }), stars: +d.star }; rateMsg = ''; render(); return; }
   if ('rsave' in d) { saveRating(); return; }
+  if ('vadd' in d) { addVids(); return; }
+  if (d.vsave) { vidSave(d.vsave); return; }
+  if (d.vdel) { vidDel(d.vdel); return; }
+  if (d.vup) { vidMove(d.vup, -1); return; }
+  if (d.vdown) { vidMove(d.vdown, 1); return; }
+  if ('vmailadd' in d) { mailAdd(); return; }
+  if (d.vmaildel) { mailDel(d.vmaildel); return; }
+  if ('vverify' in d) { vidVerify(); return; }
+  if ('vcheck' in d) { vidRecheck(); return; }
+  if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
   if ('users' in d) { loadUsers(); render(); return; }
   if ('rdel' in d) { delRating(); return; }
   if ('signin' in d) { authForm('in'); return; }
@@ -830,13 +958,15 @@ if (configured) {
       if (unsubNote) { unsubNote(); unsubNote = null; }
       if (unsubNotes) { unsubNotes(); unsubNotes = null; }
       myNote = null; notes = []; rateDraft = null; rateMsg = ''; users = null; usersErr = false;
+      vidGen++; vidStop();
       if (u) {
         unsubAdmin = fb.onSnapshot(fb.doc(fb.db, 'admins', u.uid), s => {
-          if (my !== gen) return; admin = s.exists();
+          if (my !== gen) return; const wasAdmin = admin; admin = s.exists();
+          if (admin !== wasAdmin || (!vidUnsub && !vidErr)) vidStart();
           if (admin && !unsubNotes) unsubNotes = fb.onSnapshot(fb.query(fb.collection(fb.db, 'ratingNotes'), fb.orderBy('at', 'desc'), fb.limit(300)), q => { if (my !== gen) return; notes = q.docs.map(x => ({ ...x.data(), id: x.id })); if (view === 'rate') render(); }, () => { });
           if (!admin && unsubNotes) { unsubNotes(); unsubNotes = null; notes = []; }
           render();
-        }, () => { if (my !== gen) return; admin = false; render(); });
+        }, () => { if (my !== gen) return; admin = false; vidStart(); render(); });
         unsubNote = fb.onSnapshot(fb.doc(fb.db, 'ratingNotes', u.uid), s => { if (my !== gen) return; myNote = s.exists() ? s.data() : null; if (rateDraft && !rateDraft.comment && myNote) rateDraft.comment = myNote.comment || ''; if (view === 'rate') render(); }, () => { });
         unsubMe = fb.onSnapshot(fb.doc(fb.db, 'users', u.uid), async s => {
           if (my !== gen) return;

@@ -119,6 +119,30 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
+    // Locked explanation videos: only admins and the emails they add (verified) can read the list.
+    // The videos themselves stay in Google Drive, shared with the same emails.
+    function myMail() { return request.auth.token.get('email', '').lower(); }
+    function verified() { return signedIn() && request.auth.token.get('email_verified', false) == true && myMail().size() > 0; }
+    function vidAllowed() { return isAdmin() || (verified() && exists(/databases/$(database)/documents/vidAccess/$(myMail()))); }
+    match /vidAccess/{email} {
+      allow read: if isAdmin() || (verified() && myMail() == email);
+      allow create, update: if isAdmin() && email == email.lower() && email.matches('^[^@ /]+@[^@ /]+[.][^@ /]+$')
+        && request.resource.data.keys().hasOnly(['at', 'by'])
+        && request.resource.data.at is number && request.resource.data.by == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+    match /videos/{id} {
+      function validVid(d) {
+        return d.keys().hasOnly(['title', 'course', 'driveId', 'order', 'at'])
+          && str(d.title, 150) && d.title.size() > 0 && str(d.course, 80)
+          && d.driveId == id && id.matches('^[A-Za-z0-9_-]{10,100}$')
+          && d.order is int && d.at is number;
+      }
+      allow read: if vidAllowed();
+      allow create, update: if isAdmin() && validVid(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
