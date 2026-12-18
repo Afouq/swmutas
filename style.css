@@ -274,3 +274,4 @@ nav a[hidden]{display:none}
 .vcact{display:flex;gap:10px}
 .vcform{display:flex;gap:8px;align-items:flex-end}
 .vcform textarea{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px;resize:vertical}
+.vediting{display:grid;gap:8px}.vediting label{display:grid;gap:4px}.vediting input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px}
