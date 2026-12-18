@@ -143,6 +143,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Questions and discussions under each subscriber video: same people who can see the videos.
+    match /vidComments/{id} {
+      allow read: if vidAllowed();
+      allow create: if vidAllowed()
+        && request.resource.data.keys().hasOnly(['vid', 'body', 'by', 'byName', 'at', 'parent'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.vid is string && exists(/databases/$(database)/documents/videos/$(request.resource.data.vid))
+        && str(request.resource.data.body, 2000) && request.resource.data.body.size() > 0
+        && str(request.resource.data.byName, 30) && request.resource.data.at is number
+        && (!('parent' in request.resource.data) || str(request.resource.data.parent, 40));
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.by == request.auth.uid || isAdmin());
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;

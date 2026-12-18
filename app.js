@@ -563,15 +563,17 @@ function adminView() {
 }
 /* ---------- locked explanation videos ---------- */
 // الفيديوهات نفسها في Google Drive. هنا بس قائمتها، وتنقرى للإيميلات اللي يضيفها المشرفين.
+let vcoms = [], vcomOpen = new Set(), vcomReply = null, vcomUnsub = null;
 let vids = null, vidErr = '', vidEmails = null, vidOpen = null, vidMsg = '', vidUnsub = null, vidMailUnsub = null, vidGen = 0;
 const VID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 const vidId = s => { const m = String(s).match(/\/file\/d\/([A-Za-z0-9_-]{10,100})/) || String(s).match(/[?&]id=([A-Za-z0-9_-]{10,100})/); return m ? m[1] : ''; };
 const myMail = () => (me && me.email || '').toLowerCase();
-function vidStop() { if (vidUnsub) { vidUnsub(); vidUnsub = null; } if (vidMailUnsub) { vidMailUnsub(); vidMailUnsub = null; } vids = null; vidEmails = null; vidErr = ''; vidOpen = null; }
+function vidStop() { if (vcomUnsub) { vcomUnsub(); vcomUnsub = null; } vcoms = []; if (vidUnsub) { vidUnsub(); vidUnsub = null; } if (vidMailUnsub) { vidMailUnsub(); vidMailUnsub = null; } vids = null; vidEmails = null; vidErr = ''; vidOpen = null; }
 function vidStart() {
   const my = ++vidGen; vidStop();
   if (!fb || !me) return;
-  vidUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'videos'), fb.orderBy('order')), s => { if (my !== vidGen) return; vids = s.docs.map(x => ({ ...x.data(), id: x.id })); vidErr = ''; if (view === 'videos') render(); },
+  vidUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'videos'), fb.orderBy('order')), s => { if (my !== vidGen) return; vids = s.docs.map(x => ({ ...x.data(), id: x.id })); vidErr = '';
+      if (!vcomUnsub) vcomUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'vidComments'), fb.orderBy('at'), fb.limit(2000)), q => { if (my !== vidGen) return; vcoms = q.docs.map(x => ({ ...x.data(), id: x.id })); if (view === 'videos') vidRender(); }, () => { }); if (view === 'videos') render(); },
     () => { if (my !== vidGen) return; vids = null; vidErr = 'locked'; if (view === 'videos') render(); });
   if (admin) vidMailUnsub = fb.onSnapshot(fb.collection(fb.db, 'vidAccess'), s => { if (my !== vidGen) return; vidEmails = s.docs.map(x => ({ email: x.id, at: +x.data().at || 0 })).sort((a, b) => b.at - a.at); if (view === 'videos') render(); }, () => { if (my !== vidGen) return; vidEmails = []; });
 }
@@ -645,6 +647,37 @@ async function vidVerify() {
   catch (e) { vidMsg = (e && e.code) === 'auth/too-many-requests' ? 'أرسلنا الرابط قبل شوي. انتظروا دقايق وشوفوا بريدكم (وحتى الـ Spam).' : 'ما قدرنا نرسل رابط التأكيد. جرّبوا بعد شوي.'; }
   render();
 }
+// يحفظ مكان الصفحة والكتابة اللي في المربعات لما تتحدث القائمة
+function vidRender() {
+  const y = scrollY, keep = {}; document.querySelectorAll('[data-vcbody]').forEach(t => { if (t.value) keep[t.dataset.vcbody] = t.value; });
+  const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.vcbody : null;
+  render(); for (const k in keep) { const t = document.querySelector('[data-vcbody="' + k + '"]'); if (t) t.value = keep[k]; }
+  if (f) { const t = document.querySelector('[data-vcbody="' + f + '"]'); if (t) t.focus(); } scrollTo(0, y);
+}
+async function vcomSend(key) {
+  const t = document.querySelector('[data-vcbody="' + key + '"]'); const body = (t ? t.value : '').trim().slice(0, 2000);
+  if (!body || !fb || !me) return;
+  const [vid, parent] = key.split('|');
+  const d = { vid, body, by: me.uid, byName: (account?.username || me.displayName || 'طالب').slice(0, 30), at: Date.now() };
+  if (parent) d.parent = parent;
+  try { await fb.addDoc(fb.collection(fb.db, 'vidComments'), d); if (t) t.value = ''; vcomReply = null; vidMsg = ''; }
+  catch (e) { vidMsg = 'ما انرسل. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
+  vidRender();
+}
+async function vcomDel(id) {
+  if (!confirm('تحذفون هذا التعليق؟')) return;
+  try { const b = fb.writeBatch(fb.db); b.delete(fb.doc(fb.db, 'vidComments', id)); for (const r of vcoms.filter(x => x.parent === id && (admin || x.by === me.uid))) b.delete(fb.doc(fb.db, 'vidComments', r.id)); await b.commit(); } catch (e) { vidMsg = 'ما قدرنا نحذفه.'; vidRender(); }
+}
+function vcomBox(v) {
+  const l = vcoms.filter(c => c.vid === v.id), top = l.filter(c => !c.parent), n = l.length;
+  const head = '<button class="vcomtg" data-vcom="' + esc(v.id) + '" aria-expanded="' + vcomOpen.has(v.id) + '">💬 الاستفسارات والنقاشات' + (n ? ' (' + n + ')' : '') + '</button>';
+  if (!vcomOpen.has(v.id)) return head;
+  const one = (c, reply) => '<div class="vcom' + (reply ? ' vrep' : '') + '"><div class="meta"><b>' + esc(c.byName || 'طالب') + '</b> · ' + esc(ago(c.at)) + '</div><p>' + esc(c.body) + '</p>' +
+    '<div class="vcact">' + (reply ? '' : '<button class="lnk" data-vcrep="' + esc(c.id) + '">ردّ</button>') + (me && (c.by === me.uid || admin) ? ' <button class="lnk" data-vcdel="' + esc(c.id) + '">حذف</button>' : '') + '</div></div>';
+  const form = (key, ph) => '<div class="vcform"><textarea data-vcbody="' + esc(key) + '" rows="2" maxlength="2000" dir="auto" placeholder="' + ph + '"></textarea><button class="add" data-vcsend="' + esc(key) + '">إرسال</button></div>';
+  return head + '<div class="vcoms">' + (top.length ? top.map(c => one(c) + l.filter(r => r.parent === c.id).map(r => one(r, true)).join('') + (vcomReply === c.id ? '<div class="vrep">' + form(v.id + '|' + c.id, 'اكتبوا ردكم…') + '</div>' : '')).join('') : '<p class="meta">ما في استفسارات للحين. كونوا أول من يسأل عن هذا الدرس.</p>') +
+    form(v.id, 'اكتبوا استفساركم أو تعليقكم على هذا الدرس…') + '</div>';
+}
 function vidsView() {
   let h = '<h2>دخول المشتركين 🔒</h2><p class="meta">فيديوهات الشرح للمشتركين.</p>';
   const msg = vidMsg ? '<div class="note">' + esc(vidMsg) + '</div>' : '';
@@ -661,7 +694,7 @@ function vidsView() {
     body = '<p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
       return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span><button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + (id ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
-        (vidOpen === v.id && id ? '<div class="vframe"><iframe src="https://drive.google.com/file/d/' + id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + '</div>';
+        (vidOpen === v.id && id ? '<div class="vframe"><iframe src="https://drive.google.com/file/d/' + id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
     }).join('') + '</div>').join('');
   }
   h += msg + body;
@@ -915,6 +948,10 @@ $('#main').addEventListener('click', async e => {
   if (d.vmaildel) { mailDel(d.vmaildel); return; }
   if ('vverify' in d) { vidVerify(); return; }
   if ('vcheck' in d) { vidRecheck(); return; }
+  if (d.vcom) { vcomOpen.has(d.vcom) ? vcomOpen.delete(d.vcom) : vcomOpen.add(d.vcom); vidRender(); return; }
+  if (d.vcrep) { vcomReply = vcomReply === d.vcrep ? null : d.vcrep; vidRender(); const t = document.querySelector('[data-vcbody$="|' + d.vcrep + '"]'); if (t) t.focus(); return; }
+  if (d.vcsend) { vcomSend(d.vcsend); return; }
+  if (d.vcdel) { vcomDel(d.vcdel); return; }
   if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
   if ('users' in d) { loadUsers(); render(); return; }
   if ('rdel' in d) { delRating(); return; }
