@@ -742,13 +742,14 @@ function parseVids(txt) {
 }
 async function addVids() {
   const ta = $('[data-vpaste]'), co = $('[data-vcourse]');
+  const kd = $('[data-vkind]'), asFile = !!kd && kd.value === 'file';
   const l = parseVids(ta ? ta.value : ''), course = (co ? co.value : '').trim().slice(0, 80);
   if (!l.length) { vidMsg = 'ما لقينا روابط Google Drive في النص. الرابط يكون مثل drive.google.com/file/d/…'; render(); return; }
   const have = new Set((vids || []).map(v => v.id)), add = l.filter(v => !have.has(v.id));
   let o = Math.max(0, ...(vids || []).map(v => +v.order || 0));
   try {
     const b = fb.writeBatch(fb.db);
-    for (const v of add) b.set(fb.doc(fb.db, 'videos', v.id), { title: v.title, course, driveId: v.id, order: ++o, at: Date.now() });
+    for (const v of add) b.set(fb.doc(fb.db, 'videos', v.id), { title: v.title, course, driveId: v.id, order: ++o, at: Date.now(), ...(asFile ? { kind: 'file' } : {}) });
     await b.commit();
     vidMsg = 'انضاف ' + add.length + ' فيديو' + (l.length > add.length ? '، و' + (l.length - add.length) + ' كانوا موجودين من قبل' : '') + '.';
     if (ta) ta.value = '';
@@ -837,15 +838,18 @@ function vidsView() {
   else if (vidErr && !me.emailVerified && !admin) body = '<div class="vlock"><p>لازم تأكدون إيميلكم <b dir="ltr">' + esc(me.email || '') + '</b> قبل ما تفتح الفيديوهات.</p><div class="ract"><button class="add" data-vverify>أرسلوا لي رابط التأكيد</button> <button class="ghost" data-vcheck>أكدت إيميلي</button></div></div>';
   else if (vidErr && admin) body = '<div class="vlock"><p>ما قدرنا نحمّل الفيديوهات. إذا نشرتوا قواعد Firestore الجديدة للتو، حدّثوا الصفحة.</p><button class="ghost" data-vcheck>تحديث</button></div>';
   else if (vidErr) body = '<div class="vlock"><p>الفيديوهات مقفلة لحسابكم. إذا تبون تشوفونها، اطلبوا من المشرفين يضيفون إيميلكم:</p><p><b dir="ltr">' + esc(me.email || '') + '</b></p><button class="ghost" data-vcheck>تحديث</button></div>';
-  else if (!vids.length) body = empty(admin ? 'ما في فيديوهات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات للحين.');
+  else if (!vids.length) body = empty(admin ? 'ما في فيديوهات أو ملفات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات أو ملفات للحين.');
   else {
-    const groups = {}; for (const v of vids) (groups[v.course || ''] = groups[v.course || ''] || []).push(v);
-    body = '<p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
+    const isFile = v => v.kind === 'file';
+    const listOf = items => { const groups = {}; for (const v of items) (groups[v.course || ''] = groups[v.course || ''] || []).push(v); return Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
       if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
-      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + (id ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
-        (vidOpen === v.id && id ? '<div class="vframe"><iframe src="https://drive.google.com/file/d/' + id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
-    }).join('') + '</div>').join('');
+      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
+        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="https://drive.google.com/file/d/' + id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
+    }).join('') + '</div>').join(''); };
+    const vl = vids.filter(v => !isFile(v)), fl = vids.filter(isFile);
+    body = (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') +
+      (fl.length ? '<h3 class="vsec">📄 ملفات الأكتيفيتيز</h3><p class="meta">الملف ينفتح هنا داخل الموقع.</p>' + listOf(fl) : '');
   }
   h += msg + body;
   if (admin) {
@@ -853,6 +857,7 @@ function vidsView() {
     h += '<section class="vadm"><h3>إدارة الفيديوهات (للمشرفين بس)</h3>' +
       '<p class="meta">الصقوا روابط Google Drive، وكل سطر بدون رابط يصير عنوان للروابط اللي بعده. وتعدّلون عنوان أي فيديو من زر «✏️ تعديل» جنبه.</p>' +
       '<textarea data-vpaste rows="6" dir="auto" placeholder="شابتر 2&#10;https://drive.google.com/file/d/…/view"></textarea>' +
+      '<label>النوع<select data-vkind><option value="video">🎬 فيديوهات</option><option value="file">📄 ملفات أكتيفيتيز</option></select></label>' +
       '<label>المادة (اختياري)<input data-vcourse list="vcourses" maxlength="80" placeholder="اسم المادة" value="Web Development I"></label><datalist id="vcourses">' + cs.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist>' +
       '<div class="ract"><button class="add" data-vadd>أضف الفيديوهات</button></div>';
     h += '<h3>الإيميلات اللي تفتح لها الفيديوهات</h3><p class="meta">لازم تكون نفس الإيميلات اللي يدخلون فيها الموقع، ونفسها اللي تشاركون معها الفيديوهات في Drive. تقدرون تكتبون أكثر من إيميل بينهم فاصلة.</p>' +

@@ -298,3 +298,6 @@ nav a[hidden]{display:none}
 .vcnote li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .vcnote li p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .menubtn.dot::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:12px;height:12px;border-radius:50%;background:#E86024;border:2px solid #fff}
+.vframe.vdoc{aspect-ratio:auto;height:min(80vh,900px);background:#fff}
+.vsec{margin:18px 0 4px}
+.vadm select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px}
