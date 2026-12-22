@@ -86,8 +86,8 @@ function renderHeader() {
   if (!finalsOver() && !mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
   renderVac();
   const cnt = ty => posts.filter(p => p.type === ty).length;
-  $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك'], [cnt('summary'), 'ملخص'], [cnt('file'), 'ملف'], [posts.filter(p => p.type === 'question' && !p.solved).length, 'سؤال مفتوح']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
-  const ld = $('#lead'); if (ld) ld.hidden = view !== 'home';
+  $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
+  const cs = $('#counts'); if (cs) cs.hidden = view !== 'home';
   const al = $('#adminLink'); if (al) al.hidden = !admin; const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
   for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }

@@ -290,3 +290,4 @@ nav a[hidden]{display:none}
 .count.vac .n{font-size:clamp(40px,6vw,64px)}
 .count.vac .vacgo{color:#fff;padding:6px 0}
 .count.vac .vacmsg{margin-top:8px;font-weight:700;font-size:18px;color:var(--hi)}
+.counts[hidden]{display:none}
