@@ -119,7 +119,7 @@ function renderVac() {
   const r = i.last, n = daysTo(r.d), endT = r.e || r.s;
   const done = n < 0 || (n === 0 && endT && (() => { const t = new Date(Date.now() + 4 * 36e5); return pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()) >= endT; })());
   if (done) { v.innerHTML = '<small>عداد الإجازة</small><div class="t">بدت إجازتكم 🎉</div>'; return; }
-  v.innerHTML = '<small>إجازتكم تبدأ بعد' + (i.from === 'mine' ? ' آخر اختبار من اختباراتكم' : ' آخر اختبار في جدول ' + (fDept === 'it' ? DEPT_NAME.it + '، ' + flvlName(fLvl) : DEPT_NAME[fDept])) + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + (endT ? ' · يخلص ' + esc(fmtTime(endT)) : '') + '</div><div class="vacmsg">هانت ما باقي شي</div>';
+  v.innerHTML = '<small>إجازتكم تبدأ بعد' + (i.from === 'mine' ? ' آخر اختبار من اختباراتكم' : ' آخر اختبار في جدول ' + (fDept === 'it' ? DEPT_NAME.it + '، ' + flvlName(fLvl) : DEPT_NAME[fDept])) + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + (endT ? ' · يخلص ' + esc(fmtTime(endT)) : '') + '</div><div class="vacmsg">هانت، ما باقي شي.</div>';
 }
 function renderChips() {
   let list;
