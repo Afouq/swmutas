@@ -22,7 +22,7 @@ body:`
 S2 = {'crunchy frog', 'ram bladder', 'lark vomit'}
 S3 = {'spam', 2.0, 5, (10, 20)}     # أنواع مختلفة
 SetC = set()                         # empty set</code></pre>
-<div class="box warn"><b>فخ مهم 🔸</b><code>{}</code> تسوي <b>dictionary</b> فاضية، مو set! الـ set الفاضية لازم <code>set()</code>، وبعدين نضيف بـ <code>add()</code>.</div>
+<div class="box warn"><b>فخ مهم 🔸</b><code>{}</code> تسوي <b>dictionary</b> فاضية، ليس set! الـ set الفاضية لازم <code>set()</code>، وبعدين نضيف بـ <code>add()</code>.</div>
 <div class="box sx"><b>سلايد 5</b>
 <pre><code>SetA = {2,5,6,8,2,5,9,10}
 SetB = {3,5,8,7,6,9,1,12}
@@ -46,19 +46,19 @@ for x in s:   # يشتغل 🔸
 <tr><td><code>min(s)</code> / <code>max(s)</code></td><td>الأصغر / الأكبر</td></tr>
 <tr><td><code>sum(s)</code></td><td>المجموع</td></tr>
 <tr><td><code>item in s</code></td><td>True لو موجود</td></tr>
-<tr><td><code>item not in s</code></td><td>True لو مو موجود</td></tr>
+<tr><td><code>item not in s</code></td><td>True لو ليس موجود</td></tr>
 <tr><td><code>del s</code></td><td>يحذف الـ set</td></tr></tbody></table>
 
 <h2>5. الـ Set Methods <span class="sl">سلايد 9 إلى 12</span></h2>
 <table class="stack"><thead><tr><th>الدالة</th><th>شنو تسوي</th></tr></thead><tbody>
 <tr><td><code>s.add(val)</code></td><td>تضيف عنصر واحد</td></tr>
 <tr><td><code>s.update(seq)</code></td><td>تضيف مجموعة عناصر</td></tr>
-<tr><td><code>s.remove(val)</code></td><td>تحذف العنصر، و<b>KeyError</b> لو مو موجود</td></tr>
-<tr><td><code>s.discard(val)</code></td><td>تحذف العنصر <b>بدون خطأ</b> لو مو موجود</td></tr>
+<tr><td><code>s.remove(val)</code></td><td>تحذف العنصر، و<b>KeyError</b> لو ليس موجود</td></tr>
+<tr><td><code>s.discard(val)</code></td><td>تحذف العنصر <b>بدون خطأ</b> لو ليس موجود</td></tr>
 <tr><td><code>s.pop()</code></td><td>تحذف وترجع عنصر <b>عشوائي arbitrary</b>، KeyError لو فاضية</td></tr>
 <tr><td><code>s.clear()</code></td><td>تحذف كل العناصر</td></tr>
 <tr><td><code>s.copy()</code></td><td>نسخة (shallow copy)</td></tr></tbody></table>
-<div class="box key"><b>remove مقابل discard</b>الاثنين يحذفون. الفرق لو العنصر <b>مو موجود</b>: remove تطلع KeyError، و discard تسكت.</div>
+<div class="box key"><b>remove مقابل discard</b>الاثنين يحذفون. الفرق لو العنصر <b>ليس موجود</b>: remove تطلع KeyError، و discard تسكت.</div>
 <div class="box key"><b>pop في الـ set مقابل الـ list</b>في الـ list تحذف <b>الأخير</b>. في الـ set تحذف <b>أي عنصر</b>، لأن ما فيه ترتيب.</div>
 
 <h2>6. عمليات الرياضيات <span class="sl">سلايد 13 إلى 15</span></h2>
@@ -115,8 +115,8 @@ defs:[
 ['Unindexed','ما نقدر نستخدم index أو slicing','6'],
 ['add(val)','تضيف عنصر واحد','9'],
 ['update(seq)','تضيف مجموعة عناصر','9'],
-['remove(val)','تحذف، و KeyError لو مو موجود','10'],
-['discard(val)','تحذف بدون خطأ لو مو موجود','10'],
+['remove(val)','تحذف، و KeyError لو ليس موجود','10'],
+['discard(val)','تحذف بدون خطأ لو ليس موجود','10'],
 ['pop()','تحذف وترجع عنصر عشوائي','11'],
 ['clear()','تحذف كل العناصر','11'],
 ['copy()','shallow copy','12'],
@@ -127,7 +127,7 @@ quiz:[
 ['شنو يطبع print({2,5,6,2,5})؟',['{2,5,6,2,5}','{2, 5, 6}','[2,5,6]','Error'],1,'التكرار ينحذف.'],
 ['كيف ننشئ set فاضية؟',['{}','[]','set()','()'],2,'سلايد 5.'],
 ['s = {1,2,3}. شنو يصير مع s[0]؟',['1','خطأ','0','None'],1,'سلايد 6.'],
-['الفرق بين remove و discard:',['ما فيه فرق','remove تطلع خطأ لو العنصر مو موجود، discard لا','discard تطلع خطأ','remove تحذف الكل'],1,'سلايد 10.'],
+['الفرق بين remove و discard:',['ما فيه فرق','remove تطلع خطأ لو العنصر ليس موجود، discard لا','discard تطلع خطأ','remove تحذف الكل'],1,'سلايد 10.'],
 ['s.pop() في الـ set تحذف:',['الأول','الأخير','عنصر عشوائي','الأصغر'],2,'سلايد 11.'],
 ['{1,2,3,4,5} | {4,5,6,7,8}',['{4,5}','{1,2,3}','{1,2,3,4,5,6,7,8}','{6,7,8}'],2,'union.'],
 ['{1,2,3,4,5} - {4,5,6,7,8}',['{1,2,3}','{6,7,8}','{4,5}','{1,2,3,6,7,8}'],0,'سلايد 15.'],

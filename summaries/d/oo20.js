@@ -4,16 +4,16 @@ body:`
 <div class="box key"><b>خريطة الفصل</b>ليش نمذجة ← إيش UML ← أهداف UML ← OOAD و UML ← Building blocks (Things، Relationships، Diagrams) ← أقل رسومات نحتاجها ← فوائد UML.</div>
 
 <h1>1. ليش Modeling؟</h1>
-<ul><li>الأنظمة صارت معقدة، وما نفهمها بدون نمذجة.</li><li><b>Modeling</b> = تصميم التطبيق قبل الكود.</li><li>الطريقة الوحيدة نشوف التصميم ونقارنه بالمتطلبات قبل البرمجة.</li><li>أشهر منهجية OO اليوم <b>Unified Process</b>، وهي منهجية مرنة مو خطوات ثابتة.</li></ul>
+<ul><li>الأنظمة صارت معقدة، وما نفهمها بدون نمذجة.</li><li><b>Modeling</b> = تصميم التطبيق قبل الكود.</li><li>الطريقة الوحيدة نشوف التصميم ونقارنه بالمتطلبات قبل البرمجة.</li><li>أشهر منهجية OO اليوم <b>Unified Process</b>، وهي منهجية مرنة ليس خطوات ثابتة.</li></ul>
 
 <h1>2. يعني إيش UML؟</h1>
 <p><b>Unified Modeling Language</b>: لغة قياسية لـ <b>specifying و visualizing و constructing و documenting</b> مكونات الأنظمة.</p>
-<ul><li>مفيدة لرسم نموذج الـ OOAD.</li><li><b>مو لغة برمجة</b>، بس نقدر نولد منها كود.</li><li>صارت معيار من <b>OMG</b> (Object Management Group).</li></ul>
+<ul><li>مفيدة لرسم نموذج الـ OOAD.</li><li><b>ليس لغة برمجة</b>، بس نقدر نولد منها كود.</li><li>صارت معيار من <b>OMG</b> (Object Management Group).</li></ul>
 <div class="box warn"><b>ملاحظة على السلايد</b>السلايد يقول "UML was created by OMG". الأدق إن UML صممها Booch و Rumbaugh و Jacobson في شركة Rational، وبعدين OMG اعتمدتها كمعيار (الفصل 3 نفسه يذكر هذا). لو انسألتوا "منو يعتمدها كمعيار" الجواب OMG.</div>
 
 <h2>أهداف UML</h2>
 <ol><li>لغة نمذجة بصرية جاهزة ومعبرة نتبادل فيها النماذج.</li><li>آليات للتوسع والتخصيص (extensibility) للمفاهيم الأساسية.</li><li>مستقلة عن لغات البرمجة وطرق التطوير.</li><li>أساس رسمي لفهم اللغة.</li><li>تشجع نمو سوق أدوات الـ OO.</li><li>تدعم مفاهيم عليا: collaborations و frameworks و patterns و components.</li><li>تجمع أفضل الممارسات.</li></ol>
-<p>السلايد مقسم الهدف الثاني على سطرين ومرقمه 2 و3، فالأهداف فعلياً سبعة مو ثمانية.</p>
+<p>السلايد مقسم الهدف الثاني على سطرين ومرقمه 2 و3، فالأهداف فعلياً سبعة ليس ثمانية.</p>
 
 <h1>3. OOAD و UML</h1>
 <p>هدف الـ OOAD: أول شي نحدد الـ <b>objects</b>، بعدين <b>العلاقات</b> بينها، وأخيراً نطلع <b>التصميم</b>.</p>
@@ -49,7 +49,7 @@ body:`
 `,
 defs:[
 ['Modeling','تصميم التطبيق قبل كتابة الكود','Ch2'],
-['Unified Process','أشهر منهجية OO، مرنة مو خطوات ثابتة','Ch2'],
+['Unified Process','أشهر منهجية OO، مرنة ليس خطوات ثابتة','Ch2'],
 ['UML','لغة قياسية لتحديد وتصوير وبناء وتوثيق مكونات النظام','Ch2'],
 ['OMG','Object Management Group، الجهة اللي تعتمد UML كمعيار','Ch2'],
 ['Structural things','الجزء الثابت من النموذج مثل class و interface و component','Ch2'],
@@ -65,7 +65,7 @@ defs:[
 ['Generalization','علاقة بين عنصر متخصص وعنصر عام (inheritance)','Ch2'],
 ['Realization','عنصر يوصف مسؤولية والثاني ينفذها، في الـ interfaces','Ch2']],
 quiz:[
-['UML is:',['A programming language','A standard modeling language','A database','An operating system'],1,'مو لغة برمجة.'],
+['UML is:',['A programming language','A standard modeling language','A database','An operating system'],1,'ليس لغة برمجة.'],
 ['UML is a standard of:',['IEEE','ISO only','OMG','W3C'],2,'Object Management Group.'],
 ['The only grouping thing in UML is:',['Note','Package','Node','Component'],1,'والـ note هو الوحيد للتعليقات.'],
 ['Which is a behavioural thing?',['Class','State machine','Component','Node'],1,'الـ interaction والـ state machine.'],

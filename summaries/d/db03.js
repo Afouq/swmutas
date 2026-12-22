@@ -19,7 +19,7 @@ body:`
 <h1>3. Superclass و Subclass و Inheritance <span class="sl">سلايد 67 لين 69</span></h1>
 <ul><li><b>Superclass</b>: entity عامة لها علاقة بـ subtype أو أكثر.</li><li><b>Subclass</b>: مجموعة entities لها attributes خاصة، وتورث كل attributes الـ superclass.</li></ul>
 <p><b>Inheritance</b>: الـ subtypes تورث قيم كل الـ attributes وكل علاقات الـ supertype.</p>
-<div class="box ex"><b>مثال السلايد</b>Emp_No موجود في EMPLOYEE بس، مو في الـ subtypes. فالموظف "E101" في SALARIED_EMPLOYEE ورث رقمه من EMPLOYEE. أما Annual_Salary فهو attribute خاص بـ SALARIED_EMPLOYEE.</div>
+<div class="box ex"><b>مثال السلايد</b>Emp_No موجود في EMPLOYEE بس، ليس في الـ subtypes. فالموظف "E101" في SALARIED_EMPLOYEE ورث رقمه من EMPLOYEE. أما Annual_Salary فهو attribute خاص بـ SALARIED_EMPLOYEE.</div>
 <p>قاعدة مهمة <span class="sl">سلايد 69</span>: كل عضو في subtype <b>لازم</b> يكون عضو في الـ supertype. بس عضو الـ supertype ممكن يكون أو ما يكون في subtype.</p>
 
 <h1>4. القيود على الـ EERD <span class="sl">سلايد 70 لين 78</span></h1>
@@ -28,7 +28,7 @@ body:`
 <h2>أ. Membership = Disjointness Constraint</h2>
 <p>السؤال: هل الـ instance يقدر يكون في <b>أكثر من subtype في نفس الوقت</b>؟</p>
 <table class="stack"><tr><th>القاعدة</th><th>الرمز</th><th>المعنى</th><th>مثال السلايد</th></tr>
-<tr><td><b>Disjoint</b></td><td>d في الدائرة</td><td>subtype واحد بس</td><td>PATIENT: يا OUTPATIENT يا INPATIENT، مو الاثنين</td></tr>
+<tr><td><b>Disjoint</b></td><td>d في الدائرة</td><td>subtype واحد بس</td><td>PATIENT: يا OUTPATIENT يا INPATIENT، ليس الاثنين</td></tr>
 <tr><td><b>Overlap</b></td><td>o في الدائرة</td><td>ممكن أكثر من subtype</td><td>PART: ممكن تكون MANUFACTURED و PURCHASED مع بعض</td></tr></table>
 
 <h2>ب. Participation = Completeness Constraint</h2>
@@ -65,7 +65,7 @@ quiz:[
 ['A PART can be both MANUFACTURED and PURCHASED. This is the:',['Disjoint rule','Overlap rule','Total rule','Weak rule'],1,'أكثر من subtype = overlap (o).'],
 ['Total specialization is drawn with:',['A single line','A double line','A dashed line','The letter d'],1,'الخط المزدوج = لازم يدخل subtype.'],
 ['VEHICLE has subtypes CAR and TRUCK, but a MOTORCYCLE belongs to no subtype. This is:',['Total specialization','Partial specialization','Overlap','Disjoint'],1,'مسموح الـ instance ما يدخل أي subtype.'],
-['Which statement is TRUE?',['A supertype member must belong to a subtype','A subtype member must belong to the supertype','Subtypes cannot have their own attributes','Inheritance goes from subtype to supertype'],1,'العكس مو شرط: عضو الـ supertype ممكن ما يكون في subtype.'],
+['Which statement is TRUE?',['A supertype member must belong to a subtype','A subtype member must belong to the supertype','Subtypes cannot have their own attributes','Inheritance goes from subtype to supertype'],1,'العكس ليس شرط: عضو الـ supertype ممكن ما يكون في subtype.'],
 ['Emp_No is in EMPLOYEE and Annual_Salary is in SALARIED_EMPLOYEE. A salaried employee has:',['Only Annual_Salary','Only Emp_No','Both, by inheritance','Neither'],2,'يورث Emp_No وعنده Annual_Salary الخاص.'],
 ['We should use subtypes when:',['Every entity has a key','There are attributes or relationships unique to the subtype','The table has many rows','There is a derived attribute'],1,'سلايد 79: attributes خاصة أو علاقة خاصة.'],
 ['The disjointness constraint answers which question?',['Must an instance belong to a subtype?','Can an instance belong to two or more subtypes at once?','How many attributes are inherited?','Which key is primary?'],1,'الثاني هو الـ completeness.']],

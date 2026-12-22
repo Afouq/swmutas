@@ -44,7 +44,7 @@ print(speed)          # 100.0</code></pre>
 <h2>5. عن بايثون <span class="sl">سلايد 9 إلى 11</span></h2>
 <ul><li>لغة <b>سهلة التعلم</b> ومستخدمة بكثرة (Google، NASA، Yahoo، سكربتات أنظمة التشغيل).</li>
 <li>أنشأها <b>Guido van Rossum</b> سنة <b>1991</b>.</li>
-<li>اسمها من فرقة كوميدية بريطانية: <b>"Monty Python's Flying Circus"</b> (مو من الثعبان!).</li>
+<li>اسمها من فرقة كوميدية بريطانية: <b>"Monty Python's Flying Circus"</b> (ليس من الثعبان!).</li>
 <li>بسيطة وقوية، فيها هياكل بيانات عالية المستوى وفعالة، وطريقة بسيطة وفعالة للبرمجة الكائنية.</li>
 <li>التعريف الكامل: <b>interpreted, object-oriented, high-level programming language with dynamic semantics</b>.</li></ul>
 
@@ -135,7 +135,7 @@ quiz:[
 ['اسم بايثون جاي من:',['نوع ثعبان','فرقة كوميدية بريطانية','اسم مدينة','اختصار'],1,'Monty Python\'s Flying Circus.'],
 ['بايثون تحول الكود داخليًا لشكل وسيط اسمه:',['Machine code','Bytecodes','Assembly','Binary tree'],1,'سلايد 16.'],
 ['تكتبون جزء بـ C عشان يكون أسرع وتستخدمينه من بايثون. هذي ميزة:',['Embeddable','Extensible','Portable','Interpreted'],1,'سلايد 19.'],
-['ليش لغة الآلة مو portable؟',['لأنها بطيئة','لأنها مرتبطة بالهاردوير','لأنها مجانية','لأنها كائنية'],1,'سلايد 22.'],
+['ليش لغة الآلة ليس portable؟',['لأنها بطيئة','لأنها مرتبطة بالهاردوير','لأنها مجانية','لأنها كائنية'],1,'سلايد 22.'],
 ['أي وحدة تنفذ الكود سطر سطر وتسمح بمحادثة تفاعلية؟',['Compiler','Interpreter','Linker','Assembler'],1,'سلايد 24 و25.'],
 ['ملفات .exe و .dll ناتج:',['Interpreter','Compiler','Jupyter','Markdown'],1,'سلايد 28.'],
 ['شنو يطبع هالكود؟<pre><code># hi\nprint("Hi")</code></pre>',['# hi','Hi','"Hi"','خطأ'],1,'التعليق يتجاهل، و print يطبع النص بدون علامات التنصيص.'],

@@ -5,7 +5,7 @@ body:`
 
 <h2>3.1 ليش بايثون؟ <span class="sl">3.1</span></h2>
 <p>لغة عامة، كتابتها سهلة القراءة، وعندها <b>libraries</b> للبيانات والحساب والرسم والـ machine learning. نستخدمها عشان نقرا البيانات وننظفها ونحسب ونختار السجلات المهمة.</p>
-<div class="box key"><b>الفكرة</b>مو المطلوب تحفظون كل أمر. المطلوب تفهمون الفكرة وتعرفون تستخدمون الـ function صح.</div>
+<div class="box key"><b>الفكرة</b>ليس المطلوب تحفظون كل أمر. المطلوب تفهمون الفكرة وتعرفون تستخدمون الـ function صح.</div>
 
 <h2>3.2 Values و Types و Variables <span class="sl">3.2</span></h2>
 <table class="stack"><tr><th>Type</th><th>معناه</th><th>مثال</th></tr>
@@ -173,7 +173,7 @@ df.iloc[0:3, 0:2]                    # بالموقع: الصفوف 0 و1 و2 و
 <h2>3.27 Filtering في DataFrame <span class="sl">3.27</span></h2>
 <pre><code>df[df["Final_Mark"] &gt;= 80]
 df[(df["Department"] == "IT") &amp; (df["Final_Mark"] &gt;= 70)]</code></pre>
-<div class="box warn"><b>انتبهوا</b>مع أكثر من شرط نستخدم <code>&amp;</code> (and) و <code>|</code> (or)، مو الكلمات and و or، وكل شرط بين أقواس.</div>
+<div class="box warn"><b>انتبهوا</b>مع أكثر من شرط نستخدم <code>&amp;</code> (and) و <code>|</code> (or)، ليس الكلمات and و or، وكل شرط بين أقواس.</div>
 
 <h2>3.28 مثال كامل <span class="sl">3.28</span></h2>
 <pre><code>df = pd.DataFrame({"Student": ["A","B","C","D","E"],
@@ -187,10 +187,10 @@ df["Above_Average"] = df["Mark"] &gt; df["Mark"].mean()   # B و D</code></pre>
 <h2>3.29 الأخطاء الشائعة <span class="sl">3.29</span></h2>
 <table class="stack"><tr><th>الخطأ</th><th>السبب</th></tr>
 <tr><td>SyntaxError</td><td>قواعد الكتابة غلط: قوس أو نقطتين أو علامة تنصيص</td></tr>
-<tr><td>NameError</td><td>اسم متغير أو function مو معرّف أو مكتوب غلط</td></tr>
+<tr><td>NameError</td><td>اسم متغير أو function ليس معرّف أو مكتوب غلط</td></tr>
 <tr><td>TypeError</td><td>عملية على نوع ما يناسب، مثل نص + رقم</td></tr>
-<tr><td>IndexError</td><td>موقع مو موجود في list أو array</td></tr>
-<tr><td>KeyError</td><td>key أو اسم عمود مو موجود</td></tr>
+<tr><td>IndexError</td><td>موقع ليس موجود في list أو array</td></tr>
+<tr><td>KeyError</td><td>key أو اسم عمود ليس موجود</td></tr>
 <tr><td>IndentationError</td><td>الإزاحة غلط</td></tr></table>
 <p>اقروا آخر سطر في رسالة الخطأ أول، وغيروا شي واحد وجربوا.</p>
 <div class="box warn"><b>ملاحظة على الكتاب</b>جدول 3.13 يقول الـ dictionary "key-based" بدل مرتب. من Python 3.7 الـ dict يحفظ ترتيب الإضافة.</div>
@@ -222,7 +222,7 @@ quiz:[
 ['Which selector uses integer positions?',['loc','iloc','at','index'],1,'iloc = integer location.'],
 ['Correct way to combine two Pandas conditions?',['df[a and b]','df[(a) & (b)]','df[a, b]','df[a + b]'],1,'& مع أقواس لكل شرط.'],
 ['Which command shows column types and non-null counts?',['df.head()','df.info()','df.shape','df.tail()'],1,'info يعرض الأنواع والقيم الناقصة.'],
-['Using a column name that does not exist raises:',['NameError','KeyError','IndexError','TypeError'],1,'الـ label مو موجود.'],
+['Using a column name that does not exist raises:',['NameError','KeyError','IndexError','TypeError'],1,'الـ label ليس موجود.'],
 ['"5" + 3 raises:',['SyntaxError','TypeError','ValueError','NameError'],1,'نص مع رقم.'],
 ['Modern way to add a row to a DataFrame?',['df.append()','pd.concat()','df.add_row()','df.insert_row()'],1,'append انشالت.']],
 recall:[

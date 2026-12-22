@@ -131,14 +131,14 @@ B9C₁₆ = 1011 1001 1100 = 101-110-011-100 = <b>5634₈</b> <span class="sl">5
 <tr><td><b>AND</b></td><td>F = X·Y أو XY</td><td><b>الاثنين</b> 1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>Basic</td></tr>
 <tr><td><b>OR</b></td><td>F = X+Y</td><td><b>واحد على الأقل</b> 1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>Basic</td></tr>
 <tr><td><b>NOT</b></td><td>F = X' أو خط فوق</td><td>يعكس (0←1، 1←0)</td><td colspan="4">دخل واحد</td><td>Basic</td></tr>
-<tr><td><b>NAND</b></td><td>F = (XY)'</td><td>عكس AND: <b>مو الاثنين</b> 1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>Universal</td></tr>
+<tr><td><b>NAND</b></td><td>F = (XY)'</td><td>عكس AND: <b>ليس الاثنين</b> 1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>Universal</td></tr>
 <tr><td><b>NOR</b></td><td>F = (X+Y)'</td><td>عكس OR: <b>الاثنين 0</b></td><td>1</td><td>0</td><td>0</td><td>0</td><td>Universal</td></tr>
 <tr><td><b>XOR</b></td><td>F = X⊕Y = X'Y + XY'</td><td>المدخلات <b>مختلفة</b></td><td>0</td><td>1</td><td>1</td><td>0</td><td>Combinational</td></tr>
 <tr><td><b>XNOR</b></td><td>F = (X⊕Y)' = XY + X'Y'</td><td>المدخلات <b>متشابهة</b></td><td>1</td><td>0</td><td>0</td><td>1</td><td>Combinational</td></tr></tbody></table>
 <div class="box img"><b>الأشكال (سلايد 64 إلى 66)</b>
 <b>AND</b>: شكل حرف D (ظهر مستقيم وقدّام مدوّر). <b>OR</b>: شكل درع/صاروخ (ظهر مقوس وقدام مدبب). <b>NOT</b>: مثلث وبعده دائرة صغيرة. <b>NAND</b> = AND + دائرة صغيرة عند الخرج. <b>NOR</b> = OR + دائرة. <b>XOR</b> = OR + خط مقوس زيادة ورا. <b>XNOR</b> = XOR + دائرة.<br><b>القاعدة</b>: الدائرة الصغيرة (bubble) = NOT.</div>
 <div class="box key"><b>Universal gates</b> <span class="sl">70 و72</span><b>NAND</b> (NOT-AND) و <b>NOR</b> (NOT-OR) اسمها universal لأننا نقدر نبني منها <b>AND و OR و NOT</b> كلها.</div>
-<div class="box warn"><b>OR ضد XOR</b> <span class="sl">74</span>A OR B = A أو B <b>أو الاثنين</b>. A XOR B = A أو B <b>بس مو الاثنين</b>. وملاحظة سلايد 66: في المنطق 1 OR 1 = 1، لكن في الجمع الثنائي 1+1 = 10.</div>
+<div class="box warn"><b>OR ضد XOR</b> <span class="sl">74</span>A OR B = A أو B <b>أو الاثنين</b>. A XOR B = A أو B <b>بس ليس الاثنين</b>. وملاحظة سلايد 66: في المنطق 1 OR 1 = 1، لكن في الجمع الثنائي 1+1 = 10.</div>
 
 <h2>9. رسم الدائرة من التعبير <span class="sl">سلايد 78 إلى 80</span></h2>
 <p>نمشي بترتيب العمليات: <b>الأقواس أول</b>، ثم <b>الضرب (AND)</b> قبل <b>الجمع (OR)</b>. 🔸 والـ ' (NOT) على متغير واحد تنحط قبل البوابة كمثلث.</p>

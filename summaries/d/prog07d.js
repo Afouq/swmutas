@@ -52,7 +52,7 @@ print(d)
 <h2>3. الوصول للعناصر <span class="sl">سلايد 10 إلى 17</span></h2>
 <table class="stack"><thead><tr><th></th><th><code>d[key]</code></th><th><code>d.get(key)</code></th></tr></thead><tbody>
 <tr><td>لو الـ key موجود</td><td>يرجع القيمة</td><td>يرجع القيمة</td></tr>
-<tr><td>لو مو موجود</td><td><b>KeyError</b></td><td>يرجع <b>None</b></td></tr></tbody></table>
+<tr><td>لو ليس موجود</td><td><b>KeyError</b></td><td>يرجع <b>None</b></td></tr></tbody></table>
 <div class="box sx"><b>سلايد 10 إلى 14</b>
 <pre><code>car = {"model":"Ford","model":"Focus","Year":2022 }
 print(car)               # {'model': 'Focus', 'Year': 2022}
@@ -119,7 +119,7 @@ for i in range(n):
     d[name]=marks
 print(d)
 # {'Rayyaan': 99, 'Mueez': 98}</code></pre></div>
-<p><b>التعديل</b> <span class="sl">سلايد 20</span>: نفس صيغة الإضافة <code>d[key] = value</code>. لو الـ key موجود يتعدل، لو مو موجود ينضاف.</p>
+<p><b>التعديل</b> <span class="sl">سلايد 20</span>: نفس صيغة الإضافة <code>d[key] = value</code>. لو الـ key موجود يتعدل، لو ليس موجود ينضاف.</p>
 
 <h2>5. دوال الـ Dictionary <span class="sl">سلايد 21 إلى 34</span></h2>
 <table class="stack"><thead><tr><th>الدالة</th><th>مثال</th><th>شنو تسوي</th></tr></thead><tbody>
@@ -229,11 +229,11 @@ defs:[
 ['Duplicate key','القيمة الأخيرة تبدل القديمة','9'],
 ['dict() / {}','dictionary فاضية','5'],
 ['d[key] = value','إضافة أو تعديل','7،20'],
-['d[key]','يرجع القيمة، أو KeyError لو مو موجود','10'],
-['get(key)','يرجع القيمة، أو None لو مو موجود','13'],
+['d[key]','يرجع القيمة، أو KeyError لو ليس موجود','10'],
+['get(key)','يرجع القيمة، أو None لو ليس موجود','13'],
 ['update()','يضيف عناصر أو يدمج dictionary ثانية','22،23'],
 ['copy()','نسخة مستقلة، التغيير ما ينعكس','25'],
-['dict2 = dict1','reference لنفس الـ dictionary، مو نسخة','26'],
+['dict2 = dict1','reference لنفس الـ dictionary، ليس نسخة','26'],
 ['pop(key)','يحذف key معين','27'],
 ['popitem()','يحذف آخر زوج ويرجعه tuple؛ KeyError لو فاضية','28'],
 ['clear()','يفضي المحتوى والهيكل يظل','30'],
@@ -242,8 +242,8 @@ defs:[
 quiz:[
 ['الـ dictionary نكتبها بـ:',['[ ]','( )','{ }','&lt; &gt;'],2,'سلايد 2.'],
 ['شنو يطبع؟<pre><code>d={100:"Toys",101:"Fruits"}\nd[100]="Kids"\nprint(d)</code></pre>',['{100:"Toys",101:"Fruits"}','{100:"Kids",101:"Fruits"}','Error','{100:"Toys",100:"Kids",101:"Fruits"}'],1,'سلايد 9.'],
-['car.get("Model") لو الـ key مو موجود يرجع:',['KeyError','None','""','0'],1,'سلايد 14.'],
-['car["Model"] لو الـ key مو موجود:',['None','KeyError','0','False'],1,'سلايد 12.'],
+['car.get("Model") لو الـ key ليس موجود يرجع:',['KeyError','None','""','0'],1,'سلايد 14.'],
+['car["Model"] لو الـ key ليس موجود:',['None','KeyError','0','False'],1,'سلايد 12.'],
 ['d = {"a":10,"b":20,"c":30}. شنو يرجع d.popitem()؟',["('a', 10)","('c', 30)",'30','KeyError'],1,'سلايد 28.'],
 ['شنو يطبع؟<pre><code>car={"brand":"Toyota"}\ncar1=car\ncar["brand"]="Corolla"\nprint(car1["brand"])</code></pre>',['Toyota','Corolla','Error','None'],1,'= reference، سلايد 26.'],
 ['شنو يطبع؟<pre><code>car={"brand":"Toyota"}\ncar1=car.copy()\ncar["brand"]="Ford"\nprint(car1["brand"])</code></pre>',['Toyota','Ford','Error','None'],0,'copy مستقلة.'],

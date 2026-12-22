@@ -13,7 +13,7 @@ body:`
 <tr><td><b>Inline</b></td><td>attribute اسمه <b>style</b> داخل العنصر نفسه</td><td>عنصر واحد</td></tr>
 <tr><td><b>Internal (Embedded)</b></td><td>عنصر <b>&lt;style&gt;</b> داخل <b>&lt;head&gt;</b></td><td>صفحة وحدة</td></tr>
 <tr><td><b>External</b></td><td>عنصر <b>&lt;link&gt;</b> يربط ملف <b>.css</b> خارجي</td><td>صفحات كثيرة (الموقع كله)</td></tr></tbody></table>
-<div class="box key"><b>🔸 لو تعارضوا</b>كلمة Cascading تعني "تتابع". لو نفس العنصر عليه أكثر من تنسيق، الأقرب للعنصر يغلب عادة: Inline يغلب Internal و External. (معلومة عامة مو في السلايد.)</div>
+<div class="box key"><b>🔸 لو تعارضوا</b>كلمة Cascading تعني "تتابع". لو نفس العنصر عليه أكثر من تنسيق، الأقرب للعنصر يغلب عادة: Inline يغلب Internal و External. (معلومة عامة ليس في السلايد.)</div>
 
 <h1>4.3 Inline CSS <span class="sl">سلايد 8</span></h1>
 <p>يطبق تنسيق خاص على <b>عنصر واحد</b> عن طريق attribute <b>style</b>.</p>
@@ -96,7 +96,7 @@ body { background-color: pink; }
 <table class="stack"><thead><tr><th>القيمة</th><th>الشغل</th><th>مثال "web design"</th></tr></thead><tbody>
 <tr><td>uppercase</td><td>كل الحروف كبيرة</td><td>WEB DESIGN</td></tr><tr><td>lowercase</td><td>كل الحروف صغيرة</td><td>web design</td></tr><tr><td>capitalize</td><td>أول حرف من كل كلمة كبير</td><td>Web Design</td></tr></tbody></table>
 <h2>Fallback values ووحدات الحجم <span class="sl">28 و29</span></h2>
-<p><b>Fallback values</b> = قيم إضافية في font-family لو المتصفح ما يدعم الخط الأساسي. مثلا <code>font-family: Verdana, Arial, sans-serif;</code>: لو Verdana مو موجود ياخذ Arial، ولو مو موجود ياخذ أي sans-serif.</p>
+<p><b>Fallback values</b> = قيم إضافية في font-family لو المتصفح ما يدعم الخط الأساسي. مثلا <code>font-family: Verdana, Arial, sans-serif;</code>: لو Verdana ليس موجود ياخذ Arial، ولو ليس موجود ياخذ أي sans-serif.</p>
 <table class="stack"><thead><tr><th>Unit</th><th>التعريف</th><th>مثال</th><th>ملاحظة</th></tr></thead><tbody>
 <tr><td><b>em</b></td><td>نسبة لحجم الخط الافتراضي للعنصر</td><td>font-size: 1.25em;</td><td>ينصح فيه W3C، نسبي لحجم خط المتصفح</td></tr>
 <tr><td><b>%</b></td><td>نسبة لحجم الخط الافتراضي</td><td>font-size: 50%;</td><td>ينصح فيه W3C</td></tr>

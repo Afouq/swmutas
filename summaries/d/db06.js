@@ -51,7 +51,7 @@ INSERT INTO employee VALUES (11, 'Moza', 2100, 'Liwa', '19-JAN-99', 2, NULL);</c
 <p>لازم فيه <b>SELECT</b> و <b>FROM</b> على الأقل، والـ <b>WHERE</b> اختياري.</p>
 <pre><code>SELECT * FROM Employees;                                  -- كل الأعمدة
 SELECT Employee_Id, First_Name, Salary FROM Employees;   -- أعمدة محددة</code></pre>
-<div class="box warn"><b>انتبهوا</b>أمثلة الـ SELECT في السلايدات على جدول اسمه Employees بأعمدة Employee_Id و First_Name و Job_Id (جدول HR المعروف في Oracle)، مو جدول employee اللي أنشأوه قبل. لا تلخبطون بينهم.</div>
+<div class="box warn"><b>انتبهوا</b>أمثلة الـ SELECT في السلايدات على جدول اسمه Employees بأعمدة Employee_Id و First_Name و Job_Id (جدول HR المعروف في Oracle)، ليس جدول employee اللي أنشأوه قبل. لا تلخبطون بينهم.</div>
 
 <h2>WHERE ومعاملات المقارنة</h2>
 <p>المعاملات: <code>&gt; &lt; &gt;= &lt;= = &lt;&gt;</code> (والـ &lt;&gt; يعني "لا يساوي")، و BETWEEN AND، و LIKE، و AND، و OR.</p>

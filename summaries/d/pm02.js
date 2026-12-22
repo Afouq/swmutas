@@ -56,7 +56,7 @@ body:`
 <tr><td><b>Product Owner</b></td><td>يرتب الـ backlog حسب الأولوية، يمثل العميل (proxy for the customer)، يقول إيش مهم وإيش لا</td></tr>
 <tr><td><b>Scrum Master</b></td><td>مسؤول عن العملية، يدير الاجتماعات، يشيل العوائق (roadblocks)</td></tr>
 <tr><td><b>Team Member</b></td><td>يختار شغله، يسأل، يتعاون، يبلغ عن التقدم والعوائق</td></tr>
-<tr><td><b>Stakeholders</b></td><td>مو مشاركين مباشرة في التطوير (مدراء، مستثمرين، مدققين)</td></tr></tbody></table>
+<tr><td><b>Stakeholders</b></td><td>ليس مشاركين مباشرة في التطوير (مدراء، مستثمرين، مدققين)</td></tr></tbody></table>
 <p>الـ Product Owner يعيد ترتيب الأولويات بعد كل iteration، والمهام اللي تحت في القائمة أقل تفصيل <span class="sl">سلايد 16</span>.</p>
 <h2>PDCA في Agile <span class="sl">سلايد 18 و19</span></h2>
 <p><b>Iterative development</b> = نقسم الشغل الكبير لقطع صغيرة نكررها ونحسنها، وكل iteration تبني على اللي قبلها.</p>
@@ -68,7 +68,7 @@ body:`
 <h1>4. Process Groups و Knowledge Areas</h1>
 <h2>الـ 5 Process Groups <span class="sl">سلايد 24</span></h2>
 <div class="box key"><b>بالترتيب</b>Initiating ← Planning ← Executing ← Monitoring &amp; Controlling ← Closing</div>
-<h2>ليش الـ Life Cycle مو نفس الـ Process Groups؟ <span class="sl">سلايد 25</span></h2>
+<h2>ليش الـ Life Cycle ليس نفس الـ Process Groups؟ <span class="sl">سلايد 25</span></h2>
 <p>الـ <b>life cycle</b> يوصف مراحل المشروع (يبدأ، يتطور، ينتهي). الـ <b>process groups</b> طريقة لتنفيذ أي شغل معقد، فكل <b>phase</b> في الـ life cycle نفسها تمر على الخمس: مثلا phase "Feasibility" لازم تنبدأ، تنخطط، تتنفذ، تنراقب، وتنقفل.</p>
 <h2>الـ 10 Knowledge Areas <span class="sl">سلايد 27</span></h2>
 <ol><li>Integration</li><li>Scope</li><li>Time</li><li>Cost</li><li>Quality</li><li>Human Resource</li><li>Communications</li><li>Risk</li><li>Procurement</li><li>Stakeholder</li></ol>

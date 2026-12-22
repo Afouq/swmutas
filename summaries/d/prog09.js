@@ -72,10 +72,10 @@ print("Program continues")</code></pre>
 <h2>4. الأخطاء الشائعة <span class="sl">سلايد 7</span></h2>
 <table class="stack"><thead><tr><th>الـ Exception</th><th>متى يصير</th><th>مثال 🔸</th></tr></thead><tbody>
 <tr><td><b>ZeroDivisionError</b></td><td>قسمة رقم على صفر</td><td><code>5/0</code></td></tr>
-<tr><td><b>NameError</b></td><td>اسم مو موجود (local أو global)، أو اسم دالة غلط</td><td><code>print(B)</code>، <code>Input()</code></td></tr>
+<tr><td><b>NameError</b></td><td>اسم ليس موجود (local أو global)، أو اسم دالة غلط</td><td><code>print(B)</code>، <code>Input()</code></td></tr>
 <tr><td><b>ValueError</b></td><td>نوع القيمة ما يناسب</td><td><code>int("abc")</code></td></tr>
-<tr><td><b>IOError</b></td><td>فشل عملية Input/Output</td><td>فتح ملف مو موجود</td></tr></tbody></table>
-<div class="box key"><b>أخطاء شفناها في Topics ثانية 🔸</b>IndexError (index برا المدى)، KeyError (key مو موجود في dictionary)، TypeError، FileNotFoundError.</div>
+<tr><td><b>IOError</b></td><td>فشل عملية Input/Output</td><td>فتح ملف ليس موجود</td></tr></tbody></table>
+<div class="box key"><b>أخطاء شفناها في Topics ثانية 🔸</b>IndexError (index برا المدى)، KeyError (key ليس موجود في dictionary)، TypeError، FileNotFoundError.</div>
 <div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: تعريف exception، الفرق بينه وبين syntax error (وإن SyntaxError ما ينعالج)، صيغة try…except، و except العامة مقابل المحددة، والأربعة الشائعة وأمثلتها.</div>
 `,
 defs:[
@@ -87,7 +87,7 @@ defs:[
 ['except:','تعالج أي exception','5'],
 ['except TypeError:','تعالج هذا النوع بس','5'],
 ['ZeroDivisionError','القسمة على صفر','7'],
-['NameError','اسم مو موجود أو اسم دالة غلط','7'],
+['NameError','اسم ليس موجود أو اسم دالة غلط','7'],
 ['ValueError','نوع القيمة ما يناسب','7'],
 ['IOError','فشل عملية Input/Output','7']],
 quiz:[

@@ -24,7 +24,7 @@ const saveBest=()=>{try{localStorage.setItem('bank-best',JSON.stringify(best))}c
 const MOTI=['كل سؤال تغلطون فيه الحين، سؤال ما راح تغلطون فيه في الاختبار.','التسميع من الذاكرة أقوى من إعادة القراءة.','الغلط جزء من التعلّم، المهم نفهم السبب.','عشر دقايق أسئلة كل يوم تفرق.','جرّبوا تجاوبون قبل لا تشوفون الخيارات.'];
 const days=d=>{const t=new Date();t.setHours(0,0,0,0);const[y,m,dd]=d.split('-').map(Number);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
 const fmt=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('ar-OM',{day:'numeric',month:'long'})};
-// الفصول بترتيب الشروحات، وبعدها أي فصل في البنك مو موجود في الشروحات
+// الفصول بترتيب الشروحات، وبعدها أي فصل في البنك ليس موجود في الشروحات
 const chs=sid=>{const b=BANK[sid]||{},has=k=>b[k]||(sid=='prog'&&TR[k]);const order=Object.keys(D[sid]||{}).filter(has);for(const k of Object.keys(b))if(!order.includes(k))order.push(k);return order};
 const title=(sid,cid)=>{const c=(D[sid]||{})[cid];return c&&(c.en||c.t)||cid};
 // يجهز سؤال للعرض: يخلط خيارات الـ MCQ ويحفظ مكان الجواب الصح
@@ -60,7 +60,7 @@ function course(sid){
  $('#main').innerHTML=`<p class="crumb"><a href="#">بنك الأسئلة</a> ‹ ${head(s)}</p><h1>${head(s)}</h1><p class="meta">${s.ar}</p>
  <div class="box key"><b>الاختبار الشامل</b>${n} سؤال مخلوطة من كل الفصول، وترتيبها يتغير كل مرة. ${best[sid+'-all']!=null?'أفضل نتيجة: '+best[sid+'-all']+'%':''}<p><a class="go" href="#${sid}-all">ابدأ الاختبار الشامل</a></p></div>
  <h2>حسب الفصل</h2><div class="chl">${chs(sid).map(c=>{const b=best[sid+'-'+c];return `<a class="chi" href="#${sid}-${c}"><span dir="ltr">${esc(title(sid,c))}</span><small>${b!=null?'أفضل نتيجة '+b+'%':'ابدأ'}</small></a>`}).join('')}</div>
- <p class="meta">${sid=='prog'?'الأجزاء المستثناة من الفاينل مو داخلة في الأسئلة. ':''}الأسئلة للتدريب، وأجوبتها من السلايدات.</p>`;
+ <p class="meta">${sid=='prog'?'الأجزاء المستثناة من الفاينل ليس داخلة في الأسئلة. ':''}الأسئلة للتدريب، وأجوبتها من السلايدات.</p>`;
 }
 function quiz(sid,cid){
  const s=S.find(x=>x.id==sid);if(!s)return home();document.documentElement.style.setProperty('--ac',s.c);

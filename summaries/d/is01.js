@@ -7,7 +7,7 @@ body:`
 
 <h1>الجزء 1: المفاهيم والتعريفات</h1>
 <h2>1. البيانات (Data) <span class="sl">سلايد 7 و8</span></h2>
-<p><b>DATA</b> = وصف لأشياء أو أحداث أو أنشطة أو معاملات (transactions) <b>مسجّلة ومصنّفة ومخزنة</b>، لكنها <b>مو منظمة بطريقة تعطي معنى</b>. يعني: مجموعة نصوص وأرقام ورموز <b>بدون معنى</b>. لازم تنعالج أو ينعطى لها سياق (context) عشان يصير لها معنى.</p>
+<p><b>DATA</b> = وصف لأشياء أو أحداث أو أنشطة أو معاملات (transactions) <b>مسجّلة ومصنّفة ومخزنة</b>، لكنها <b>ليس منظمة بطريقة تعطي معنى</b>. يعني: مجموعة نصوص وأرقام ورموز <b>بدون معنى</b>. لازم تنعالج أو ينعطى لها سياق (context) عشان يصير لها معنى.</p>
 <div class="box sx"><b>أمثلة السلايد 8</b><code>3, 6, 9, 12</code> — <code>camel, cows, goats, donkeys</code> — <code>161.2, 175.3, 166.4, 164.7, 169.3</code> — <code>A, B, C</code> — <code>Abdullah, Mohammed</code><br>كلها بيانات بدون معنى: ممكن تكون أي شي، وبدون سياق ما نعرف شنو هي.</div>
 
 <h2>2. المعلومات (Information) <span class="sl">سلايد 9 إلى 11</span></h2>
@@ -204,7 +204,7 @@ quiz:[
 ['"161.2, 175.3, 166.4" بدون أي سياق هي:',['Information','Data','Knowledge','System'],1,'سلايد 8.'],
 ['Data + Meaning =',['Knowledge','Information','System','Output'],1,'سلايد 11.'],
 ['"أطول طالب في الصف طوله 175.3" مثال على:',['Data','Information','Knowledge','Storage'],2,'سلايد 13.'],
-['أي واحد مو من الموارد الخمسة لـ CBIS؟',['People','Network','Procedures','Data'],2,'سلايد 38: People, Hardware, Software, Data, Network.'],
+['أي واحد ليس من الموارد الخمسة لـ CBIS؟',['People','Network','Procedures','Data'],2,'سلايد 38: People, Hardware, Software, Data, Network.'],
 ['المبرمج ومحلل الأنظمة من:',['End-users','IS specialists','Hardware','Data resources'],1,'سلايد 41.'],
 ['عميل البنك اللي يسحب فلوس:',['IS specialist','End-user','Operator','Analyst'],1,'سلايد 43.'],
 ['RAM مثال على:',['External memory','Primary memory','Output device','Media'],1,'سلايد 49.'],

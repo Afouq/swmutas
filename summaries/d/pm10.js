@@ -33,7 +33,7 @@ body:`
 <tr><td>نطلب <b>bid / tender / quote</b> (أسعار)</td><td>نطلب <b>proposal</b> (حلول)</td></tr>
 <tr><td>لعناصر قياسية محددة بوضوح (100 كمبيوتر بمواصفات)</td><td>لما في أكثر من طريقة لحل المشكلة (أتمتة العمل)</td></tr>
 <tr><td>أسرع في التجهيز والرد</td><td>ياخذ وقت أطول</td></tr>
-<tr><td>الاختيار غالبا بـ <b>أقل سعر</b></td><td>الاختيار بـ <b>معايير متعددة</b> مو بس السعر</td></tr></tbody></table>
+<tr><td>الاختيار غالبا بـ <b>أقل سعر</b></td><td>الاختيار بـ <b>معايير متعددة</b> ليس بس السعر</td></tr></tbody></table>
 
 <h1>3. Conducting Procurements: اختيار المورد <span class="sl">سلايد 16</span></h1>
 <p>المثال: 50 projector، وأربع موردين (السلايد يقول ثلاثة بس يعدد أربعة):</p>
@@ -62,7 +62,7 @@ BEKO: 0.3×83.3 + 0.5×55.6 + 0.2×87.5 = 25 + 27.8 + 17.5 = <b>70.3</b><br>
 <h3>ASP و SaaS <span class="sl">سلايد 25 إلى 28</span></h3>
 <ul>
 <li><b>ASP (Application Service Provider)</b>: يستضيف ويدير التطبيق، ويملك السيرفرات ويشغلها ويصونها، ويوظف الناس. الزبون يدفع per-use أو اشتراك شهري أو سنوي.</li>
-<li><b>SaaS</b>: امتداد للـ ASP، بس الـ vendor يطور ويدير <b>برنامجه هو</b> (مو برنامج طرف ثالث). مثال: <b>Salesforce.com</b> للـ CRM، يشتغل من المتصفح بس. الـ pay-as-you-go أرخص إلا للي يستخدمونه كثير جدا.</li>
+<li><b>SaaS</b>: امتداد للـ ASP، بس الـ vendor يطور ويدير <b>برنامجه هو</b> (ليس برنامج طرف ثالث). مثال: <b>Salesforce.com</b> للـ CRM، يشتغل من المتصفح بس. الـ pay-as-you-go أرخص إلا للي يستخدمونه كثير جدا.</li>
 </ul>
 <h2>خطوات Software Acquisition <span class="sl">سلايد 30</span></h2>
 <ol><li>Evaluation of the requirements of the information system</li><li>Identifying potential vendors and outsourcing providers</li><li>Evaluation of different alternatives</li><li>Performing cost-benefit analysis</li><li>Preparing recommendations and implementing the solution</li></ol>
@@ -110,7 +110,7 @@ quiz:[
 recall:[
 ['عددوا عمليات الـ procurement الأربع.','Planning، conducting، administering، closing procurements.'],
 ['حلوا: شراء 12,000 + 400 يوميا أو إيجار 800 يوميا.','12,000 + 400d = 800d ← d = 30. أقل من 30 نستأجر، أكثر نشتري.'],
-['قارنوا بين أنواع العقود الثلاثة.','Fixed-price: سعر ثابت ومخاطرة قليلة للمشتري. Cost-reimbursable: تكاليف فعلية + رسوم، للتقنيات الجديدة. T&M: خليط، لما الشغل مو واضح.'],
+['قارنوا بين أنواع العقود الثلاثة.','Fixed-price: سعر ثابت ومخاطرة قليلة للمشتري. Cost-reimbursable: تكاليف فعلية + رسوم، للتقنيات الجديدة. T&M: خليط، لما الشغل ليس واضح.'],
 ['إيش الفرق بين RFQ و RFP؟','RFQ لأسعار عناصر محددة والاختيار بأقل سعر. RFP لحلول مختلفة والاختيار بمعايير متعددة.'],
 ['إيش الفرق بين ASP و SaaS؟','ASP يستضيف برنامج غيره ويديره. SaaS يطور ويدير برنامجه هو.'],
 ['عددوا أنواع إغلاق المشروع.','Normal/extinction، perpetual/starvation، premature، change in priorities، failed.'],

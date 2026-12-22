@@ -1,5 +1,5 @@
 reg('os',{id:'c7',t:'Chapter 7: Storage Management',en:'Chapter 7: Storage Management',
-src:'المصدر: سلايدات Chapter 7 (31 سلايد) من ملف Chapter 7 - Storage Management V2.1. الرسومات (الهارد ديسك، رسومات حركة الـ head، شجرة المجلدات، شاشات الـ terminal) قريتها من الصور ووصفتها بالكلام، وكل أرقام الـ disk scheduling تأكدت منها ببرنامج Python. صححت خطأ حسابي في سلايد 12 (SSTF المجموع الصحيح 236 مو 245).',
+src:'المصدر: سلايدات Chapter 7 (31 سلايد) من ملف Chapter 7 - Storage Management V2.1. الرسومات (الهارد ديسك، رسومات حركة الـ head، شجرة المجلدات، شاشات الـ terminal) قريتها من الصور ووصفتها بالكلام، وكل أرقام الـ disk scheduling تأكدت منها ببرنامج Python. صححت خطأ حسابي في سلايد 12 (SSTF المجموع الصحيح 236 ليس 245).',
 body:`
 <div class="box key"><b>خريطة الفصل</b> <span class="sl">سلايد 2</span>
 3 أجزاء: <b>7.1</b> Mass-Storage Structure (تركيب الـ magnetic disk، الـ disk scheduling بأربع خوارزميات FCFS و SSTF و SCAN و C-SCAN، والـ disk formatting) ← <b>7.2</b> File-System Interface (الـ file وصفاته attributes، الـ file operations، أنواع الملفات، والـ directory structure) ← <b>7.3</b> أوامر Linux لإدارة التخزين (mkdir, cd, rmdir, cat, rm, cp, mv, wc, head, tail).<br>
@@ -51,7 +51,7 @@ body:`
 <b>Initial head position</b>: <b>53</b><br>
 الديسك فيه cylinders من <b>0 إلى 199</b> (واضح من الرسمة فوق كل مثال).<br>
 <b>Head movement</b> لكل خطوة = |المكان الجديد − المكان الحالي| (نستخدم <b>absolute value</b> عشان الرقم ما يطلع سالب). والـ <b>Total head movement</b> = مجموع كل الخطوات، ووحدته <b>cylinders</b>.</div>
-<div class="box warn"><b>ملاحظة على السلايدات 12 و14 و16</b>تحت العنوان مكتوب "Disk Head Movement (<b>FCFS Order</b>)" في أمثلة SSTF و SCAN و C-SCAN. هذا نسخ ولصق من سلايد FCFS. الترتيب في كل مثال هو ترتيب الخوارزمية نفسها، مو FCFS.</div>
+<div class="box warn"><b>ملاحظة على السلايدات 12 و14 و16</b>تحت العنوان مكتوب "Disk Head Movement (<b>FCFS Order</b>)" في أمثلة SSTF و SCAN و C-SCAN. هذا نسخ ولصق من سلايد FCFS. الترتيب في كل مثال هو ترتيب الخوارزمية نفسها، ليس FCFS.</div>
 
 <h2>7. FCFS: First Come First Serve <span class="sl">سلايد 9</span></h2>
 <p><b>كيف تشتغل</b>: أبسط خوارزمية. الطلبات تنخدم <b>بنفس ترتيب وصولها</b>. هي عادلة بطبيعتها (intrinsically fair) لأن الطلبات تنخدم بالتسلسل.</p>
@@ -94,7 +94,7 @@ body:`
 <tr><td>8</td><td>124</td><td>183</td><td>|183−124| = 59</td></tr>
 <tr><td colspan="3"><b>Total Head Movement</b></td><td><b>236 cylinders</b></td></tr></tbody></table>
 التحقق: 12+2+30+23+84+24+2+59 = <b>236</b> ✔</div>
-<div class="box warn"><b>خطأ حسابي في سلايد 12 ⚠️</b>السلايد كاتب |37−67| = <b>39</b> والمجموع <b>245 cylinders</b>. الصحيح: 67−37 = <b>30</b>، والمجموع الصحيح <b>236 cylinders</b> (وهذا نفس الرقم اللي في كتاب Silberschatz). ودليل ثاني إن 39 غلط: لو المسافة لـ 37 كانت 39، كان 98 (مسافة 31) أقرب، و SSTF كانت بتروح لـ 98 مو 37. في الامتحان اكتبوا <b>236</b>.</div>
+<div class="box warn"><b>خطأ حسابي في سلايد 12 ⚠️</b>السلايد كاتب |37−67| = <b>39</b> والمجموع <b>245 cylinders</b>. الصحيح: 67−37 = <b>30</b>، والمجموع الصحيح <b>236 cylinders</b> (وهذا نفس الرقم اللي في كتاب Silberschatz). ودليل ثاني إن 39 غلط: لو المسافة لـ 37 كانت 39، كان 98 (مسافة 31) أقرب، و SSTF كانت بتروح لـ 98 ليس 37. في الامتحان اكتبوا <b>236</b>.</div>
 <div class="box img"><b>صورة سلايد 12</b>نفس خط الأرقام 0 إلى 199. الخط يبدأ من 53، يروح شوي يمين لـ 65 و 67، يرجع يسار لـ 37 ثم 14، وبعدين يروح يمين مرة وحدة طويلة لـ 98 و 122 و 124 و 183. أقل تعرج بوايد من FCFS.</div>
 <div class="box warn"><b>نصيحة 🔸</b>لو فيه تعادل (طلبين على نفس المسافة)، السلايدات ما حددت قاعدة. اكتبوا الافتراض اللي اخترتوه (مثلا نكمل بنفس اتجاه الحركة) عشان المصحح يفهم حلكم.</div>
 
@@ -102,7 +102,7 @@ body:`
 <p><b>كيف تشتغل</b>: الـ head يخدم الطلبات وهو يمشي <b>في اتجاه واحد</b>. لما يوصل <b>طرف الديسك (end of the disk)</b> يعكس الاتجاه. الطلبات تنخدم لما الـ head يمر فوق الـ cylinders حقها. الذراع يروح ويجي مثل <b>المصعد (elevator)</b>.</p>
 <p><b>ليش اسمها Elevator Algorithm؟</b> المصعد يخدم الطلبات وهو طالع، يوصل آخر شي، ينزل ويخدم الباقي. كذا يغطي كل الـ cylinders بشكل منظم.</p>
 <table class="stack"><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody>
-<tr><td>أحسن من FCFS<br>Starvation أقل من SSTF<br>Waiting time أكثر انتظام (more uniform)<br>كفؤة للطوابير الكبيرة</td><td>الطلبات اللي عند طرف الديسك ممكن تنتظر أطول<br>الـ head <b>دايما يروح لطرف الديسك</b> حتى لو ما فيه طلبات هناك<br>مو دايما أقل حركة ممكنة</td></tr></tbody></table>
+<tr><td>أحسن من FCFS<br>Starvation أقل من SSTF<br>Waiting time أكثر انتظام (more uniform)<br>كفؤة للطوابير الكبيرة</td><td>الطلبات اللي عند طرف الديسك ممكن تنتظر أطول<br>الـ head <b>دايما يروح لطرف الديسك</b> حتى لو ما فيه طلبات هناك<br>ليس دايما أقل حركة ممكنة</td></tr></tbody></table>
 <div class="box sx"><b>سلايد 14: SCAN Example 1 (الاتجاه الأول نحو 0، يعني يسار/نازل)</b>
 الطلبات الأصغر من 53 (بالترتيب النازل): 37، 14. بعدين نكمل لين <b>0</b> (طرف الديسك)، ونرجع نخدم الأكبر من 53 بالترتيب الطالع: 65، 67، 98، 122، 124، 183.
 <table class="stack"><thead><tr><th>Step</th><th>From</th><th>To</th><th>Head Movement</th></tr></thead><tbody>
@@ -118,7 +118,7 @@ body:`
 <tr><td colspan="3"><b>Total Head Movement</b></td><td><b>236 cylinders</b></td></tr></tbody></table>
 التحقق: 16+23+14+65+2+31+24+2+59 = <b>236</b> ✔. وبطريقة مختصرة: (53−0) + (183−0) = 53 + 183 = <b>236</b>.</div>
 <div class="box img"><b>صورة سلايد 14</b>الخط يبدأ من 53 ويمشي يسار لـ 37 ثم 14 ثم يلمس <b>0</b> (طرف الديسك)، وبعدين يرجع يمين بخط واحد طويل يمر على 65، 67، 98، 122، 124 ويوقف عند 183. شكل حرف V مايل.</div>
-<div class="box sx"><b>تمرين زيادة (مو في السلايدات): نفس المثال بس الاتجاه نحو 199 (يمين/طالع)</b>
+<div class="box sx"><b>تمرين زيادة (ليس في السلايدات): نفس المثال بس الاتجاه نحو 199 (يمين/طالع)</b>
 53 ← 65 ← 67 ← 98 ← 122 ← 124 ← 183 ← <b>199</b> ← 37 ← 14<br>
 الحركة: 12 + 2 + 31 + 24 + 2 + 59 + 16 + 162 + 23 = <b>331 cylinders</b>.<br>
 المختصر: (199−53) + (199−14) = 146 + 185 = <b>331</b>. شوفوا كيف الاتجاه الأول يغير الجواب، فلازم تقرون الاتجاه في السؤال زين.</div>
@@ -148,10 +148,10 @@ body:`
 <div class="box img"><b>صورة سلايد 16</b>الخط يبدأ من 53 ويمشي يمين على 65، 67، 98، 122، 124، 183 لين يلمس <b>199</b>، بعدين فيه خط أفقي طويل يرجع لـ <b>0</b> (هذي الرجعة بدون خدمة)، ومن 0 يكمل يمين لـ 14 ثم 37.</div>
 <div class="box warn"><b>انتبهوا: هل نحسب الرجعة؟ 🔸</b>السلايدات <b>تحسب</b> الرجعة 199 ← 0 (199 cylinder) ضمن المجموع، فالجواب 382. بعض الكتب ما تحسبها، وساعتها الجواب 382 − 199 = <b>183</b>. في امتحانكم امشوا على طريقة السلايدات (382) إلا إذا السؤال قال غير كذا.</div>
 
-<h2>11. زيادة من الكتاب: LOOK و C-LOOK <span class="sl">مو في السلايدات</span></h2>
+<h2>11. زيادة من الكتاب: LOOK و C-LOOK <span class="sl">ليس في السلايدات</span></h2>
 <p>السلايدات ما فيها إلا 4 خوارزميات، بس كتاب Silberschatz (المرجع في سلايد 31) يذكر نسختين محسنتين. حطيناهم عشان لو جاكم سؤال عنهم:</p>
 <ul><li><b>LOOK</b>: مثل SCAN، بس الـ head <b>ما يروح لطرف الديسك</b>. يوصل <b>آخر طلب</b> في الاتجاه ويرجع على طول.</li>
-<li><b>C-LOOK</b>: مثل C-SCAN، بس يوصل آخر طلب في الاتجاه، ويرجع <b>لأول (أصغر) طلب</b> مو لـ 0.</li></ul>
+<li><b>C-LOOK</b>: مثل C-SCAN، بس يوصل آخر طلب في الاتجاه، ويرجع <b>لأول (أصغر) طلب</b> ليس لـ 0.</li></ul>
 <div class="box sx"><b>LOOK على نفس المثال (الاتجاه نحو 0)</b>
 53 ← 37 ← 14 ← 65 ← 67 ← 98 ← 122 ← 124 ← 183<br>
 الحركة: 16 + 23 + 51 + 2 + 31 + 24 + 2 + 59 = <b>208 cylinders</b>.<br>
@@ -284,7 +284,7 @@ $ cat &gt; Kali.txt
 (اكتبوا أي محتوى ثم Ctrl+D، أو Ctrl+Z حسب السلايد)
 $ cd ..
 $ cd ..</code></pre>
-طريقة أقصر (زيادة): <code>mkdir -p IT/OS IT/Security</code> ثم <code>cat &gt; IT/OS/Kali.txt</code>. الخيار <code>-p</code> يسوي المجلدات الأب إذا مو موجودة.</div>
+طريقة أقصر (زيادة): <code>mkdir -p IT/OS IT/Security</code> ثم <code>cat &gt; IT/OS/Kali.txt</code>. الخيار <code>-p</code> يسوي المجلدات الأب إذا ليس موجودة.</div>
 
 <h2>22. cat لعرض ملف والإضافة عليه وترقيم الأسطر <span class="sl">سلايد 28</span></h2>
 <table class="stack"><thead><tr><th>الأمر</th><th>إيش يسوي</th></tr></thead><tbody>
@@ -369,7 +369,7 @@ quiz:[
 ['All tracks with the same radius on all platters form a:',['Sector','Cylinder','Spindle','Partition'],1,'سلايد 5.'],
 ['The time for the disk arm to move the heads to the right cylinder is called:',['Rotational latency','Transfer time','Seek time','Bandwidth'],2,'سلايد 7.'],
 ['Queue 98, 183, 37, 122, 14, 124, 65, 67, head at 53. Total head movement with FCFS?',['640','236','382','245'],0,'سلايد 10: 45+85+146+85+108+110+59+2.'],
-['Same queue, head at 53. The correct total head movement with SSTF is:',['245','236','208','640'],1,'سلايد 12 كاتب 245 بس |37−67| = 30 مو 39، فالصحيح 236.'],
+['Same queue, head at 53. The correct total head movement with SSTF is:',['245','236','208','640'],1,'سلايد 12 كاتب 245 بس |37−67| = 30 ليس 39، فالصحيح 236.'],
 ['With SSTF from head 53, which request is served first?',['37','67','65','98'],2,'سلايد 12: 65 أقرب (مسافة 12).'],
 ['Which algorithm may cause starvation?',['FCFS','C-SCAN','All of them equally','SSTF'],3,'سلايد 11.'],
 ['SCAN is also called the:',['Circular algorithm','Elevator algorithm','Greedy algorithm','Round robin algorithm'],1,'سلايد 13.'],

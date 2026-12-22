@@ -41,7 +41,7 @@ body:`
 <ul><li><b>Read (r)</b>: تقرون محتوى الملف أو المجلد.</li><li><b>Write (w)</b>: تكتبون فيه.</li><li><b>Execute (x)</b>: تشغّلون الملف (لو كان برنامج).</li></ul>
 <p>في أنظمة شبيهة بـ UNIX، كل ملف له ثلاث قوائم: <b>user</b> (صاحب الملف)، <b>group</b> (المجموعة)، <b>other</b> (الباقين). وتنكتب كذا: <code>rwx rwx rwx</code>.</p>
 <table><thead><tr><th>الجزء الأول</th><th>الجزء الثاني</th><th>الجزء الثالث</th></tr></thead><tbody><tr><td>user</td><td>group</td><td>other</td></tr></tbody></table>
-<p>والشرطة <code>-</code> معناها الصلاحية مو موجودة.</p>
+<p>والشرطة <code>-</code> معناها الصلاحية ليس موجودة.</p>
 <div class="box sx"><b>مثال السلايد 8: طارق والملف الخاص</b>طارق يبي ملف المشروع خاص تمامًا: هو بس يقرا ويعدل، وأمل وباقي الموظفين ما لهم أي وصول. أي صيغة؟<br>A) rwx rwx rwx &nbsp; B) rwx --- --- &nbsp; C) r-x r-x r-x &nbsp; D) rwx r-x ---<br><b>الجواب: B</b>. الجزء الأول (طارق) كامل، والجزئين الثاني والثالث فاضيين.</div>
 <div class="box ex"><b>تدريب من عندي</b><code>rw- r-- ---</code>: الصاحب يقرا ويكتب، المجموعة تقرا بس، الباقين ولا شي.</div>
 
@@ -92,7 +92,7 @@ body:`
 <tr><td>القاعدة 2</td><td><b>No Write Down</b>: ما تكتبون بيانات في مستوى أقل منك</td><td><b>No Write Up</b>: صاحب السلامة المنخفضة ما يكتب في مستوى أعلى</td></tr>
 <tr><td>المستويات في الصورة</td><td>Top Secret / Secret / Unclassified</td><td>High / Medium / Low Integrity</td></tr></tbody></table>
 <p>وفي المستويين: القراءة والكتابة في <b>نفس المستوى</b> مسموحة.</p>
-<div class="box ex"><b>ليش القواعد كذا؟ تعليل من عندي</b>Bell-LaPadula: لو سمحنا "Write Down"، واحد عنده Secret ممكن ينسخ السر لملف Unclassified ويشوفه الكل، فيتسرب. Biba: لو سمحنا "Read Down"، واحد موثوق ممكن ياخذ معلومة من مصدر مو موثوق ويبني عليها، فتتلوث بياناته. Biba هو عكس Bell-LaPadula بالضبط.</div>
+<div class="box ex"><b>ليش القواعد كذا؟ تعليل من عندي</b>Bell-LaPadula: لو سمحنا "Write Down"، واحد عنده Secret ممكن ينسخ السر لملف Unclassified ويشوفه الكل، فيتسرب. Biba: لو سمحنا "Read Down"، واحد موثوق ممكن ياخذ معلومة من مصدر ليس موثوق ويبني عليها، فتتلوث بياناته. Biba هو عكس Bell-LaPadula بالضبط.</div>
 
 <h3>Brewer and Nash (Chinese Wall) <span class="sl">سلايد 17</span></h3>
 <p>يحدّث الصلاحيات <b>ديناميكيًا</b> حسب أفعالك السابقة. أول ما تفتحون ملف شركة في "فئة تضارب مصالح"، يطلع "جدار" افتراضي يمنعك من كل بيانات منافسيها.</p>

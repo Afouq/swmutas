@@ -10,7 +10,7 @@ body:`
 <p>أنواع النماذج <span class="sl">سلايد 30</span>: Flat file، Hierarchical، Network، Object-oriented، Relational.</p>
 
 <h2>Conceptual Model <span class="sl">سلايد 33</span></h2>
-<ul><li>يغطي احتياجات الشغل الوظيفية والمعلوماتية، الحالية وممكن المستقبلية.</li><li>يركز على <b>إيش المثالي</b>، مو على طريقة التنفيذ.</li><li>فيه كل الـ entities والعلاقات والـ attributes.</li><li>اسمه <b>ERM</b> ونرسمه بـ <b>ERD</b>.</li></ul>
+<ul><li>يغطي احتياجات الشغل الوظيفية والمعلوماتية، الحالية وممكن المستقبلية.</li><li>يركز على <b>إيش المثالي</b>، ليس على طريقة التنفيذ.</li><li>فيه كل الـ entities والعلاقات والـ attributes.</li><li>اسمه <b>ERM</b> ونرسمه بـ <b>ERD</b>.</li></ul>
 
 <h1>2. ER Model <span class="sl">سلايد 34 لين 38</span></h1>
 <p>قدمه <b>Peter Chen سنة 1976</b>. تمثيل منطقي مفصل لبيانات المنظمة: قائمة بكل الـ entities والـ attributes والعلاقات المهمة.</p>

@@ -4,7 +4,7 @@ body:`
 <div class="box key"><b>خريطة الفصل</b>إيش الـ object ← الـ semantic gap ← procedural مقابل OO ← الـ object model (4 عناصر رئيسية و3 ثانوية) ← طبيعة الـ object (state، behavior، identity) ← أنواع العمليات ← roles و responsibilities ← العلاقات بين الـ objects (links، aggregation، composition) ← الـ class ← العلاقات بين الـ classes (association، inheritance وأنواعه) ← سيناريوهات محلولة.</div>
 
 <h1>1. يعني إيش Object؟</h1>
-<ul><li>كل شي في حياتنا object، وكل object له وجود وهوية خاصة.</li><li>في البرنامج، الـ object كيان مكتفي بذاته: فيه <b>بيانات</b> (attributes) و<b>عمليات</b> (methods).</li><li>نفكر في البرنامج كمجموعة objects، مو مجموعة بيانات وعمليات منفصلة.</li></ul>
+<ul><li>كل شي في حياتنا object، وكل object له وجود وهوية خاصة.</li><li>في البرنامج، الـ object كيان مكتفي بذاته: فيه <b>بيانات</b> (attributes) و<b>عمليات</b> (methods).</li><li>نفكر في البرنامج كمجموعة objects، ليس مجموعة بيانات وعمليات منفصلة.</li></ul>
 <div class="box ex"><b>كيف تعرفون الـ object من السيناريو؟</b>دوروا على <b>الأسماء (nouns)</b>، وجربوا تحطون "The" قبلها (The bank، The date). <b>الأفعال (verbs)</b> تصير behaviors أو methods.</div>
 <table class="stack"><tr><th>Attributes (characteristics)</th><th>Behaviors (things it can do)</th></tr>
 <tr><td>السيارة 4wd أو saloon، التلفون أسود أو أبيض، التلفزيون 40 أو 55 إنش</td><td>التلفون يرن، السيارة تتحرك، الكورة تنط</td></tr></table>
@@ -36,7 +36,7 @@ body:`
 <li><b>Persistence</b>: الـ object يبقى موجود حتى بعد ما ينتهي اللي أنشأه.</li></ul>
 
 <h1>4. طبيعة الـ Object: State و Behavior و Identity</h1>
-<p>"An object has <b>state, behavior, and identity</b>". كلمة instance و object نفس الشي. في أشياء مو objects بل attributes، مثل العمر واللون.</p>
+<p>"An object has <b>state, behavior, and identity</b>". كلمة instance و object نفس الشي. في أشياء ليس objects بل attributes، مثل العمر واللون.</p>
 <div class="box warn"><b>مثال المطرقة</b>اللي ماسك مطرقة يشوف كل شي مسمار. المبرمج الـ OO ممكن يحسب كل شي object، وهذا غلط.</div>
 <ul>
 <li><b>State</b>: كل خصائص الـ object (عادة ثابتة) + قيمها الحالية (عادة متغيرة). مثال: آلة البيع في حالة "ينتظر فلوس"، بعد ما تحط الفلوس تنتقل لحالة "ينتظر اختيار". القيمة ممكن ثابتة (الرقم التسلسلي للسيارة) أو متغيرة (ثروة الشخص).</li>

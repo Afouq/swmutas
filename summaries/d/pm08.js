@@ -27,7 +27,7 @@ body:`
 <tr><td><b>I</b> Informed</td><td>لازم نبلغه بالتقدم</td></tr></tbody></table>
 <div class="box warn"><b>انتبهوا</b>المعروف عالميا A في RACI = <b>Accountable</b>. السلايدات كاتبة <b>Approval</b>. الفكرة نفسها: شخص واحد هو المسؤول النهائي ويوافق.</div>
 <table class="stack"><thead><tr><th>PARIS</th><th>المعنى</th></tr></thead><tbody>
-<tr><td><b>P</b> Participant</td><td>مشارك بس مو على مستوى حاسم</td></tr>
+<tr><td><b>P</b> Participant</td><td>مشارك بس ليس على مستوى حاسم</td></tr>
 <tr><td><b>A</b> Accountable</td><td>يرد على الإدارة عن حالة المهمة</td></tr>
 <tr><td><b>R</b> Review required</td><td>لازم يراجع</td></tr>
 <tr><td><b>I</b> Input required</td><td>لازم يعطي مدخلات</td></tr>

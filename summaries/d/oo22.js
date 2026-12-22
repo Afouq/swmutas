@@ -11,11 +11,11 @@ body:`
 <h2>العناصر</h2>
 <table class="stack"><tr><th>العنصر</th><th>الشرح</th><th>الرسم</th></tr>
 <tr><td><b>Subject / system boundary</b></td><td>النظام اللي نصممه، ونطاقه</td><td>مستطيل واسمه فوق، الـ use cases داخله والـ actors برا</td></tr>
-<tr><td><b>Actor</b></td><td><b>دور</b> مو شخص محدد: شخص أو منظمة أو نظام خارجي</td><td>stick man واسمه تحته أو فوقه</td></tr>
+<tr><td><b>Actor</b></td><td><b>دور</b> ليس شخص محدد: شخص أو منظمة أو نظام خارجي</td><td>stick man واسمه تحته أو فوقه</td></tr>
 <tr><td><b>Use case</b></td><td>عملية رئيسية تفيد المستخدم، اسمها <b>فعل + اسم</b> (Withdraw Cash، Place Order)</td><td>بيضاوي (oval)</td></tr>
 <tr><td><b>Association</b></td><td>الـ actor والـ use case يتواصلون</td><td>خط متصل</td></tr></table>
 <ul><li><b>Primary actor</b>: يبدأ الـ use case ويستفيد مباشرة، عادة <b>يسار</b> النظام.</li><li><b>Secondary actor</b>: يساعد، عادة <b>يمين</b> النظام.</li><li>اسم الـ actor الـ abstract يتكتب <i>مائل</i>، وكل actor لازم له اسم.</li></ul>
-<div class="box warn"><b>إيش مو use case؟</b>السلوك الداخلي للنظام. مثلاً في الكاميرا: Open Shutter و Close Shutter و Flash مو use cases، لأنها مو هدف للمستخدم. الهدف "Take Photo".</div>
+<div class="box warn"><b>إيش ليس use case؟</b>السلوك الداخلي للنظام. مثلاً في الكاميرا: Open Shutter و Close Shutter و Flash ليس use cases، لأنها ليس هدف للمستخدم. الهدف "Take Photo".</div>
 
 <h2>خطوات تحديد الـ use cases</h2>
 <ol><li>نراجع المتطلبات.</li><li>نحدد حدود النظام.</li><li>نحدد الـ primary actors وأهدافهم.</li><li>نحدد العمليات والـ use cases الرئيسية.</li><li>نراجع: نقسم أو ندمج، ونضيف الناقص.</li></ol>
@@ -75,12 +75,12 @@ defs:[
 ['Join node','يزامن التدفقات المتوازية، خط عريض','Ch2.2'],
 ['Swimlane','قسم يجمع الأفعال حسب منو يسويها','Ch2.2']],
 quiz:[
-['An actor represents:',['A specific person','A role','A use case','A class'],1,'دور مو شخص محدد.'],
+['An actor represents:',['A specific person','A role','A use case','A class'],1,'دور ليس شخص محدد.'],
 ['Use case names follow the pattern:',['Noun only','Verb + noun','Adjective + noun','Noun + verb'],1,'مثل Withdraw Cash.'],
 ['Primary actors are usually drawn on the:',['Right','Left','Top','Inside the boundary'],1,'والـ secondary على اليمين.'],
 ['Optional behavior added to a base use case uses:',['include','extend','generalization','association'],1,'include للإجباري.'],
 ['In an include relationship, the dashed arrow points:',['From included to base','From base to included','Both ways','No arrow'],1,'الأساسي يحتاج المشمول.'],
-['Open Shutter in a camera system is:',['A good use case','An internal behavior, not a use case','An actor','A subject'],1,'مو هدف للمستخدم.'],
+['Open Shutter in a camera system is:',['A good use case','An internal behavior, not a use case','An actor','A subject'],1,'ليس هدف للمستخدم.'],
 ['Which node stops ALL flows in an activity?',['Flow final','Activity final','Merge','Join'],1,'الـ flow final يوقف تدفق واحد.'],
 ['Which node splits a flow into concurrent flows?',['Decision','Merge','Fork','Join'],2,'والـ join يجمعها.'],
 ['Merge should NOT be used to:',['Bring alternate flows together','Synchronize concurrent flows','Accept a single outgoing flow','Combine with a decision'],1,'المزامنة للـ join.'],
@@ -93,7 +93,7 @@ recall:[
 ['إيش الفرق بين flow final و activity final؟','flow final ينهي تدفق واحد (دائرة فيها X)، و activity final يوقف كل التدفقات (bull eye).'],
 ['إيش الفرق بين decision/merge و fork/join؟','decision و merge للبدائل ورسمتهم معين. fork و join للتوازي ورسمتهم خط عريض.'],
 ['ارسموا بالكلام use case diagram للفندق.','Customer (abstract) ← Tour Group و Individual. الـ use cases: Book، Cancel مع Booking Clerk، و Check In، Check Out مع Receptionist.'],
-['ليش Open Shutter مو use case؟','لأنه سلوك داخلي للنظام مو هدف يبيه المستخدم.']],
+['ليش Open Shutter ليس use case؟','لأنه سلوك داخلي للنظام ليس هدف يبيه المستخدم.']],
 sum:`<h3>Chapter 2.2 in English</h3><ul>
 <li>Use case diagram answers who the system is for (actors) and what it must do (use cases). Elements: subject boundary, actors (roles; primary left, secondary right), use cases (verb + noun ovals), associations.</li>
 <li>Relationships: actor generalization, use case generalization, include (mandatory, base → included), extend (optional, extending → base), association.</li>

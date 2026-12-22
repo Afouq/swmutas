@@ -6,7 +6,7 @@ body:`
 <li>تعريف <b>variable aggregate</b> في السلايد ("contains an instance of the same kind of aggregate، levels unlimited") هو تعريف الـ <b>recursive</b> aggregate. الـ variable: عدد المستويات محدد بس عدد الأجزاء يتغير.</li>
 <li>سلايد الـ candidate keys يقول مرتين "one-to-many": الأولى صح (مفتاح واحد، الطرف الـ many)، والثانية الصح فيها <b>one-to-one</b> (مفتاحين، أي واحد من الطرفين).</li>
 <li>"bliss the normal separation" المقصود <b>blurs</b>: الـ metadata تخلط الحد بين النموذج والعالم الحقيقي.</li>
-<li>سلايد الـ MVC يذكر C مع لغات OO، و C مو لغة كائنية.</li></ul></div>
+<li>سلايد الـ MVC يذكر C مع لغات OO، و C ليس لغة كائنية.</li></ul></div>
 
 <h2>Building Quality Classes</h2>
 <ul><li>النظام ينبني من أقل عدد أجزاء ثابتة، عامة قد ما نقدر، داخل framework موحد. في الـ OO هالأجزاء هي الـ classes والـ objects.</li>
@@ -23,7 +23,7 @@ body:`
 
 <h2>Propagation of Operations</h2>
 <p>اسمها الثاني <b>triggering</b>: تطبيق operation تلقائياً على شبكة objects لما نطبقها على object البداية. تحريك aggregate يحرك أجزاءه، وانتشار الـ operation للأجزاء <b>علامة قوية على aggregation</b>.</p>
-<div class="box ex"><b>مثال النسخ</b>Person يملك Documents، و Document فيه Paragraphs، و Paragraph فيه Characters.<ul><li><code>copy</code> ينتشر من Document ← Paragraph ← Character.</li><li>ما ينتشر بالعكس: ننسخ فقرة بدون الوثيقة كلها.</li><li>نسخ Document ينسخ <b>رابط</b> المالك، مو نسخة من الـ Person.</li></ul></div>
+<div class="box ex"><b>مثال النسخ</b>Person يملك Documents، و Document فيه Paragraphs، و Paragraph فيه Characters.<ul><li><code>copy</code> ينتشر من Document ← Paragraph ← Character.</li><li>ما ينتشر بالعكس: ننسخ فقرة بدون الوثيقة كلها.</li><li>نسخ Document ينسخ <b>رابط</b> المالك، ليس نسخة من الـ Person.</li></ul></div>
 <p>تنفع بعد لـ save، restore، destroy، print، lock، display. رسمها: <b>سهم صغير واسم الـ operation</b> جنب الـ association، والسهم يبين اتجاه الانتشار.</p>
 
 <h2>Abstract و Concrete Classes</h2>
@@ -40,11 +40,11 @@ body:`
 <p>بيانات توصف بيانات ثانية. تستخدمها اللغات والـ RDBMS (meta tables تخزن تعريف الجداول). محيرة لأنها تخلط الحد بين النموذج والعالم الحقيقي.</p>
 
 <h2>Candidate Keys</h2>
-<ul><li>أقل مجموعة attributes تعرف الـ object أو الـ link بشكل فريد. مفهوم <b>منطقي</b> مو خاص بقواعد البيانات.</li><li>الجدول ممكن يكون له أكثر من candidate key، وواحد منها هو الـ <b>primary key</b>.</li></ul>
+<ul><li>أقل مجموعة attributes تعرف الـ object أو الـ link بشكل فريد. مفهوم <b>منطقي</b> ليس خاص بقواعد البيانات.</li><li>الجدول ممكن يكون له أكثر من candidate key، وواحد منها هو الـ <b>primary key</b>.</li></ul>
 <table class="stack"><tr><th>الـ association</th><th>الـ candidate key</th></tr><tr><td>many-to-many</td><td>الطرفين مع بعض</td></tr><tr><td>one-to-many</td><td>واحد: الـ object في طرف الـ many</td></tr><tr><td>one-to-one</td><td>اثنين: أي واحد من الطرفين</td></tr></table>
 
 <h2>Constraints</h2>
-<p>علاقات اعتماد بين objects مو بينها input-output. تكون بين: objectين بنفس الوقت، نسخ نفس الـ object بأوقات مختلفة، أو objects مختلفة بأوقات مختلفة. <b>Preconditions</b> شروط على المدخلات، و<b>postconditions</b> شروط مضمونة على المخرجات.</p>
+<p>علاقات اعتماد بين objects ليس بينها input-output. تكون بين: objectين بنفس الوقت، نسخ نفس الـ object بأوقات مختلفة، أو objects مختلفة بأوقات مختلفة. <b>Preconditions</b> شروط على المدخلات، و<b>postconditions</b> شروط مضمونة على المخرجات.</p>
 
 <h2>مقاييس Booch الخمسة لجودة الـ classes</h2>
 <table class="stack"><tr><th>المقياس</th><th>المعنى</th></tr>
@@ -52,7 +52,7 @@ body:`
 <tr><td><b>Cohesion</b></td><td>قد إيش الحالة والسلوك مترابطين. مستوياته: الـ method الواحد، الـ data والـ methods داخل الـ class، الهرم كله. <b>نبيه عالي</b>.</td></tr>
 <tr><td><b>Sufficiency</b></td><td>الـ class فيه تفاصيل كفاية للشي اللي يمثله</td></tr>
 <tr><td><b>Completeness</b></td><td>فيه كل السلوك المفيد عشان ينعاد استخدامه</td></tr>
-<tr><td><b>Primitiveness</b></td><td>classes صغيرة وسهلة. الـ method primitive إذا ما ينكتب إلا بالوصول المباشر للحالة. لو نقدر نكتبه بـ methods ثانية، فهو مو primitive.</td></tr></table>
+<tr><td><b>Primitiveness</b></td><td>classes صغيرة وسهلة. الـ method primitive إذا ما ينكتب إلا بالوصول المباشر للحالة. لو نقدر نكتبه بـ methods ثانية، فهو ليس primitive.</td></tr></table>
 <div class="box ex"><b>طريقة الحفظ</b>C-C-S-C-P: Coupling، Cohesion، Sufficiency، Completeness، Primitiveness. Coupling ينزل و Cohesion يرتفع.</div>
 
 <h2>MVC (Model-View-Controller)</h2>
@@ -79,7 +79,7 @@ defs:[
 ['Join class','class يورث من أكثر من superclass.','Multiple Inheritance'],
 ['Metadata','بيانات توصف بيانات.','Meta Data'],
 ['Candidate key','أقل مجموعة attributes تعرف الـ object بشكل فريد.','Candidate Keys'],
-['Constraint','علاقة اعتماد بين objects مو input-output.','Constraints'],
+['Constraint','علاقة اعتماد بين objects ليس input-output.','Constraints'],
 ['Coupling','قد إيش الـ classes تعتمد على بعض. نبيه قليل.','Booch Metrics'],
 ['Cohesion','قد إيش الحالة والسلوك مترابطين. نبيه عالي.','Booch Metrics'],
 ['Primitiveness','الـ method ما ينكتب إلا بالوصول المباشر للحالة.','Booch Metrics'],
@@ -103,7 +103,7 @@ quiz:[
 recall:[
 ['عددوا خطوات تحديد semantics الـ classes.','تحليل سيناريوهات، توزيع المسؤوليات، تقسيمها للتوازن، أدوار كل object، operations، التعاون.'],
 ['فرقوا بين fixed و variable و recursive aggregate.','Fixed أجزاؤه محددة. Variable مستوياته محددة وأجزاؤه تتغير. Recursive يحتوي نفس النوع بلا حد.'],
-['اشرحوا الـ propagation بمثال الوثيقة.','copy ينتشر من Document لـ Paragraph لـ Character، وما ينتشر بالعكس، وينسخ رابط المالك مو المالك.'],
+['اشرحوا الـ propagation بمثال الوثيقة.','copy ينتشر من Document لـ Paragraph لـ Character، وما ينتشر بالعكس، وينسخ رابط المالك ليس المالك.'],
 ['فرقوا بين abstract class و concrete class و abstract operation.','Abstract ما لها نسخ مباشرة. Concrete لها نسخ والأوراق لازم concrete. Abstract operation protocol بدون method، {abstract}.'],
 ['كم candidate key لكل نوع association؟','Many-to-many: الطرفين مع بعض. One-to-many: واحد (طرف الـ many). One-to-one: اثنين.'],
 ['عددوا مقاييس Booch الخمسة واشرحوا اثنين.','Coupling (اعتماد، نبيه قليل)، Cohesion (ترابط، نبيه عالي)، Sufficiency، Completeness، Primitiveness.'],

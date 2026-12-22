@@ -111,7 +111,7 @@ body:`
   &lt;li&gt;Business&lt;/li&gt;
 &lt;/ol&gt;</pre>
 <p><b>الناتج 🔸</b>: 1. IT وتحته نقطتين DB و NW بمسافة لداخل، بعدين 2. Business.</p>
-<div class="box warn"><b>أهم نقطة 🔸</b>القائمة الداخلية تنحط <b>داخل الـ li</b> (قبل &lt;/li&gt;)، مو بين li و li.</div>
+<div class="box warn"><b>أهم نقطة 🔸</b>القائمة الداخلية تنحط <b>داخل الـ li</b> (قبل &lt;/li&gt;)، ليس بين li و li.</div>
 `,
 defs:[
 ['<img>','Empty element (no closing tag) that adds an image; attributes src, alt, height, width.','6-7'],

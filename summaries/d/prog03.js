@@ -10,7 +10,7 @@ body:`
 
 <h2>1. التنفيذ الشرطي Conditional Execution <span class="sl">سلايد 3 إلى 18</span></h2>
 <p>نفحص شرط، وبعدين <b>ننفذ أو نتجاوز</b> مجموعة جمل. هي <b>جملة اتخاذ قرار decision-making</b> تفحص منطقيًا إذا الشرط True أو False، وتتحكم في <b>مسار التنفيذ flow of execution</b>. الجمل تتنفذ <b>بس لو الشرط True</b>.</p>
-<div class="box sx"><b>مثال السلايد 4</b>الشرط: الجو حلو. لو حلو ← نروح البحر. لو مو حلو ← ما نروح.</div>
+<div class="box sx"><b>مثال السلايد 4</b>الشرط: الجو حلو. لو حلو ← نروح البحر. لو ليس حلو ← ما نروح.</div>
 <h3>الصيغة <span class="sl">سلايد 6 إلى 8</span></h3>
 <pre><code>if condition :
     statements</code></pre>
@@ -51,7 +51,7 @@ if n > 1000:
     print("More than 1000")      # داخل البلوك
 print("Done")                    # برا البلوك: يطلع دايمًا</code></pre>
 <div class="box sx"><b>تمارين سلايد 15 و17 و18 مع الحل 🔸</b>
-<pre><code># قسمة بشرط إن الثاني مو صفر
+<pre><code># قسمة بشرط إن الثاني ليس صفر
 a = float(input("First number: "))
 b = float(input("Second number: "))
 if b != 0:
@@ -100,7 +100,7 @@ else:
     print("Less than 50")</code></pre></div>
 
 <h3>الشرط في سطر واحد (Conditional expression) <span class="sl">سلايد 27 إلى 30</span></h3>
-<p>مو هيكل تحكم، هو أشبه بـ <b>operator</b> يعطي قيمة. الشرط يتقيم أول: لو True تكون القيمة expr1، لو False تكون expr2.</p>
+<p>ليس هيكل تحكم، هو أشبه بـ <b>operator</b> يعطي قيمة. الشرط يتقيم أول: لو True تكون القيمة expr1، لو False تكون expr2.</p>
 <pre><code>expr1 if condition else expr2</code></pre>
 <div class="box sx"><b>مثال السلايد 28</b>
 <pre><code>x = 10
@@ -247,7 +247,7 @@ quiz:[
 ['else في if...elif...else:',['إلزامية','اختيارية','لازم لها شرط','تجي قبل elif'],1,'سلايد 33.'],
 ['كم elif نقدر نكتب؟',['وحدة','اثنتين','أي عدد','ثلاث'],2,'سلايد 33.'],
 ['شنو يطبع لو n = 10؟<pre><code>if n &lt;= 15:\n    if n == 10: print("football")\n    else: print("basketball")\nelse: print("no game")</code></pre>',['basketball','football','no game','football basketball'],1,'سلايد 46.'],
-['ratio = 4 في برنامج المقاس:',['XXL','L','M','S'],2,'4 مو أكبر من 5، وأكبر من 3.'],
+['ratio = 4 في برنامج المقاس:',['XXL','L','M','S'],2,'4 ليس أكبر من 5، وأكبر من 3.'],
 ['الجملة اللي بعد البلوك وبدون إزاحة:',['ما تتنفذ','تتنفذ لو True بس','تتنفذ دايمًا','Error'],2,'سلايد 16.']],
 sum:`<h3>Topic 3: Conditional Execution</h3><ul>
 <li>Conditional execution checks a Boolean condition and executes or skips statements; it controls the flow of execution.</li>

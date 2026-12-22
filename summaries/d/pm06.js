@@ -5,7 +5,7 @@ body:`
 
 <h1>1. Cost Management وأهميتها</h1>
 <p>الـ <b>Project cost management</b> = تقييم ومتابعة والتحكم في تكاليف المشروع حسب الميزانية والمتطلبات المالية للمؤسسة <span class="sl">سلايد 3</span>. الـ <b>cost baseline</b> = خطة الصرف المعتمدة طول حياة المشروع <span class="sl">سلايد 4</span>.</p>
-<p>الأهمية <span class="sl">سلايد 5 و6</span>: <b>Resource planning</b> (الناس مو مضغوطين، الوقت مستغل، الميزانية موزعة صح)، <b>Cost estimation</b>، <b>Cost budgeting</b> (نجمع تقديرات الأنشطة ونطلع الـ baseline)، و<b>Cost control</b> (نكتشف الانحراف ونصححه).</p>
+<p>الأهمية <span class="sl">سلايد 5 و6</span>: <b>Resource planning</b> (الناس ليس مضغوطين، الوقت مستغل، الميزانية موزعة صح)، <b>Cost estimation</b>، <b>Cost budgeting</b> (نجمع تقديرات الأنشطة ونطلع الـ baseline)، و<b>Cost control</b> (نكتشف الانحراف ونصححه).</p>
 <h2>أنواع التكلفة <span class="sl">سلايد 8 و9</span></h2>
 <table class="stack"><thead><tr><th>النوع</th><th>الفرق</th><th>مثال (مصنع كوكيز)</th></tr></thead><tbody>
 <tr><td><b>Direct / Indirect</b></td><td>مرتبطة مباشرة بإنتاج الوحدة أو لا</td><td>Direct: المواد الخام وساعات الصنع. Indirect: الإيجار، الإعلانات، الرواتب</td></tr>

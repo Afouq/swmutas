@@ -37,7 +37,7 @@ body:`
 <tr><td><b>Create</b></td><td>ينشئ lifeline جديدة</td><td>متقطع ورأس مفتوح، يأشر على <b>رأس</b> الـ lifeline الجديدة</td></tr>
 <tr><td><b>Delete</b> (stop قبل)</td><td>ينهي lifeline</td><td>الـ lifeline تنتهي بـ <b>X</b>، ونكتب «destroy»</td></tr></table>
 <div class="box ex"><b>أمثلة السلايدات</b>Web Client يبحث في Online Bookshop <b>وينتظر</b> النتيجة = synchronous. Service يبدأ Task ويكمل معه بالتوازي = asynchronous. Online Bookshop ينشئ Account = create.</div>
-<div class="box key"><b>ملاحظة</b>غريب بس شائع: نرسل create لـ object مو موجود عشان ينشئ نفسه. في الواقع الرسالة تروح للـ runtime environment. و UML 2.3 ما عطت رمز خاص للـ delete، فنستخدم «destroy».</div>
+<div class="box key"><b>ملاحظة</b>غريب بس شائع: نرسل create لـ object ليس موجود عشان ينشئ نفسه. في الواقع الرسالة تروح للـ runtime environment. و UML 2.3 ما عطت رمز خاص للـ delete، فنستخدم «destroy».</div>
 
 <h2>خطوات رسم Sequence Diagram</h2>
 <ol><li>حددوا السياق (السيناريو).</li><li>حددوا الـ objects المشاركة.</li><li>ارسموا lifeline لكل object.</li><li>رتبوا الرسائل من فوق لتحت حسب وقت إرسالها.</li><li>ضيفوا الـ execution على كل lifeline.</li><li>تحققوا من الرسم (validate).</li></ol>
@@ -49,7 +49,7 @@ body:`
 <tr><td><b>alt [condition]</b></td><td>if / else، والأجزاء يفصل بينها خط أفقي متقطع</td></tr>
 <tr><td><b>loop [condition]</b></td><td>تكرار</td></tr>
 <tr><td><b>ref</b></td><td>يشير لـ sequence diagram ثاني (لو الرسم كبير)</td></tr></table>
-<p>طريقة ثانية للربط: سهم مو مكتمل مع تعليق.</p>
+<p>طريقة ثانية للربط: سهم ليس مكتمل مع تعليق.</p>
 
 <h2>مثال محلول 1: مكالمة تلفون</h2>
 <p><b>Participants:</b> Caller، Phone، Recipient.</p>
@@ -60,7 +60,7 @@ body:`
 <p><b>Participants:</b> User (actor)، LoginPage (boundary)، LoginChecker (control)، MainPage و LoginFailurePage (boundaries).</p>
 <ol><li>User → LoginPage: <code>open()</code></li><li>User → LoginPage: <code>login(name, password)</code></li><li>LoginPage → LoginChecker: <code>verify(name, password)</code>، والرد متقطع: <code>valid / invalid</code></li>
 <li>Fragment <b>alt</b>: <code>[valid]</code> LoginPage → MainPage: <code>redirect()</code> ── خط متقطع ── <code>[invalid]</code> LoginPage → LoginFailurePage: <code>redirect()</code></li></ol>
-<div class="box key"><b>ليش alt مو opt؟</b>لأن عندنا فرعين (صح وغلط). لو فرع واحد بس كنا استخدمنا opt.</div>
+<div class="box key"><b>ليش alt ليس opt؟</b>لأن عندنا فرعين (صح وغلط). لو فرع واحد بس كنا استخدمنا opt.</div>
 `,
 defs:[
 ['Behavioral model','وصف control structure للنظام وتفاعل الـ objects. اسمه الثاني dynamic modeling.','Behavioral Model'],

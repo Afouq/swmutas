@@ -10,7 +10,7 @@ body:`
 <h2>2.2 أنواع البيانات <span class="sl">2.2</span></h2>
 <table class="stack"><tr><th>النوع</th><th>الفرعي</th><th>المعنى</th><th>مثال</th></tr>
 <tr><td rowspan="2"><b>Qualitative</b> (categorical)<br>"إيش النوع؟"</td><td><b>Nominal</b></td><td>فئات <b>بدون ترتيب</b></td><td>فصيلة الدم، اللون، القسم</td></tr>
-<tr><td><b>Ordinal</b></td><td>فئات <b>مرتبة</b>، بس الفرق بينها مو مقاس</td><td>Poor ← Average ← Good، تقييم 1 لين 5</td></tr>
+<tr><td><b>Ordinal</b></td><td>فئات <b>مرتبة</b>، بس الفرق بينها ليس مقاس</td><td>Poor ← Average ← Good، تقييم 1 لين 5</td></tr>
 <tr><td rowspan="2"><b>Quantitative</b> (numerical)<br>"كم؟"</td><td><b>Discrete</b></td><td>قيم <b>نعدها</b> (أعداد صحيحة)</td><td>عدد الطلاب، عدد المبيعات</td></tr>
 <tr><td><b>Continuous</b></td><td>قيم <b>نقيسها</b> وفيها كسور</td><td>الطول 165.5، الحرارة 36.7</td></tr></table>
 <div class="box warn"><b>انتبهوا</b>تقييم الفيلم من 1 لين 5 أرقام، بس نوعه <b>ordinal</b> لأنه فئات مرتبة.</div>
@@ -20,7 +20,7 @@ body:`
 
 <h2>2.4 و 2.5 النص والصوت والصور والفيديو <span class="sl">2.4</span></h2>
 <table class="stack"><tr><th>الشكل</th><th>كيف يمثله الكمبيوتر</th></tr><tr><td>Text</td><td>نحوله لـ features رقمية</td></tr><tr><td>Audio</td><td>frequency و amplitude</td></tr><tr><td>Image</td><td>قيم <b>pixels</b> في arrays</td></tr><tr><td>Video</td><td>صور تتغير مع الوقت، وغالباً معها صوت</td></tr></table>
-<p>هذي تعتبر <b>unstructured</b> أو semi-structured. الفكرة المهمة: أغلب البيانات تتحول لأرقام قبل ما الموديلات تشتغل عليها. وفي 2.5: صنفوا <b>المتغير نفسه</b> مو اسم الـ dataset.</p>
+<p>هذي تعتبر <b>unstructured</b> أو semi-structured. الفكرة المهمة: أغلب البيانات تتحول لأرقام قبل ما الموديلات تشتغل عليها. وفي 2.5: صنفوا <b>المتغير نفسه</b> ليس اسم الـ dataset.</p>
 
 <h2>2.6 Population و Sample و Census و Bias <span class="sl">2.6</span></h2>
 <table class="stack"><tr><th>المصطلح</th><th>المعنى</th><th>مثال</th></tr>
@@ -76,7 +76,7 @@ r = np.corrcoef([1,2,3,4,5], [52,58,65,72,80])[0, 1]</code></pre>
 <h2>2.15 Hypothesis Testing <span class="sl">2.15</span></h2>
 <p><b>H₀</b> (null): ما فيه فرق أو أثر. <b>H₁</b> (alternative): فيه فرق أو أثر.</p>
 <ol><li>نكتب H₀ و H₁.</li><li>نختار <b>α</b> (0.05 أو 0.01).</li><li>نختار الاختبار: z-test، t-test، chi-square.</li><li>نحسب الـ test statistic.</li><li>نحدد الـ critical value أو الـ p-value.</li><li>نطبق قاعدة القرار: reject H₀ أو fail to reject.</li><li>نفسر النتيجة بلغة الواقع.</li></ol>
-<div class="box warn"><b>صياغة مهمة</b>نقول <b>"fail to reject H₀"</b> مو "أثبتنا H₀". الاختبار يقيم الدليل وما يعطي إثبات مطلق.</div>
+<div class="box warn"><b>صياغة مهمة</b>نقول <b>"fail to reject H₀"</b> ليس "أثبتنا H₀". الاختبار يقيم الدليل وما يعطي إثبات مطلق.</div>
 
 <h2>2.16 Skewness و Kurtosis <span class="sl">2.16</span></h2>
 <table class="stack"><tr><th>الشكل</th><th>المعنى</th><th>مثال</th></tr><tr><td><b>Positive skew</b></td><td>الذيل الطويل <b>يمين</b></td><td>الدخل</td></tr><tr><td><b>Negative skew</b></td><td>الذيل الطويل <b>يسار</b></td><td>درجات امتحان سهل</td></tr><tr><td><b>High kurtosis</b></td><td>قمة حادة وقيم متطرفة أكثر</td><td></td></tr><tr><td><b>Low kurtosis</b></td><td>مسطح ومنتشر</td><td></td></tr></table>
@@ -90,7 +90,7 @@ print(mean(marks), median(marks), multimode(marks), pvariance(marks), pstdev(mar
 `,
 defs:[
 ['Statistics','جمع البيانات وتحليلها وتفسيرها للقرار.','2.1'],
-['Nominal','فئات بدون ترتيب.','2.2'],['Ordinal','فئات مرتبة والفرق مو مقاس.','2.2'],
+['Nominal','فئات بدون ترتيب.','2.2'],['Ordinal','فئات مرتبة والفرق ليس مقاس.','2.2'],
 ['Discrete','قيم نعدها.','2.2'],['Continuous','قيم نقيسها وفيها كسور.','2.2'],
 ['Population','المجموعة كاملة.','2.6'],['Sample','جزء من الـ population.','2.6'],['Census','جمع من الكل.','2.6'],['Bias','الجمع يفضل فئة على ثانية.','2.6'],
 ['Descriptive statistics','يوصف البيانات اللي عندنا.','2.7'],['Inferential statistics','يحكم على الـ population من العينة.','2.7'],

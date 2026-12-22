@@ -27,7 +27,7 @@ body:`
 
 <h2>5.7 قانون حماية البيانات في عمان <span class="sl">5.7</span></h2>
 <p><b>قانون حماية البيانات الشخصية</b> صدر بالمرسوم السلطاني <b>6/2022</b>، و<b>اللائحة التنفيذية</b> صدرت بالقرار الوزاري <b>34/2024</b> وفيها الإجراءات والضوابط.</p>
-<p>المبادئ للطالب: غرض واضح، معالجة قانونية ومسؤولة، حماية البيانات، حقوق أصحاب البيانات، وحذر زيادة لبعض الفئات. وللمشاريع الحقيقية يرجعون للنص الرسمي مو لملخص الكتاب.</p>
+<p>المبادئ للطالب: غرض واضح، معالجة قانونية ومسؤولة، حماية البيانات، حقوق أصحاب البيانات، وحذر زيادة لبعض الفئات. وللمشاريع الحقيقية يرجعون للنص الرسمي ليس لملخص الكتاب.</p>
 
 <h2>5.8 Data security <span class="sl">5.8</span></h2>
 <p><b>Security</b> = حماية البيانات من الدخول بدون إذن والتسريب والضياع.</p>
@@ -41,11 +41,11 @@ body:`
 <tr><td>Sampling bias</td><td>نسأل طلاب حرم واحد ونعمم على الكل</td></tr>
 <tr><td>Historical bias</td><td>قرارات قديمة ظالمة والـ model يتعلمها</td></tr>
 <tr><td>Measurement bias</td><td>طريقة القياس تشتغل أحسن لحالات معينة</td></tr>
-<tr><td>Label bias</td><td>تصنيفات البشر للتدريب مو متناسقة</td></tr>
+<tr><td>Label bias</td><td>تصنيفات البشر للتدريب ليس متناسقة</td></tr>
 <tr><td>Missing-data bias</td><td>فئة بياناتها ناقصة أكثر من الثانية</td></tr></table>
 <div class="box ex"><b>حالة عمانية</b>استبيان النقل انرسل بس لأصحاب السيارات، فطلعت النتيجة "نبي مواقف أكثر". هذا sampling bias: الطلاب اللي يستخدمون الباص أو بدون سيارة ما انسألوا.</div>
 
-<h2>5.10 الـ Fairness مو بسيطة <span class="sl">5.10</span></h2>
+<h2>5.10 الـ Fairness ليس بسيطة <span class="sl">5.10</span></h2>
 <p>المعاملة المتساوية ما تعني دايمًا فرص متساوية. والـ model ممكن دقته الكلية عالية وضعيف مع فئة صغيرة.</p>
 <div class="box warn"><b>انتبهوا</b>لا تحكمون على العدالة برقم <b>accuracy</b> واحد. model دقته 90% كلها بس ضعيف مع تخصص بياناته قليلة؟ لازم نفحص الأداء لكل فئة قبل ما نشغله.</div>
 
@@ -66,7 +66,7 @@ body:`
 <tr><td>Interpretation</td><td>نبالغ في اللي يثبته الدليل؟</td></tr>
 <tr><td>Communication</td><td>النتائج صادقة ومفهومة وتحمي الخصوصية؟</td></tr>
 <tr><td>Deployment</td><td>الأداء يتغير مع الوقت؟ الشكاوي تنراجع؟</td></tr></table>
-<p>الأخلاق <b>مو خانة نعلمها في الآخر</b>، تبدأ قبل جمع البيانات.</p>
+<p>الأخلاق <b>ليس خانة نعلمها في الآخر</b>، تبدأ قبل جمع البيانات.</p>
 
 <h2>5.14 و 5.15 Responsible AI ورؤية عمان 2040 <span class="sl">5.14</span></h2>
 <p>وزارة النقل والاتصالات وتقنية المعلومات نشرت <b>السياسة العامة للاستخدام الآمن والأخلاقي لأنظمة الذكاء الاصطناعي</b>. المبادئ الست: <b>Fairness، Transparency، Accountability، Privacy، Human oversight، Inclusiveness</b>.</p>
@@ -121,7 +121,7 @@ quiz:[
 ['Being able to give understandable reasons for an automated result:',['Transparency','Explainability','Security','Minimization'],1,'Explainability.'],
 ['Human oversight matters most for:',['Song suggestions','Movie recommendations','Loan decisions','Sorting photos'],2,'خطر عالي.'],
 ['When should ethics be considered?',['After deployment','Only if a complaint happens','From the start, at every stage','Only at modeling'],2,'كل المراحل.'],
-['Which is NOT one of the six responsible AI principles listed?',['Fairness','Inclusiveness','Profitability','Human oversight'],2,'الربح مو مبدأ.'],
+['Which is NOT one of the six responsible AI principles listed?',['Fairness','Inclusiveness','Profitability','Human oversight'],2,'الربح ليس مبدأ.'],
 ['Sharing a spreadsheet of names and phones by public link is mainly a problem of:',['Security and privacy','Freshness','Sampling','Explainability'],0,'رابط عام.'],
 ['Is consent alone enough to make any data use ethical?',['Yes','No'],1,'نحتاج minimization وحماية وعدالة.']],
 recall:[

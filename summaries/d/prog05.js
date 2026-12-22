@@ -33,7 +33,7 @@ math.function_name(parameter)</code></pre>
 <tr><td><code>asin acos atan</code></td><td>المعكوس</td><td></td></tr>
 <tr><td><code>degrees(a)</code></td><td>radians ← degrees</td><td></td></tr>
 <tr><td><code>radians(a)</code></td><td>degrees ← radians</td><td></td></tr></tbody></table>
-<div class="box warn"><b>فخ</b>🔸 لاحظوا إن <code>math.pow</code> و <code>sqrt</code> و <code>fabs</code> يرجعون <b>float</b> (32.0 مو 32). و ceil(-4.2) = -4 و floor(-4.2) = -5.</div>
+<div class="box warn"><b>فخ</b>🔸 لاحظوا إن <code>math.pow</code> و <code>sqrt</code> و <code>fabs</code> يرجعون <b>float</b> (32.0 ليس 32). و ceil(-4.2) = -4 و floor(-4.2) = -5.</div>
 <div class="box sx"><b>سلايد 11</b>
 <pre><code>import math
 print('square root of 2 = ', math.sqrt(2))
@@ -120,7 +120,7 @@ Product is     21
 Addition is    13.4
 Difference is  5.200000000000001
 Product is     38.13</code></pre>
-5.200000000000001 بسبب دقة الـ float، مو غلط.</div>
+5.200000000000001 بسبب دقة الـ float، ليس غلط.</div>
 
 <h2>6. Fruitful و Void <span class="sl">سلايد 25 إلى 36</span></h2>
 <table class="stack"><thead><tr><th></th><th>Fruitful function</th><th>Void function</th></tr></thead><tbody>

@@ -37,7 +37,7 @@ body:`
 <p>الـ <b>project scope statement</b> لازم يحتوي على الأقل: <b>product scope description</b>، <b>user acceptance criteria</b>، وتفاصيل كل الـ <b>deliverables</b>. ومفيد نضيف: الحدود (boundaries)، القيود (constraints)، والافتراضات (assumptions).</p>
 
 <h1>4. Work Breakdown Structure (WBS)</h1>
-<p>الـ <b>WBS</b> = تجميع للشغل <b>مبني على الـ deliverables</b> ويحدد الـ scope الكامل <span class="sl">سلايد 17</span>. الأداة الرئيسية: <b>decomposition</b> (نقسم الـ deliverables لقطع أصغر). هو أساس تخطيط الجدول والتكلفة والموارد والتغييرات، وبعض الخبراء يقولون: أي شغل مو موجود في الـ WBS ما نسويه.</p>
+<p>الـ <b>WBS</b> = تجميع للشغل <b>مبني على الـ deliverables</b> ويحدد الـ scope الكامل <span class="sl">سلايد 17</span>. الأداة الرئيسية: <b>decomposition</b> (نقسم الـ deliverables لقطع أصغر). هو أساس تخطيط الجدول والتكلفة والموارد والتغييرات، وبعض الخبراء يقولون: أي شغل ليس موجود في الـ WBS ما نسويه.</p>
 <p>الـ <b>Work package</b> = المهمة في <b>أدنى مستوى</b> في الـ WBS، وهو المستوى اللي يراقبه المدير. لو التقارير أسبوعية، الـ work package ممكن يكون شغل أسبوع أو أقل <span class="sl">سلايد 20</span>.</p>
 <div class="box ex"><b>مثال محلول: E-Procurement System (سلايد 21)</b>
 <pre><code>1.0 E-Procurement System

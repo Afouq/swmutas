@@ -52,8 +52,8 @@ var age = 10;</pre>
 <li>ما يصير نستخدم <b>الكلمات المحجوزة</b> (keywords) مثل var و if.</li></ul>
 <table class="stack"><thead><tr><th>الاسم</th><th>صحيح؟</th><th>ليش</th></tr></thead><tbody>
 <tr><td>_total</td><td>✓</td><td>يبدأ بـ _</td></tr><tr><td>$price</td><td>✓</td><td>يبدأ بـ $</td></tr>
-<tr><td>mark2</td><td>✓</td><td>الرقم مو في البداية</td></tr><tr><td>2mark</td><td>✗</td><td>يبدأ برقم</td></tr>
-<tr><td>my-name</td><td>✗</td><td>الشرطة - مو مسموحة</td></tr><tr><td>var</td><td>✗</td><td>كلمة محجوزة</td></tr></tbody></table>
+<tr><td>mark2</td><td>✓</td><td>الرقم ليس في البداية</td></tr><tr><td>2mark</td><td>✗</td><td>يبدأ برقم</td></tr>
+<tr><td>my-name</td><td>✗</td><td>الشرطة - ليس مسموحة</td></tr><tr><td>var</td><td>✗</td><td>كلمة محجوزة</td></tr></tbody></table>
 <h2>التعريف var و let و const <span class="sl">سلايد 9</span></h2>
 <pre>var month = "December";
 let day = 10;
@@ -64,7 +64,7 @@ const year = 2026;</pre>
 <h1>11.4 أنواع البيانات <span class="sl">سلايد 10 و11</span></h1>
 <ul><li><b>Numbers</b>: في JavaScript <b>نوع واحد بس</b> للأرقام، بفاصلة عشرية أو بدونها، موجب أو سالب: <code>var salary = 500; var negNum = -1.96; var x = 34.00;</code></li>
 <li><b>Strings</b>: سلسلة حروف بين <b>' '</b> أو <b>" "</b>: <code>var empty = ""; var emp_name = 'Abraham'; var dept = "IT"; var emp_id = "2727";</code></li></ul>
-<div class="box warn"><b>انتبهوا</b><code>"2727"</code> بين علامات تنصيص = <b>نص</b> مو رقم، حتى لو شكله رقم.</div>
+<div class="box warn"><b>انتبهوا</b><code>"2727"</code> بين علامات تنصيص = <b>نص</b> ليس رقم، حتى لو شكله رقم.</div>
 <div class="box sx"><b>سلايد 11</b><pre>&lt;script&gt;
 var x = 5;
 var y = 6;
@@ -99,7 +99,7 @@ var txt3 = txt1 + " " + txt2;   // What a very nice day
 var x = 5 + 5;        // 10
 var y = "5" + 5;      // 55
 var z = "Hello" + 5;  // Hello5</pre>
-<div class="box warn"><b>ركزوا هنا (يجي في الامتحان كثير) 🔸</b><code>"5" + 5</code> = <b>"55"</b> مو 10، لأن واحد منهم نص فيصير لصق. وبدون المسافة " " بين txt1 و txt2 يطلع "What a verynice day".</div>
+<div class="box warn"><b>ركزوا هنا (يجي في الامتحان كثير) 🔸</b><code>"5" + 5</code> = <b>"55"</b> ليس 10، لأن واحد منهم نص فيصير لصق. وبدون المسافة " " بين txt1 و txt2 يطلع "What a verynice day".</div>
 <div class="box sx"><b>سلايد 16: + داخل document.write</b><pre>&lt;script&gt;
 var a = 12;
 var b = 28;

@@ -12,7 +12,7 @@ body:`
 <ul><li><b>Unix</b> نظام تشغيل قوي (robust)، <b>multi-tasking</b> و <b>multi-user</b>.</li>
 <li>لعب دور كبير في تطوير أنظمة التشغيل الحديثة.</li>
 <li>أثر على أنظمة مثل <b>Linux</b> و <b>BSD</b>.</li></ul>
-<div class="box ex"><b>ليش الفصل اسمه Linux والكلام عن Unix؟</b>Linux نظام <b>Unix-like</b>: مبني على أفكار Unix ويستخدم نفس الأوامر تقريبا (ls, pwd, date...). فكل الأوامر اللي بتشوفونها في الفصل تشتغل في Ubuntu اللي تستخدمونه في الـ lab. (Linux نفسه بدأ سنة 1991 على يد Linus Torvalds، وهذي معلومة زيادة مو من السلايد.)</div>
+<div class="box ex"><b>ليش الفصل اسمه Linux والكلام عن Unix؟</b>Linux نظام <b>Unix-like</b>: مبني على أفكار Unix ويستخدم نفس الأوامر تقريبا (ls, pwd, date...). فكل الأوامر اللي بتشوفونها في الفصل تشتغل في Ubuntu اللي تستخدمونه في الـ lab. (Linux نفسه بدأ سنة 1991 على يد Linus Torvalds، وهذي معلومة زيادة ليس من السلايد.)</div>
 
 <h2>2. التاريخ والتطوير <span class="sl">سلايد 6</span></h2>
 <ul><li><b>البداية</b>: آخر الستينات وأول السبعينات (late 1960s – early 1970s) في <b>Bell Labs</b> التابعة لـ <b>AT&amp;T</b>.</li>
@@ -51,7 +51,7 @@ Hello World</code></pre>
 <tr><td><code>date</code></td><td>التاريخ والوقت</td><td><code>Thu Oct  9 20:51:21 GST 2014</code></td></tr>
 <tr><td><code>date "+%D"</code></td><td>التاريخ بس بصيغة MM/DD/YY</td><td><code>10/09/14</code></td></tr>
 <tr><td><code>date "+%T"</code></td><td>الوقت بس بصيغة HH:MM:SS</td><td><code>20:54:55</code></td></tr></tbody></table>
-<div class="box warn"><b>انتبهوا لـ %D</b><code>10/09/14</code> معناها <b>October 9, 2014</b> (شهر/يوم/سنة على الطريقة الأمريكية) مو 10 سبتمبر. وحرف <b>D</b> كبير = Date، و <b>T</b> كبير = Time. و GST في اللقطة = Gulf Standard Time (توقيت الخليج).</div>
+<div class="box warn"><b>انتبهوا لـ %D</b><code>10/09/14</code> معناها <b>October 9, 2014</b> (شهر/يوم/سنة على الطريقة الأمريكية) ليس 10 سبتمبر. وحرف <b>D</b> كبير = Date، و <b>T</b> كبير = Time. و GST في اللقطة = Gulf Standard Time (توقيت الخليج).</div>
 
 <h2>7. whoami <span class="sl">سلايد 13</span></h2>
 <p>يعرض <b>اسم المستخدم الحالي</b> (اللي كتب الأمر).</p>
@@ -108,7 +108,7 @@ Su Mo Tu We Th Fr Sa
 13 14 15 16 17 18 19
 20 21 22 23 24 25 26
 27 28 29 30 31</code></pre>في لقطة السلايد اسم الشهر والأيام طالعة بالعربي (يوليو، والحروف ح ن ث ر خ ج س) لأن لغة الجهاز عربي، بس الأرقام نفسها: أول يوليو 2025 يوم ثلاثاء.</div>
-<div class="box warn"><b>تنبيه عن cal 10</b>في أغلب نسخ Linux الحالية، رقم واحد بعد cal ينفهم كـ <b>سنة</b>، فـ <code>cal 10</code> ممكن يعرض تقويم <b>سنة 10 ميلادية</b> كاملة مو شهر أكتوبر. في الامتحان جاوبوا مثل السلايد (cal 10 = أكتوبر السنة الحالية)، بس في الـ lab لو تبون شهر معين اكتبوا الشهر والسنة مع بعض، مثلا <code>cal 10 2026</code>.</div>
+<div class="box warn"><b>تنبيه عن cal 10</b>في أغلب نسخ Linux الحالية، رقم واحد بعد cal ينفهم كـ <b>سنة</b>، فـ <code>cal 10</code> ممكن يعرض تقويم <b>سنة 10 ميلادية</b> كاملة ليس شهر أكتوبر. في الامتحان جاوبوا مثل السلايد (cal 10 = أكتوبر السنة الحالية)، بس في الـ lab لو تبون شهر معين اكتبوا الشهر والسنة مع بعض، مثلا <code>cal 10 2026</code>.</div>
 
 <h2>14. ls وأوامر إدارة الملفات <span class="sl">سلايد 21 و22</span></h2>
 <p><b>File Management Commands</b> = أوامر لإنشاء وعرض وتعديل وحذف الملفات والمجلدات (directories). أولها <b>ls</b>: يعرض أسماء الملفات والمجلدات في المجلد الحالي.</p>
@@ -129,7 +129,7 @@ Su Mo Tu We Th Fr Sa
 <div class="box key"><b>قاعدة الـ wildcards</b><code>*</code> = أي عدد من الحروف (حتى صفر). <code>?</code> = <b>حرف واحد بالضبط</b>. فـ <code>??a*</code> = أي حرفين، بعدهم a، بعدها أي شي.<br>
 جربوا: الملفات <code>bank.txt</code>، <code>apple.txt</code>، <code>data.csv</code>، <code>cat.txt</code>.<br>
 <code>ls a*.txt</code> ← apple.txt بس.<br>
-<code>ls ??a*.txt</code> ← نفحص الحرف الثالث: bank.txt (b,a,<b>n</b>) لا. apple.txt (a,p,<b>p</b>) لا. cat.txt (c,a,<b>t</b>) لا. data.csv مو txt. فالنتيجة ولا ملف! لو عندنا <code>sea.txt</code> (s,e,<b>a</b>) بيطلع.</div>
+<code>ls ??a*.txt</code> ← نفحص الحرف الثالث: bank.txt (b,a,<b>n</b>) لا. apple.txt (a,p,<b>p</b>) لا. cat.txt (c,a,<b>t</b>) لا. data.csv ليس txt. فالنتيجة ولا ملف! لو عندنا <code>sea.txt</code> (s,e,<b>a</b>) بيطلع.</div>
 <div class="box ex"><b>كيف تقرون سطر من ls -l (مثال توضيحي)</b><pre><code>-rw-r--r-- 1 shct shct 2048 Sep 17 11:54 notes.txt</code></pre>
 <code>-rw-r--r--</code> = النوع (<code>-</code> ملف عادي، <code>d</code> مجلد) والصلاحيات ← <code>1</code> = عدد الـ links ← <code>shct</code> = الـ owner ← <code>shct</code> = الـ group ← <code>2048</code> = الحجم بالـ bytes (مع <code>-lh</code> يصير 2.0K) ← <code>Sep 17 11:54</code> = الـ timestamp ← <code>notes.txt</code> = الاسم.</div>
 <div class="box warn"><b>غلط طباعي في سلايد 21</b>في بعض الأمثلة مكتوب <code>ls –l</code> و <code>ls –r</code> بشرطة طويلة (–). في الـ terminal لازم تكتبون الشرطة العادية القصيرة <code>-</code> وإلا الأمر يعطي error.</div>

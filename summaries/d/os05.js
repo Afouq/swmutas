@@ -58,10 +58,10 @@ body:`
 <table class="stack"><thead><tr><th>الشرط</th><th>كيف نكسره</th><th>مثال السلايد</th></tr></thead><tbody>
 <tr><td><b>1. Mutual Exclusion</b> <span class="sl">8</span></td><td><b>ما نقدر نمنعه بالكامل</b> لأن بعض الـ resources طبيعتها non-sharable. بس نقلل الـ deadlock بإننا نخلي الـ resources sharable إذا ممكن وندير الوصول بكفاءة.</td><td>الـ printer ما ينشارك بين processes بنفس الوقت، بينما <b>read-only file</b> تقدر processes كثيرة تقراه مع بعض بدون deadlock.</td></tr>
 <tr><td><b>2. Hold and Wait</b> <span class="sl">9</span></td><td>نتأكد إن الـ process <b>ما تطلب resource إلا وهي ما ماسكة شي</b>، أو <b>تطلب كل اللي تحتاجه قبل ما تبدأ</b> التنفيذ.</td><td>process تنسخ بيانات من DVD، ترتبها على disk، وبعدين تطبعها. يا <b>تطلب الثلاثة (DVD drive و disk و printer) مرة وحدة</b> قبل ما تبدأ، يا <b>تفك الـ DVD والـ disk</b> قبل ما تطلب الـ printer. كذا ما تمسك شي وهي تنتظر.</td></tr>
-<tr><td><b>3. No Preemption</b> <span class="sl">10</span></td><td>نخلي الـ OS <b>ياخذ الـ resources بالغصب</b> من الـ process إذا طلبت resource ثاني ما يقدر ينعطى لها فورا.</td><td>process ماسكة <b>CPU registers</b> وطلبت memory زيادة مو متوفرة. الـ OS يسوي preempt للـ registers (يحفظ حالتها ويفكها)، ويخلي الـ process تنتظر، ويرجع يشغلها لما القديم والجديد يتوفرون.</td></tr>
+<tr><td><b>3. No Preemption</b> <span class="sl">10</span></td><td>نخلي الـ OS <b>ياخذ الـ resources بالغصب</b> من الـ process إذا طلبت resource ثاني ما يقدر ينعطى لها فورا.</td><td>process ماسكة <b>CPU registers</b> وطلبت memory زيادة ليس متوفرة. الـ OS يسوي preempt للـ registers (يحفظ حالتها ويفكها)، ويخلي الـ process تنتظر، ويرجع يشغلها لما القديم والجديد يتوفرون.</td></tr>
 <tr><td><b>4. Circular Wait</b> <span class="sl">10</span></td><td>نعطي كل resource type <b>رقم ترتيب ثابت</b>، ونجبر كل process تطلب الـ resources <b>بترتيب تصاعدي (increasing order)</b> بس.</td><td>الترتيب: Tape Drive (1) ← Disk Drive (5) ← Printer (12). الـ process تقدر تطلب disk بعدين printer (5 ثم 12 تصاعدي)، بس <b>ممنوع</b> تطلب tape drive (1) وهي ماسكة printer (12). كذا ما تتكون دائرة.</td></tr></tbody></table>
 <div class="box warn"><b>ملاحظات السلايد 10 المهمة</b>• الـ preemption ينفع بس للـ resources اللي <b>نقدر نحفظ حالتها</b> (مثل CPU registers والـ memory)، و<b>ما ينفع للـ printer</b>: ما تقدرون توقفون طباعة في نصها وتعطون الـ printer لغيركم وترجعون تكملون.<br>
-• الأرقام جنب الـ resources (1، 5، 12) مو كميات، هي <b>رقم ترتيب فريد (priority number)</b> لكل resource type عشان الـ OS يفرض ترتيب الطلب.</div>
+• الأرقام جنب الـ resources (1، 5، 12) ليس كميات، هي <b>رقم ترتيب فريد (priority number)</b> لكل resource type عشان الـ OS يفرض ترتيب الطلب.</div>
 <div class="box ex"><b>ليش الترتيب التصاعدي يمنع الدائرة؟ 🔸</b>عشان تصير دائرة، لازم process وحدة على الأقل تكون ماسكة resource رقمه كبير وتطلب resource رقمه أصغر (ترجع للورا). والقاعدة تمنع هذا بالضبط. مثل طابور ما فيه أحد يرجع للخلف، فما يقدر يتكون "لف".</div>
 
 <h2>7. Deadlock Detection and Recovery <span class="sl">سلايد 11</span></h2>
@@ -81,7 +81,7 @@ body:`
 <tr><td><b>Assignment edge</b> (<b>Rj → Pi</b>)</td><td>سهم <b>من النقطة اللي داخل المستطيل إلى الـ process</b></td><td>instance من Rj <b>انعطى (allocated)</b> لـ Pi</td></tr></tbody></table>
 <div class="box key"><b>قاعدة الدائرة (cycle) في الـ RAG 🔸 أهم شي في الجزء</b>• إذا الـ graph <b>ما فيه cycle</b> ← <b>ما فيه deadlock</b> أكيد.<br>
 • إذا فيه cycle و<b>كل resource type فيه instance واحد بس</b> ← الـ cycle <b>يعني deadlock أكيد</b>.<br>
-• إذا فيه cycle وفيه resources لها <b>أكثر من instance</b> ← الـ cycle يعني <b>احتمال deadlock</b> (possibility)، بس <b>مو أكيد</b>. لازم نتتبع ونشوف.</div>
+• إذا فيه cycle وفيه resources لها <b>أكثر من instance</b> ← الـ cycle يعني <b>احتمال deadlock</b> (possibility)، بس <b>ليس أكيد</b>. لازم نتتبع ونشوف.</div>
 <div class="box ex"><b>حيلة لحفظ اتجاه الأسهم 🔸</b>السهم دايما يروح "للي يبي يوصل له الشي": الـ process <b>تبي</b> الـ resource ← السهم رايح للـ resource (request). الـ resource <b>عند</b> الـ process ← السهم رايح للـ process (assignment).</div>
 
 <h2>9. RAG مثال 1: بدون deadlock <span class="sl">سلايد 13 و14</span></h2>
@@ -133,7 +133,7 @@ R2 فيه instance-ين، بس الاثنين عند P1 و P2 وهم ينتظر�
 <li><b>Safe state</b> = فيه <b>safe sequence</b> (ترتيب) تقدر فيه كل الـ processes تخلص باستخدام: الـ resources المتوفرة حاليا + الـ resources اللي تفكها الـ processes اللي خلصت.</li>
 <li>إذا الطلب يخلي النظام safe ← <b>ينعطى</b>. إذا يوديه لـ <b>unsafe state</b> ← الـ process <b>تنتظر</b>.</li></ul>
 <div class="box img"><b>صورة سلايد 21 (safe / unsafe / deadlock)</b>مستطيل مقسوم بخط مايل: الجزء التحتي رمادي مكتوب عليه <b>safe</b>، والجزء الفوقي أزرق مكتوب عليه <b>unsafe</b>، وداخل منطقة الـ unsafe مربع صغير مكتوب عليه <b>deadlock</b>. المعنى: الـ deadlock <b>جزء من</b> الـ unsafe، والـ safe بعيد عنه تماما.</div>
-<div class="box warn"><b>فرق مهم: unsafe مو نفس deadlock</b>• <b>Safe</b> ← أكيد ما فيه deadlock.<br>• <b>Unsafe</b> ← <b>ممكن</b> يصير deadlock (مو أكيد). النظام ما يقدر يضمن.<br>• <b>كل deadlock هو unsafe</b>، بس <b>مو كل unsafe هو deadlock</b>. الـ Avoidance يخلي النظام دايما في الـ safe عشان ما يقرب من المنطقة الخطرة.</div>
+<div class="box warn"><b>فرق مهم: unsafe ليس نفس deadlock</b>• <b>Safe</b> ← أكيد ما فيه deadlock.<br>• <b>Unsafe</b> ← <b>ممكن</b> يصير deadlock (ليس أكيد). النظام ما يقدر يضمن.<br>• <b>كل deadlock هو unsafe</b>، بس <b>ليس كل unsafe هو deadlock</b>. الـ Avoidance يخلي النظام دايما في الـ safe عشان ما يقرب من المنطقة الخطرة.</div>
 
 <h2>15. Banker's Algorithm <span class="sl">سلايد 22</span></h2>
 <p><b>Banker's Algorithm</b> = خوارزمية <b>deadlock-avoidance</b> مصممة للأنظمة اللي فيها <b>multiple resource instances</b>، بس هي <b>أقل كفاءة</b> من طريقة الـ RAG (اللي تنفع لما كل resource له instance واحد).</p>
@@ -147,8 +147,8 @@ R2 فيه instance-ين، بس الاثنين عند P1 و P2 وهم ينتظر�
 <div class="box ex"><b>ليش اسمه Banker's؟ 🔸</b>تخيلوا بنك في مسقط عنده كاش محدود. كل زبون قال من البداية: "أقصى شي بحتاجه 10 آلاف ريال". البنك ما يعطي أي قرض إلا إذا متأكد إنه بعد ما يعطيه، يقدر يكمل لكل الزبائن احتياجهم بترتيب معين (كل واحد يخلص مشروعه ويرجع الفلوس). Available = الكاش في الخزنة، Max = سقف كل زبون، Allocation = اللي أخذه، Need = اللي باقي له.</div>
 <div class="box key"><b>خطوات Banker's Algorithm (Safety check) 🔸</b>1) احسبوا <b>Need = Max − Allocation</b> لكل process ولكل resource.<br>
 2) Work = Available.<br>
-3) دوروا process ما خلصت و<b>Need ≤ Work</b> (لكل الـ resources: A و B و C كلهم، مو واحد بس).<br>
-4) إذا لقيتوا: الـ process تخلص، و<b>New Available = Available + Allocation</b> حقها (مو + Need!). حطوها في الـ safe sequence.<br>
+3) دوروا process ما خلصت و<b>Need ≤ Work</b> (لكل الـ resources: A و B و C كلهم، ليس واحد بس).<br>
+4) إذا لقيتوا: الـ process تخلص، و<b>New Available = Available + Allocation</b> حقها (ليس + Need!). حطوها في الـ safe sequence.<br>
 5) إذا ما لقيتوا: خلوها تنتظر وكملوا للي بعدها، ولما تخلص اللفة ارجعوا للمنتظرين.<br>
 6) إذا الكل خلص ← <b>safe</b> والترتيب هو الـ safe sequence. إذا علقتوا وفيه processes ما خلصت ← <b>unsafe</b>.</div>
 
@@ -191,8 +191,8 @@ R2 فيه instance-ين، بس الاثنين عند P1 و P2 وهم ينتظر�
 <tr><td>P0</td><td>(3,3,2) ≤ (1,1,1)؟ لا</td><td><b>False</b></td></tr>
 <tr><td>P1</td><td>(3,3,2) ≤ (1,1,1)؟ لا</td><td><b>False</b></td></tr>
 <tr><td>P2</td><td>(3,2,2) ≤ (1,1,1)؟ لا</td><td><b>False</b></td></tr></tbody></table>
-ولا process تقدر تخلص، والـ Available ما بيزيد أبدا لأن ما حد يفك شي. النتيجة: <b>النظام مو في safe state</b>، وما فيه safe sequence.</div>
-<div class="box warn"><b>دقة في كلمة السلايد 28</b>السلايد يكتب "No, the system is not in a safe state, <b>deadlock</b>" (ومكتوبة deadlcok بغلط مطبعي). الأدق علميا: النظام في <b>unsafe state</b>، يعني <b>ممكن</b> يصير deadlock لو كل process طلبت الـ maximum حقها، بس الـ unsafe مو نفسه deadlock أكيد (شوفوا صورة سلايد 21). في الامتحان اكتبوا: "Not safe (unsafe state): no process has Need ≤ Available, so no safe sequence exists; deadlock may occur."</div>
+ولا process تقدر تخلص، والـ Available ما بيزيد أبدا لأن ما حد يفك شي. النتيجة: <b>النظام ليس في safe state</b>، وما فيه safe sequence.</div>
+<div class="box warn"><b>دقة في كلمة السلايد 28</b>السلايد يكتب "No, the system is not in a safe state, <b>deadlock</b>" (ومكتوبة deadlcok بغلط مطبعي). الأدق علميا: النظام في <b>unsafe state</b>، يعني <b>ممكن</b> يصير deadlock لو كل process طلبت الـ maximum حقها، بس الـ unsafe ليس نفسه deadlock أكيد (شوفوا صورة سلايد 21). في الامتحان اكتبوا: "Not safe (unsafe state): no process has Need ≤ Available, so no safe sequence exists; deadlock may occur."</div>
 
 <h2>18. الخلاصة والمراجع <span class="sl">سلايد 29 و30</span></h2>
 <ul><li>الـ deadlock = <b>حالة انتظار دائمة</b> بين processes.</li>
@@ -247,7 +247,7 @@ quiz:[
 ['When a process finishes in Banker\'s Algorithm, the new Available equals:',['Available + Allocation','Available + Need','Available - Allocation','Max - Need'],0,'سلايد 25.'],
 ['In slide 23\'s example (Available = 2,4,5), which process is the first that can finish?',['P0','P2','P1','P4'],2,'Need P1 = (2,1,1) وهي الوحيدة اللي ≤ (2,4,5).'],
 ['What is the safe sequence found on slide 25?',['&lt;P0, P1, P2, P3, P4&gt;','&lt;P1, P3, P4, P0, P2&gt;','&lt;P1, P2, P3, P4, P0&gt;','&lt;P3, P1, P4, P2, P0&gt;'],1,'سلايد 25. آخر Available = (11,10,8).'],
-['In slide 26\'s example, Available = (1,1,1) and no Need fits. The system is:',['Safe','Safe after P2 finishes','Not using Banker\'s','In an unsafe state'],3,'سلايد 28. unsafe يعني deadlock ممكن، مو أكيد.'],
+['In slide 26\'s example, Available = (1,1,1) and no Need fits. The system is:',['Safe','Safe after P2 finishes','Not using Banker\'s','In an unsafe state'],3,'سلايد 28. unsafe يعني deadlock ممكن، ليس أكيد.'],
 ['Which recovery action rolls processes back to a safe state?',['Resource preemption','Process termination','Resource ordering','Mutual exclusion'],0,'سلايد 11. لازم نتجنب الـ starvation.'],
 ['Which statement about safe and unsafe states is correct?',['Every unsafe state is a deadlock','A safe state may contain a deadlock','Every deadlock is an unsafe state','Safe and unsafe mean the same'],2,'صورة سلايد 21: الـ deadlock داخل منطقة الـ unsafe.']],
 sum:`<h3>Chapter 5: Deadlock</h3><ul>

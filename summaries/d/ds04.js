@@ -7,7 +7,7 @@ body:`
 <p><b>Data collection</b> = الحصول على بيانات نرتبها وننظفها ونحللها عشان نجاوب على سؤال. البيانات هي <b>المادة الخام</b> (raw material) لعلم البيانات: بدونها ما في تحليل ولا model ولا قرار مبني على دليل.</p>
 <div class="box ex"><b>أمثلة</b>Netflix يجمع اللي تشوفونه وتقييماتكم عشان يقترح. المتجر يجمع الضغطات والمشتريات. الطقس يجمع الحرارة والضغط والرطوبة.</div>
 
-<h2>4.2 ابدأوا بالسؤال مو بالبيانات <span class="sl">4.2</span></h2>
+<h2>4.2 ابدأوا بالسؤال ليس بالبيانات <span class="sl">4.2</span></h2>
 <p>الغلط إنكم تنزلون dataset كبيرة وبعدين تسألون "وش أسوي فيها؟". الصح: <b>السؤال يحدد البيانات اللي نحتاجها</b>.</p>
 <div class="box ex"><b>مثال</b>"أي وقت الباص أزحم؟" ← نحتاج الوقت ورقم الخط وعدد الركاب. "هل ساعات المذاكرة لها علاقة بالدرجات؟" ← ساعات المذاكرة والدرجات.</div>
 
@@ -23,7 +23,7 @@ body:`
 <div class="box ex"><b>صنفوا</b>ساعة تسجل كل دقيقة ← Sensor/IoT. قاعدة مبيعات الشركة الخاصة ← Proprietary. ملف نقل حكومي مفتوح ← Public. شركة تشتري dataset من شركة متخصصة ← Third-party. سجلات الطلاب السرية في الجامعة ← Proprietary، ولازم إذن وسرية.</div>
 
 <h2>4.4 متى تكون البيانات مفيدة؟ <span class="sl">4.4</span></h2>
-<p>أكثر مو دايمًا أحسن. اسألوا ست أسئلة:</p>
+<p>أكثر ليس دايمًا أحسن. اسألوا ست أسئلة:</p>
 <table class="stack"><tr><th>الفحص</th><th>السؤال</th></tr>
 <tr><td>Relevance</td><td>تساعد تجاوب سؤالي؟</td></tr><tr><td>Coverage</td><td>تشمل الناس والأماكن والأوقات اللي أحتاجها؟</td></tr>
 <tr><td>Freshness</td><td>حديثة بما يكفي؟</td></tr><tr><td>Completeness</td><td>فيها قيم ناقصة مهمة؟</td></tr>
@@ -72,7 +72,7 @@ for quote, author in zip(quotes, authors):  # zip يمشي على الاثنين
 <div class="box warn"><b>انتبهوا</b>خطأ الاتصال (الموقع طايح أو ما في إنترنت) غير عن خطأ المنطق في الكود. اقروا رسالة الخطأ قبل ما تغيرون الكود.</div>
 
 <h2>4.11 User-Agent <span class="sl">4.11</span></h2>
-<p>header يعرّف البرنامج اللي يطلب الصفحة، مثل <code>{"User-Agent": "Mozilla/5.0"}</code>. <b>مو إذن</b> إنكم تتجاوزون قيود الموقع. لو الموقع يمنع الجمع الآلي، استخدموا API رسمي أو مصدر ثاني.</p>
+<p>header يعرّف البرنامج اللي يطلب الصفحة، مثل <code>{"User-Agent": "Mozilla/5.0"}</code>. <b>ليس إذن</b> إنكم تتجاوزون قيود الموقع. لو الموقع يمنع الجمع الآلي، استخدموا API رسمي أو مصدر ثاني.</p>
 
 <h2>4.12 جدول HTML <span class="sl">4.12</span></h2>
 <pre><code>tables = pd.read_html(StringIO(html))   # ترجع list لأن الصفحة ممكن فيها أكثر من جدول
@@ -92,7 +92,7 @@ print(df["Temperature"].max())          # 34</code></pre>
 
 <h2>4.15 المشاكل المتوقعة <span class="sl">4.15</span></h2>
 <table class="stack"><tr><th>المشكلة</th><th>الحل</th></tr>
-<tr><td>عنصر ناقص (منتج بدون سعر)</td><td>تأكدوا إنه مو None قبل get_text</td></tr>
+<tr><td>عنصر ناقص (منتج بدون سعر)</td><td>تأكدوا إنه ليس None قبل get_text</td></tr>
 <tr><td>شكل الصفحة تغير (اسم class تغير)</td><td>افحصوا الـ HTML الجديد وحدثوا الـ selector</td></tr>
 <tr><td>مشكلة اتصال (timeout)</td><td>عالجوا الخطأ وحاولوا بعدين</td></tr>
 <tr><td>سجلات مكررة</td><td>افحصوا التكرار قبل التحليل</td></tr>
@@ -134,7 +134,7 @@ quiz:[
 ['A free dataset from 2014 for a study on current app use fails on:',['Relevance','Freshness','Consistency','Coverage'],1,'قديمة.'],
 ['Which library sends the request for a page?',['pandas','BeautifulSoup','requests','numpy'],2,'requests يطلب الصفحة.'],
 ['Which library parses HTML?',['requests','BeautifulSoup','csv','matplotlib'],1,'BeautifulSoup.'],
-['To collect 50 repeated div elements with class "book", use:',['find()','find_all()','select_one()','get_text()'],1,'كلها مو أول وحدة.'],
+['To collect 50 repeated div elements with class "book", use:',['find()','find_all()','select_one()','get_text()'],1,'كلها ليس أول وحدة.'],
 ['Why class_ instead of class in find_all?',['Typo in library','class is a Python keyword','class_ is faster','HTML needs it'],1,'class محجوزة.'],
 ['Argument to save CSV without the extra index column:',['header=False','index=False','sep=","','drop=True'],1,'index=False.'],
 ['pd.read_html() returns:',['One DataFrame','A list of DataFrames','A string','A dict'],1,'لأن الصفحة ممكن فيها أكثر من جدول.'],
@@ -142,7 +142,7 @@ quiz:[
 ['A scraper breaks though the code did not change. Most likely:',['Python updated','Page HTML structure changed','CSV is full','Too few rows'],1,'الموقع غير الـ classes.'],
 ['product.find(...) returns None and the code calls .text. Fix:',['Use find_all','Check for None first','Add timeout','Use iloc'],1,'افحصوا None قبل.'],
 ['Three dictionaries in pd.DataFrame(data) give:',['1 row','3 rows','3 columns only','Error'],1,'كل dictionary صف.'],
-['A User-Agent header is:',['Permission to scrape','Identifies the client software','A password','An API key'],1,'تعريف مو إذن.']],
+['A User-Agent header is:',['Permission to scrape','Identifies the client software','A password','An API key'],1,'تعريف ليس إذن.']],
 recall:[
 ['ليش البيانات "المادة الخام"؟','لأن بدونها ما في تحليل ولا model ولا قرار مبني على دليل.'],
 ['عددوا المصادر الست مع مثال.','Public (Kaggle)، Third-party (شركة أبحاث)، Sensor/IoT (ساعة ذكية)، Customer (المشتريات)، Proprietary (مبيعات داخلية)، Self-collected (استبيان).'],

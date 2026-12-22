@@ -76,7 +76,7 @@ body:`
 <tr><td>يستخدم لإدارة الـ servers (server management)</td><td>يستخدم للأجهزة الشخصية (personal computers)</td></tr>
 <tr><td>يدير الشبكات والمستخدمين</td><td>يستخدمه مستخدم واحد (individual users)</td></tr>
 <tr><td>يدعم تطبيقات المؤسسات (enterprise applications)</td><td>محدود بتطبيقات الـ desktop</td></tr>
-<tr><td>مصمم يشتغل <b>24/7</b></td><td><b>مو مصمم</b> للتشغيل المستمر</td></tr></tbody></table>
+<tr><td>مصمم يشتغل <b>24/7</b></td><td><b>ليس مصمم</b> للتشغيل المستمر</td></tr></tbody></table>
 <div class="box ex"><b>مثال من الحياة 🔸</b>Windows Server مثل مولد الكهربا في المستشفى: شغال 24 ساعة ويخدم الكل. Windows Desktop مثل الشاحن حقكم: لكم أنتم بس، وتطفونه وقت ما تبون.</div>
 
 <h1>الجزء 8.6: مميزات Windows Server</h1>

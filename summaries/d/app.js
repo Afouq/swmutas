@@ -53,7 +53,7 @@ function home(){
  setC('#1B3987');side('');
  const ask=picking||(!mine.length&&!showAll);
  const subs=[...vis()].sort((a,b)=>byPlan(a,b)||a.exam.localeCompare(b.exam));
- $('#main').innerHTML=`<section class="hero"><h1>كل اللي يدخل في الفاينل، فصل فصل</h1><p>شرح بالعربي من سلايدات المقررات نفسها، مع رقم السلايد بجانب كل فكرة. اللي مو من السلايدات معلَّم بـ 🔸. لكل فصل: الشرح، المصطلحات، اختبار قصير، تسميع، وملخص بالإنجليزي.</p><p class="moti" id="moti">${MOTI[Math.floor(Math.random()*MOTI.length)]}</p></section>
+ $('#main').innerHTML=`<section class="hero"><h1>كل اللي يدخل في الفاينل، فصل فصل</h1><p>شرح بالعربي من سلايدات المقررات نفسها، مع رقم السلايد بجانب كل فكرة. اللي ليس من السلايدات معلَّم بـ 🔸. لكل فصل: الشرح، المصطلحات، اختبار قصير، تسميع، وملخص بالإنجليزي.</p><p class="moti" id="moti">${MOTI[Math.floor(Math.random()*MOTI.length)]}</p></section>
  ${ask?picker():`<div class="pbar"><span>${showAll?'معروض كل المواد':'موادكم: '+mine.length}</span><button class="mark" id="pkch">تغيير المواد</button><button class="mark" id="pkall">${showAll?'عرض موادي بس':'عرض كل المواد'}</button></div>`}
  ${ask?'':`<div class="subs">${subs.map(s=>{const l=chs(s),n=l.length,ok=l.filter(([id])=>done[s.id+'-'+id]).length,first=l.find(([id])=>has(s.id,id));const dd=days(s.exam);
   return `<a class="sub" style="--c:${s.c}" href="${first?'#'+s.id+'-'+first[0]:'#home'}"><h3>${nm(s)}</h3><div class="meta">${s.ar} · ${s.note}</div><div class="big">${dd>0?dd+' يوم':dd==0?'اليوم':'انتهى'}</div><div class="meta">الاختبار ${fmt(s.exam)}</div><div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div><div class="meta">${n?`تم إنجاز ${ok} من ${n}`+(ok==n?' 🎉':''):'الشرح قيد الإضافة'}</div></a>`}).join('')}</div>`}

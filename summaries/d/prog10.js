@@ -20,12 +20,12 @@ f.close()</code></pre>
 <ul><li><code>open()</code> دالة جاهزة، تاخذ <b>argument واحد على الأقل</b>، وترجع <b>file object</b> نستخدمه للقراءة والكتابة.</li>
 <li>الـ <b>mode</b> يحدد العملية. <b>الافتراضي 'r'</b>.</li>
 <li><code>close()</code> تكتب أي بيانات ما انكتبت (flush) وتسكر الملف، وبعدها ما نقدر نكتب. بايثون تسكره تلقائيًا لو الـ object انعطى ملف ثاني، بس <b>العادة الصحيحة نسكره بنفسنا</b>.</li></ul>
-<table class="stack"><thead><tr><th>Mode</th><th>الاسم</th><th>لو الملف مو موجود</th><th>لو موجود 🔸</th></tr></thead><tbody>
+<table class="stack"><thead><tr><th>Mode</th><th>الاسم</th><th>لو الملف ليس موجود</th><th>لو موجود 🔸</th></tr></thead><tbody>
 <tr><td><code>'r'</code></td><td>Read</td><td><b>خطأ</b></td><td>يقرأ</td></tr>
 <tr><td><code>'w'</code></td><td>Write</td><td>ينشئه</td><td><b>يمسح المحتوى</b> ويكتب من جديد</td></tr>
 <tr><td><code>'a'</code></td><td>Append</td><td>ينشئه</td><td>يضيف في <b>الآخر</b></td></tr>
 <tr><td><code>'x'</code></td><td>Create</td><td>ينشئه</td><td><b>خطأ</b></td></tr></tbody></table>
-<div class="box sx"><b>سلايد 8: فتح ملف مو موجود</b>
+<div class="box sx"><b>سلايد 8: فتح ملف ليس موجود</b>
 <pre><code>file = open('txt.txt')
 # FileNotFoundError: [Errno 2] No such file or directory: 'txt.txt'</code></pre></div>
 
@@ -192,11 +192,11 @@ defs:[
 ['Text file','نص بسيط ينفتح في text editor: txt, csv, html','3'],
 ['open(name, mode)','يفتح الملف ويرجع file object؛ الـ mode الافتراضي r','5'],
 ['close()','يسكر الملف ويكتب البيانات المعلقة','6'],
-["'r'",'قراءة؛ خطأ لو الملف مو موجود','7'],
+["'r'",'قراءة؛ خطأ لو الملف ليس موجود','7'],
 ["'w'",'كتابة؛ ينشئ الملف أو يمسح محتواه','7،22'],
-["'a'",'إضافة في الآخر؛ ينشئ الملف لو مو موجود','7'],
+["'a'",'إضافة في الآخر؛ ينشئ الملف لو ليس موجود','7'],
 ["'x'",'إنشاء؛ خطأ لو الملف موجود','7'],
-['FileNotFoundError','فتح ملف مو موجود للقراءة','8'],
+['FileNotFoundError','فتح ملف ليس موجود للقراءة','8'],
 ['read()','يقرأ كل الملف كـ string','10'],
 ['read(n)','يقرأ n حرف','12'],
 ['readline()','يقرأ سطر واحد مع \\n','13'],
@@ -205,7 +205,7 @@ defs:[
 ['writelines(list)','يكتب list من الـ strings','22']],
 quiz:[
 ['الـ mode الافتراضي في open():',['w','r','a','x'],1,'سلايد 5.'],
-['فتح ملف مو موجود بـ r:',['ينشئه','FileNotFoundError','يرجع ملف فاضي','None'],1,'سلايد 8.'],
+['فتح ملف ليس موجود بـ r:',['ينشئه','FileNotFoundError','يرجع ملف فاضي','None'],1,'سلايد 8.'],
 ['أي mode يطلع خطأ لو الملف موجود؟',['r','w','a','x'],3,'سلايد 7.'],
 ['أي mode يمسح المحتوى القديم؟',['r','w','a','x'],1,'سلايد 22.'],
 ['readlines() ترجع:',['string','list','dict','int'],1,'سلايد 16.'],

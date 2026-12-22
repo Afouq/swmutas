@@ -17,7 +17,7 @@ body:`
 <h1>10.2 iframe كهدف للرابط <span class="sl">سلايد 5 و6</span></h1>
 <pre>&lt;iframe src="webpage.html" name="myiframe"&gt;&lt;/iframe&gt;
 &lt;a href="different_webpage.html" target="myiframe"&gt;Change the iframe content&lt;/a&gt;</pre>
-<p>نعطي الإطار <b>name</b>، وفي الرابط نحط <b>target</b> = نفس الاسم. لما نضغط الرابط، الصفحة تنفتح <b>داخل الإطار</b> مو في نافذة جديدة.</p>
+<p>نعطي الإطار <b>name</b>، وفي الرابط نحط <b>target</b> = نفس الاسم. لما نضغط الرابط، الصفحة تنفتح <b>داخل الإطار</b> ليس في نافذة جديدة.</p>
 <div class="box sx"><b>سلايد 6</b><pre>&lt;!DOCTYPE html&gt;
 &lt;html&gt;
     &lt;body&gt;
@@ -31,7 +31,7 @@ body:`
         &lt;p&gt;&lt;a href="video.mp4" target="f1"&gt;Video Playback&lt;/a&gt;&lt;/p&gt;
     &lt;/body&gt;
 &lt;/html&gt;</pre>الإطار يبدأ يعرض موقع Times of Oman. الروابط الثلاثة كلها target="f1"، فلما تضغطون أي واحد، محتواه (صفحة hello.html، أو موقع الكلية، أو الفيديو) يتحمل <b>داخل نفس الإطار</b> بدل نافذة جديدة. سلايد 7 إلى 9 صور لهالشي: نفس الصفحة والإطار يتغير محتواه.</div>
-<div class="box warn"><b>🔸 معلومة عملية</b>بعض المواقع الكبيرة تمنع عرضها داخل iframe (لأسباب أمنية)، فيطلع الإطار فاضي أو رسالة رفض. هذا مو غلط في كودك.</div>
+<div class="box warn"><b>🔸 معلومة عملية</b>بعض المواقع الكبيرة تمنع عرضها داخل iframe (لأسباب أمنية)، فيطلع الإطار فاضي أو رسالة رفض. هذا ليس غلط في كودك.</div>
 
 <h1>10.3 تنسيق الإطار <span class="sl">سلايد 10</span></h1>
 <p>افتراضيا iframe له إطار. نغيره أو نشيله بـ CSS:</p>

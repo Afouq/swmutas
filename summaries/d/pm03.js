@@ -31,7 +31,7 @@ body:`
 <div class="box ex"><b>مثال CIMS (سلايد 8)</b>S: فريق خبير ورأس مال. W: معرفة ناقصة في الـ cloud والـ firewall، ووقت المستخدمين قليل. O: الانتقال من LAN لنظام أونلاين، scalability بالـ cloud. T: اختراق البيانات وخصوصية الطلاب، والاعتماد على الإنترنت.</div>
 <h2>طرق اختيار المشاريع <span class="sl">سلايد 10</span></h2>
 <ol><li>Focusing on broad organizational needs</li><li>Categorizing IT projects</li><li>Net present value (NPV) أو تحليلات مالية ثانية</li><li>Weighted scoring model</li><li>Balanced scorecard</li></ol>
-<p>اختيار المشاريع مو علم دقيق، والهدف نضيق القائمة للمشاريع اللي تفيد أكثر.</p>
+<p>اختيار المشاريع ليس علم دقيق، والهدف نضيق القائمة للمشاريع اللي تفيد أكثر.</p>
 
 <h1>3. Project Charter و Project Management Plan</h1>
 <h2>Project Charter <span class="sl">سلايد 11 و12</span></h2>

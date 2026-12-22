@@ -97,7 +97,7 @@ defs:[
 ['Outsourcing','Acquiring goods and services from an outside source.','سلايد 39'],
 ['Virtual team','A group working together across time and space using communication technologies.','سلايد 39']],
 quiz:[
-['Which is NOT an attribute of a project?',['It is temporary','It has a unique purpose','It continues indefinitely to sustain the business','It involves uncertainty'],2,'هذا وصف الـ operations مو الـ project (سلايد 3).'],
+['Which is NOT an attribute of a project?',['It is temporary','It has a unique purpose','It continues indefinitely to sustain the business','It involves uncertainty'],2,'هذا وصف الـ operations ليس الـ project (سلايد 3).'],
 ['The three elements of the triple constraint are:',['Scope, time, cost','Quality, risk, cost','Time, people, quality','Scope, risk, quality'],0,'سلايد 10-11.'],
 ['Who usually provides direction and funding for a project?',['The supplier','The sponsor','The tester','The community'],1,'سلايد 9.'],
 ['"Creating an online booking system used by at least 30% of customers in its first year" is better than "increase market share" because it is:',['Shorter','Specific and measurable','Cheaper','Relevant only'],1,'سلايد 18.'],

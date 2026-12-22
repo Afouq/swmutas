@@ -31,7 +31,7 @@ body:`
 <tr><td><code>\\</code> في آخر السطر</td><td>النص يكمل في السطر الجاي <b>بدون</b> سطر جديد</td><td><span class="sl">سلايد 12</span></td></tr></tbody></table>
 
 <h3>دالة type() <span class="sl">سلايد 13</span></h3>
-<p>لو مو متأكدين من نوع قيمة، المفسر يقولك:</p>
+<p>لو ليس متأكدين من نوع قيمة، المفسر يقولك:</p>
 <pre><code>type('Hello, World!')   # str
 type(17)                # int
 type(8.5)               # float
@@ -39,7 +39,7 @@ type(True)              # bool
 type('17')              # str   (لأنه بين علامات!)
 type("3.2")             # str
 type(true)              # NameError: name 'true' is not defined</code></pre>
-<div class="box warn"><b>فخ اختبار</b>أي شي بين علامات تنصيص هو <code>str</code> حتى لو شكله رقم. و <code>true</code> بحرف صغير مو Boolean، بايثون تعتبره اسم متغير مو موجود فتطلع خطأ.</div>
+<div class="box warn"><b>فخ اختبار</b>أي شي بين علامات تنصيص هو <code>str</code> حتى لو شكله رقم. و <code>true</code> بحرف صغير ليس Boolean، بايثون تعتبره اسم متغير ليس موجود فتطلع خطأ.</div>
 
 <div class="box sx"><b>تمرين سلايد 14: شنو الناتج؟</b>
 <pre><code>print("A string is \\n a sequence of characters ")</code></pre>
@@ -49,7 +49,7 @@ of characters''')</code></pre>
 الناتج: سطرين بالضبط مثل ما انكتب.
 <pre><code>print('A string is a sequence /
 of characters')</code></pre>
-🔸 الناتج: <b>SyntaxError</b>، لأن <code>/</code> مو backslash، والعلامة المفردة ما تسمح بنص على سطرين.</div>
+🔸 الناتج: <b>SyntaxError</b>، لأن <code>/</code> ليس backslash، والعلامة المفردة ما تسمح بنص على سطرين.</div>
 <div class="box sx"><b>تمرين سلايد 15</b>اكتبوا جملة تطبع: <code>A string is a "sequence" of characters</code> باستخدام علامة مزدوجة.<br>🔸 الحل:
 <pre><code>print("A string is a \\"sequence\\" of characters")</code></pre>
 (أو تستخدمون علامة مفردة من برا: <code>print('A string is a "sequence" of characters')</code>)</div>
@@ -111,7 +111,7 @@ type(pi)     # float</code></pre>
 <tr><td><code>//</code></td><td>قسمة <b>صحيحة floor</b>: تقرب <b>لتحت</b> لأقرب عدد صحيح</td><td><code>13 // 3</code> ← 4 · <code>-13 // 3</code> ← <b>-5</b> · <code>9 // 1.81</code> ← 4.0</td></tr>
 <tr><td><code>%</code></td><td><b>باقي</b> القسمة modulus</td><td><code>75 % 9</code> ← 3 · <code>13 % 3</code> ← 1 · <code>25.5 % 2.25</code> ← 0.75</td></tr></tbody></table>
 <div class="box ex"><b>شرح الأمثلة الصعبة 🔸</b>
-<b>-13 // 3 = -5</b> ليش؟ -13 ÷ 3 = -4.33، والتقريب <b>لتحت</b> (للأصغر) يعطي -5 مو -4.<br>
+<b>-13 // 3 = -5</b> ليش؟ -13 ÷ 3 = -4.33، والتقريب <b>لتحت</b> (للأصغر) يعطي -5 ليس -4.<br>
 <b>75 % 9 = 3</b> لأن 9 × 8 = 72، والباقي 75 − 72 = 3.<br>
 <b>9 // 1.81 = 4.0</b> لأن 1.81 × 4 = 7.24 و × 5 = 9.05 أكبر من 9، والنتيجة float لأن فيه رقم عشري.<br>
 <b>'1' + '3' = '13'</b> لأنها نصوص، فتنلصق ما تنجمع.</div>
@@ -169,7 +169,7 @@ print(x)
 # 2</code></pre>
 <div class="box sx"><b>تمرين سلايد 50 مع الشرح</b>
 <pre><code>3 * "python"     # 'pythonpythonpython'
-3 * "3"          # '333'   (نص يتكرر، مو 9!)
+3 * "3"          # '333'   (نص يتكرر، ليس 9!)
 A, B = 11/5, 11%5
 print(A)         # 2.2
 print(B)         # 1
@@ -194,13 +194,13 @@ print(B)         # 3</code></pre></div>
                  → 1 * 4 + 5 * 2      (% أول لأنها يسار)
                  → 4 + 10
                  → 14
-2**1+1   → 2 + 1 → 3   (مو 4)
-3*1**3   → 3 * 1 → 3   (مو 27)
-2*3-1    → 6 - 1 → 5   (مو 4)
-6+4/2    → 6 + 2.0 → 8.0  (مو 5)</code></pre></div>
+2**1+1   → 2 + 1 → 3   (ليس 4)
+3*1**3   → 3 * 1 → 3   (ليس 27)
+2*3-1    → 6 - 1 → 5   (ليس 4)
+6+4/2    → 6 + 2.0 → 8.0  (ليس 5)</code></pre></div>
 <div class="box ex"><b>تعليق 🔸</b>السلايد كاتب <code>6+4/2</code> = 8، بس فعليًا بايثون تطبع <b>8.0</b> لأن <code>/</code> دايمًا تعطي float.</div>
 <div class="box sx"><b>سلايد 57 و58: مقارنات ومنطق مع A, B, C = 10, 20, 30</b>
-<pre><code>a > b               # Error (a صغيرة مو معرفة)
+<pre><code>a > b               # Error (a صغيرة ليس معرفة)
 A > B               # False
 A &lt; C               # True
 B != C              # True
@@ -254,7 +254,7 @@ print("Hello", end=' / ')
 print("World")              # Hello / World</code></pre>
 
 <h2>7. التعليقات Comments <span class="sl">سلايد 78 و79</span></h2>
-<p>ملاحظات بلغة طبيعية تشرح البرنامج، تبدأ بـ <code>#</code>، وكل شي من <code>#</code> لآخر السطر <b>ينتجاهل</b>. أفيد شي فيها إنها تشرح <b>ليش</b> مو بس شنو.</p>
+<p>ملاحظات بلغة طبيعية تشرح البرنامج، تبدأ بـ <code>#</code>، وكل شي من <code>#</code> لآخر السطر <b>ينتجاهل</b>. أفيد شي فيها إنها تشرح <b>ليش</b> ليس بس شنو.</p>
 <pre><code># compute the percentage of the hour that has elapsed
 percentage = (minute * 100) / 60
 percentage = (minute * 100) / 60    # percentage of an hour</code></pre>
@@ -332,7 +332,7 @@ quiz:[
 ['num1 = input() ودخلنا 10، num2 = input() ودخلنا 20. print(num1 + num2):',['30','1020','Error','10 20'],1,'input يرجع نص.'],
 ['شنو يطبع؟<pre><code>print("A", end=" / ")\nprint("B")</code></pre>',['A\nB','A / B','A B','A/B/'],1,'end غيّر نهاية السطر.'],
 ['كم كلمة محجوزة في بايثون حسب السلايد؟',['30','33','35','40'],2,'سلايد 21.'],
-['type(true) بحرف صغير:',['bool','str','NameError','True'],2,'true مو معرفة.']],
+['type(true) بحرف صغير:',['bool','str','NameError','True'],2,'true ليس معرفة.']],
 sum:`<h3>Topic 2: Variables, Expressions & Statements</h3><ul>
 <li>Values and types: int, float (incl. 5.6e-6), complex (a+bj), bool (True/False, capitalised), str (single, double or triple quotes for multi-line). Escape sequences: \\' , \\n, \\t; trailing \\ continues a line. type() tells the type; anything in quotes is str.</li>
 <li>Variables (identifiers) are named labels for values; no declaration needed; created by assignment. Rules: start with a letter or _, then letters/digits/_, no symbols or spaces, not one of the 35 keywords; case-sensitive.</li>

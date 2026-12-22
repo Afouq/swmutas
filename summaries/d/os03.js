@@ -90,7 +90,7 @@ running ← terminated مكتوب عليه <b>exit</b>.</div>
 <b>يمين (multithreaded process)</b>: فوق صف <b>code و data و files</b> مرة وحدة (مشتركة)، وتحته <b>ثلاث أعمدة</b> كل عمود فيه registers و stack و PC خاصين فيه، وتحت كل عمود خط متعرج (ثلاث threads).</div>
 <table class="stack"><thead><tr><th>مشترك بين كل الـ threads</th><th>خاص بكل thread</th></tr></thead><tbody>
 <tr><td><b>code، data، files</b></td><td><b>registers، stack، PC</b> (program counter)</td></tr></tbody></table>
-<div class="box warn"><b>سؤال متوقع جدا</b>"أي واحد من هذول <b>مو مشترك</b> بين الـ threads في نفس الـ process؟" الجواب: <b>stack</b> أو <b>registers</b> أو <b>program counter</b>. أما code و data و open files فمشتركة.</div>
+<div class="box warn"><b>سؤال متوقع جدا</b>"أي واحد من هذول <b>ليس مشترك</b> بين الـ threads في نفس الـ process؟" الجواب: <b>stack</b> أو <b>registers</b> أو <b>program counter</b>. أما code و data و open files فمشتركة.</div>
 
 <h2>7. معمارية الـ Server متعدد الـ threads <span class="sl">سلايد 14</span></h2>
 <div class="box img"><b>صورة سلايد 14 (Multithreaded Server Architecture)</b>ثلاث مربعات: <b>client</b> ← <b>server</b> ← <b>thread</b>. الخطوات: <b>(1) request</b>: الـ client يرسل طلب للـ server. <b>(2) create new thread to service the request</b>: الـ server يسوي thread جديد يخدم الطلب. <b>(3) resume listening for additional client requests</b>: سهم يلف ويرجع للـ server، يعني الـ server يرجع فورا يسمع لطلبات ثانية.</div>
@@ -127,7 +127,7 @@ running ← terminated مكتوب عليه <b>exit</b>.</div>
 <b>Many-to-One</b>: الأربع user threads تلتقي في نقطة وحدة وتنزل لـ kernel thread <b>واحد</b>.<br>
 <b>One-to-One</b>: كل user thread له خط مستقيم ينزل لـ kernel thread خاص فيه (4 فوق، 4 تحت).<br>
 <b>Many-to-Many</b>: الأربع user threads تلتقي في نقطة وتتوزع على <b>3</b> kernel threads.</div>
-<div class="box sx"><b>تفاصيل الأمثلة</b><b>Solaris Green Threads</b> <span class="sl">20</span>: نظام threads قديم على مستوى المستخدم في Solaris. كل إدارة الـ threads (الإنشاء، الجدولة، التبديل) كانت في <b>user space</b> مو في الـ kernel. العيب: لو user thread سوى blocking system call، <b>الـ process كله يتوقف</b>.<br>
+<div class="box sx"><b>تفاصيل الأمثلة</b><b>Solaris Green Threads</b> <span class="sl">20</span>: نظام threads قديم على مستوى المستخدم في Solaris. كل إدارة الـ threads (الإنشاء، الجدولة، التبديل) كانت في <b>user space</b> ليس في الـ kernel. العيب: لو user thread سوى blocking system call، <b>الـ process كله يتوقف</b>.<br>
 <b>MS Word</b> <span class="sl">21</span>: threads منفصلة لتحديث الواجهة (UI updates)، التدقيق الإملائي الفوري، والحفظ التلقائي (auto-save). كل واحد يصير kernel thread، فيشتغلون بتوازي حقيقي على CPU متعدد الأنوية.<br>
 <b>Network server</b> <span class="sl">22</span>: يسوي user thread لكل طلب من client، بس يربطها بعدد محدود من الـ kernel threads (مثلا بعدد الـ cores). لو kernel thread فضى، الـ kernel يشغل عليه user thread ثاني، فالـ throughput يظل عالي.</div>
 <div class="box warn"><b>كيف تفرقون في الامتحان</b>"thread واحد يوقف الكل" = <b>Many-to-One</b>. "كل user thread يسوي kernel thread" = <b>One-to-One</b>. "عدد محدود من الـ kernel threads يخدم user threads كثيرة" = <b>Many-to-Many</b>. والعيب في One-to-One (من الكتاب): كثرة الـ kernel threads ممكن تثقل النظام.</div>
@@ -144,7 +144,7 @@ running ← terminated مكتوب عليه <b>exit</b>.</div>
 
 <h2>14. Shared Memory <span class="sl">سلايد 25</span></h2>
 <ul><li>الـ processes تتواصل عن طريق <b>منطقة ذاكرة مشتركة</b> (common memory region).</li>
-<li>التواصل تحت تحكم <b>user processes</b> مو الـ operating system.</li>
+<li>التواصل تحت تحكم <b>user processes</b> ليس الـ operating system.</li>
 <li>لازم الـ processes تضمن <b>ما يصير كتابة بنفس الوقت</b>: يحتاج <b>synchronization</b>.</li>
 <li>الـ synchronization الصح يضمن إن الـ process ما يقرا بيانات <b>ما انكتبت لين الحين</b>.</li></ul>
 <div class="box sx"><b>مثال السلايد: Producer–Consumer Buffer</b>الـ <b>Producer</b> يكتب عناصر في <b>circular buffer</b> مشترك، والـ <b>Consumer</b> يقرا العناصر من نفس الـ buffer. لازم ينسقون عشان: الـ consumer ما يقرا من buffer <b>فاضي</b>، والـ producer ما يكتب فوق buffer <b>مليان</b>.</div>
@@ -181,7 +181,7 @@ running ← terminated مكتوب عليه <b>exit</b>.</div>
 <div class="box ex"><b>في الـ lab (زيادة توضيح)</b>افتحوا Task Manager بـ Ctrl+Shift+Esc ← تبويب <b>Details</b> تشوفون الـ PID لكل process. كليك يمين على process ← <b>Set priority</b> تغيرون الأولوية، و <b>Set affinity</b> تختارون الـ cores. وتقدرون تضيفون عمود <b>Threads</b> عشان تشوفون كم thread في كل process. وافتحوا Notepad مرتين: بتشوفون اثنين processes كل واحد بـ PID مختلف من نفس البرنامج.</div>
 <p>سلايد 29 قائمة المراجع: كتاب Operating System Concepts (Silberschatz, Galvin, Gagne)، الطبعة العاشرة.</p>
 
-<div class="box key"><b>قبل الامتحان: checklist</b>1) Process = program in execution، والـ program ساكن على الـ disk. 2) الحالات الخمس والأسهم الستة (admitted, dispatch, interrupt, I/O wait, I/O completion, exit)، ولا تنسون إن Waiting يرجع Ready مو Running. 3) حقول الـ PCB (اسمه كمان TCB) وأهمها PC و registers. 4) الـ threads تتشارك code/data/files، وكل thread له registers/stack/PC. 5) الفوائد الأربع. 6) user threads (library، الـ kernel ما يدري) ضد kernel threads. 7) Many-to-One / One-to-One / Many-to-Many مع أمثلتها. 8) Shared memory (synchronization، producer-consumer) ضد Message passing (send/receive، direct ضد indirect).</div>
+<div class="box key"><b>قبل الامتحان: checklist</b>1) Process = program in execution، والـ program ساكن على الـ disk. 2) الحالات الخمس والأسهم الستة (admitted, dispatch, interrupt, I/O wait, I/O completion, exit)، ولا تنسون إن Waiting يرجع Ready ليس Running. 3) حقول الـ PCB (اسمه كمان TCB) وأهمها PC و registers. 4) الـ threads تتشارك code/data/files، وكل thread له registers/stack/PC. 5) الفوائد الأربع. 6) user threads (library، الـ kernel ما يدري) ضد kernel threads. 7) Many-to-One / One-to-One / Many-to-Many مع أمثلتها. 8) Shared memory (synchronization، producer-consumer) ضد Message passing (send/receive، direct ضد indirect).</div>
 `,
 defs:[
 ['Process','A program in execution; it becomes a process when the OS loads and starts it.','5'],
@@ -223,7 +223,7 @@ quiz:[
 ["A program becomes a process when:",["It is saved on disk","It is compiled","It is deleted","The OS loads it and starts running it"],3,"سلايد 5."],
 ["A process waiting for its turn on the CPU is in which state?",["New","Waiting","Ready","Terminated"],2,"سلايد 8."],
 ["A running process requests data from the disk. It moves to:",["Ready","Waiting","New","Terminated"],1,"سلايد 7: I/O or event wait."],
-["When the I/O of a waiting process completes, the process moves to:",["Ready","Running","Terminated","New"],0,"سلايد 7: يرجع Ready مو Running."],
+["When the I/O of a waiting process completes, the process moves to:",["Ready","Running","Terminated","New"],0,"سلايد 7: يرجع Ready ليس Running."],
 ["The transition from ready to running is called:",["Admitted","Interrupt","Exit","Scheduler dispatch"],3,"سلايد 7."],
 ["Which PCB field holds the address of the next instruction?",["Process state","List of open files","Program counter","Accounting information"],2,"سلايد 10."],
 ["The PCB is also called:",["Thread Control Block","Task Control Block","Process Table Block","Kernel Control Block"],1,"سلايد 9."],

@@ -64,7 +64,7 @@ body:`
 <p>أداة مراقبة لحل المشاكل و<b>تدقيق سجلات الأمن</b>. (ربط: المحاضرة 4)</p>
 <table class="stack"><thead><tr><th>نوع الحدث</th><th>المعنى</th></tr></thead><tbody>
 <tr><td><b>Information</b></td><td>تطبيق أو خدمة أو تعريف خلص عملية بنجاح</td></tr>
-<tr><td><b>Warning</b></td><td>شي مهم بس مو خطير بعد (مثل مساحة القرص قليلة)</td></tr>
+<tr><td><b>Warning</b></td><td>شي مهم بس ليس خطير بعد (مثل مساحة القرص قليلة)</td></tr>
 <tr><td><b>Error</b></td><td>مشكلة خطيرة: فقدان وظيفة أو احتمال فقدان بيانات</td></tr>
 <tr><td><b>Success Audit</b></td><td>حدث أمني مدقق نجح (مستخدم دخل بنجاح)</td></tr>
 <tr><td><b>Failure Audit</b></td><td>حدث أمني مدقق فشل (محاولة دخول فاشلة)</td></tr></tbody></table>

@@ -123,7 +123,7 @@ body:`
 <li>نحدد بيانات الإدخال والإخراج (أو الـ objects).</li>
 <li>نحدد العمليات (حسابات رياضية، تحليل منطقي...).</li>
 <li>في التحليل نستخدم IPO <b>بدون</b> ما نفكر في هياكل التحكم (control structures).</li></ul>
-<p><b>Variable name</b> <span class="sl">37</span> = اسم نعطيه لمكان في ذاكرة الكمبيوتر نخزن فيه قيمة نستخدمها ونعدل عليها في البرنامج. القيمة ممكن تتغير بس العملية على المتغير تظل نفسها. لازم نختار اسم يدل على المعلومة اللي فيه (مثلا <code>Sum</code> مو <code>x</code>).</p>
+<p><b>Variable name</b> <span class="sl">37</span> = اسم نعطيه لمكان في ذاكرة الكمبيوتر نخزن فيه قيمة نستخدمها ونعدل عليها في البرنامج. القيمة ممكن تتغير بس العملية على المتغير تظل نفسها. لازم نختار اسم يدل على المعلومة اللي فيه (مثلا <code>Sum</code> ليس <code>x</code>).</p>
 <table class="stack"><thead><tr><th>الجزء</th><th>كيف تعرفونه من نص السؤال <span class="sl">38</span></th></tr></thead><tbody>
 <tr><td><b>Input</b></td><td>كلمات: <b>Enter, Read, Get, Accept</b></td></tr>
 <tr><td><b>Output</b></td><td>كلمات: <b>Display, Print, Write</b></td></tr>
@@ -141,7 +141,7 @@ body:`
 <p><b>Algorithm</b> = <b>sequence of finite number of steps arranged in a logical order to produce a solution to a problem</b> (سلسلة من عدد <b>محدود</b> من الخطوات مرتبة <b>منطقيا</b> تطلع حل للمشكلة).</p>
 <table class="stack"><thead><tr><th>الخاصية</th><th>المعنى <span class="sl">44</span></th><th>مثال الغلط 🔸</th></tr></thead><tbody>
 <tr><td><b>Unambiguous</b></td><td>واضحة، ما فيها احتمالين</td><td>"حطوا ملح شوي" (كم يعني شوي؟)</td></tr>
-<tr><td><b>General</b></td><td>تنفع لمسائل من نفس النوع</td><td>خوارزمية تجمع 5+3 بس، مو أي عددين</td></tr>
+<tr><td><b>General</b></td><td>تنفع لمسائل من نفس النوع</td><td>خوارزمية تجمع 5+3 بس، ليس أي عددين</td></tr>
 <tr><td><b>Correct</b></td><td>تطلع النتيجة المطلوبة</td><td>Area = length + width</td></tr>
 <tr><td><b>Finite</b></td><td>لها بداية ونهاية</td><td>loop ما يزيد العداد فيه فما يخلص أبدا</td></tr>
 <tr><td><b>Efficient</b></td><td>تحل المشكلة بأقصر وقت ممكن</td><td>تعدون من 1 لمليون عشان تعرفون إذا الرقم زوجي</td></tr></tbody></table>
@@ -241,7 +241,7 @@ endif</pre>
    ENDIF
 4. Total_bill = Bill - Discount
 5. Display Bill, Discount, Total_bill
-6. End</pre><b>جربوا 🔸</b>: Bill = 20 ← Discount = 1 ← Total = 19. Bill = 8 ← Discount = 0.08 ← Total = 7.92. Bill = 10 بالضبط ← مو أكبر من 10 فالخصم 1% = 0.1 ← Total = 9.9.</div>
+6. End</pre><b>جربوا 🔸</b>: Bill = 20 ← Discount = 1 ← Total = 19. Bill = 8 ← Discount = 0.08 ← Total = 7.92. Bill = 10 بالضبط ← ليس أكبر من 10 فالخصم 1% = 0.1 ← Total = 9.9.</div>
 
 <h3>C) Repetition (Loop) Structure <span class="sl">سلايد 61 إلى 65</span></h3>
 <p>مجموعة statements <b>تتكرر</b> لين يتحقق شرط. في الـ pseudocode نستخدم <b>while</b> أو <b>do...while</b> أو <b>repeat...until</b>.</p>
@@ -370,7 +370,7 @@ Step 3: if a &lt; b
         else
           print "c is larger"
         end if
-Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القراءة، لازم تكون أول خطوة. (2) يقرا <b>ثلاث</b> أعداد والسؤال عن <b>عددين</b>. (3) يطبع "larger" والمطلوب الأصغر. (4) لو a &lt; b المفروض a هو الأصغر، مو b. (5) c ما له دخل.<br>الصحيحة (سلايد 82):<pre>1. Start
+Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القراءة، لازم تكون أول خطوة. (2) يقرا <b>ثلاث</b> أعداد والسؤال عن <b>عددين</b>. (3) يطبع "larger" والمطلوب الأصغر. (4) لو a &lt; b المفروض a هو الأصغر، ليس b. (5) c ما له دخل.<br>الصحيحة (سلايد 82):<pre>1. Start
 2. Read a, b
 3. If (a &lt; b) then
       print "a is smaller than b"
@@ -378,7 +378,7 @@ Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القر
       print "b is smaller than a"
    endif
 4. Stop</pre></div>
-<div class="box sx"><b>Q#7: صححوا الـ flowchart لإيجاد الأكبر من عددين (سلايد 83 و84)</b><b>الـ flowchart الغلط</b>: START في مستطيل عادي، <b>Read P, Q داخل معين</b>، <b>P > Q داخل متوازي أضلاع</b>، True يروح لـ "Q is Largest" و False يروح لمستطيل "P is Largest"، و STOP في مستطيل.<br><b>الأخطاء 🔸</b>: Start و Stop لازم شكل Terminal (بيضاوي). Read لازم متوازي أضلاع مو معين. المقارنة P > Q لازم معين مو متوازي أضلاع. النتائج مقلوبة: لو P > Q صح فـ P هو الأكبر. والطباعة لازم متوازي أضلاع.<br><b>الصحيح (سلايد 84)</b>: ⬭ Start ← ▱ Read P, Q ← ◇ P > Q? ← True: ▱ Print "P is the Largest" / False: ▱ Print "Q is the Largest" ← يلتقون ← ⬭ Stop.<pre>1. Start
+<div class="box sx"><b>Q#7: صححوا الـ flowchart لإيجاد الأكبر من عددين (سلايد 83 و84)</b><b>الـ flowchart الغلط</b>: START في مستطيل عادي، <b>Read P, Q داخل معين</b>، <b>P > Q داخل متوازي أضلاع</b>، True يروح لـ "Q is Largest" و False يروح لمستطيل "P is Largest"، و STOP في مستطيل.<br><b>الأخطاء 🔸</b>: Start و Stop لازم شكل Terminal (بيضاوي). Read لازم متوازي أضلاع ليس معين. المقارنة P > Q لازم معين ليس متوازي أضلاع. النتائج مقلوبة: لو P > Q صح فـ P هو الأكبر. والطباعة لازم متوازي أضلاع.<br><b>الصحيح (سلايد 84)</b>: ⬭ Start ← ▱ Read P, Q ← ◇ P > Q? ← True: ▱ Print "P is the Largest" / False: ▱ Print "Q is the Largest" ← يلتقون ← ⬭ Stop.<pre>1. Start
 2. Read P, Q
 3. If (P > Q) then
       Print "P is the Largest"
@@ -393,7 +393,7 @@ Step 4: Stop</pre><b>الأخطاء 🔸</b>: (1) Start جاية بعد القر
    else
       discount = 12.5% * purchaseamount
    endif
-4. Display purchaseamount, discount</pre>السلايد ما كتب خطوة 5. Stop، حطوها أنتو في الامتحان (خاصية Finite). <b>جربوا 🔸</b>: 80 ريال ← خصم 4. 200 ريال ← خصم 25. 100 بالضبط ← مو أقل من 100 فالخصم 12.5 ريال.</div>
+4. Display purchaseamount, discount</pre>السلايد ما كتب خطوة 5. Stop، حطوها أنتو في الامتحان (خاصية Finite). <b>جربوا 🔸</b>: 80 ريال ← خصم 4. 200 ريال ← خصم 25. 100 بالضبط ← ليس أقل من 100 فالخصم 12.5 ريال.</div>
 <div class="box sx"><b>Q#9: Display numbers 1 to 25 (سلايد 87 و88)</b><pre>1. Start / Begin
 2. Initialize ctr = 1
 3. While (ctr &lt;= 25)

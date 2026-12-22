@@ -20,7 +20,7 @@ body:`
 <ul><li><b>Primary key (PK)</b>: يميز كل صف، و<b>ما يكون null</b>.</li><li><b>Composite key</b>: من attribute-ين أو أكثر.</li><li><b>Secondary key</b>: للبحث والاسترجاع بس (ممكن composite).</li><li><b>Foreign key (FK)</b>: عمود يشير للـ PK في جدول ثاني. <b>ممكن يكون null</b>. لازم نفس نوع البيانات مثل الـ PK.</li></ul>
 
 <h2>NULL <span class="sl">سلايد 90</span></h2>
-<p>رمز خاص معناه <b>غير معروف أو ما ينطبق</b>. <b>مو صفر ومو فراغ</b>. ممنوع في الـ PK ونحاول نتجنبه في غيره. يمثل: قيمة مجهولة، قيمة معروفة بس ناقصة، أو "not applicable".</p>
+<p>رمز خاص معناه <b>غير معروف أو ما ينطبق</b>. <b>ليس صفر ومو فراغ</b>. ممنوع في الـ PK ونحاول نتجنبه في غيره. يمثل: قيمة مجهولة، قيمة معروفة بس ناقصة، أو "not applicable".</p>
 
 <h1>3. Integrity Rules <span class="sl">سلايد 91 و92</span></h1>
 <table class="stack"><tr><th>القاعدة</th><th>الشرط</th><th>مثال</th></tr>
@@ -74,7 +74,7 @@ defs:[
 ['Composite key','key من attribute-ين أو أكثر','سلايد 89'],
 ['Secondary key','attribute للبحث والاسترجاع بس','سلايد 89'],
 ['Foreign key','عمود يشير لـ PK في جدول ثاني، ممكن يكون null','سلايد 89'],
-['NULL','قيمة غير معروفة أو ما تنطبق، مو صفر ومو فراغ','سلايد 90'],
+['NULL','قيمة غير معروفة أو ما تنطبق، ليس صفر ومو فراغ','سلايد 90'],
 ['Domain integrity','القيم لازم تكون داخل الـ domain المسموح','سلايد 91'],
 ['Entity integrity','كل جدول له PK والـ PK ما يكون null','سلايد 91'],
 ['Referential integrity','الـ FK لازم يطابق PK موجود أو يكون null','سلايد 92'],
@@ -84,7 +84,7 @@ defs:[
 quiz:[
 ['The degree of a relation is the number of:',['Rows','Columns','Keys','Tables'],1,'Degree = عدد الأعمدة.'],
 ['Which property of a table is TRUE?',['Rows must be in order','Duplicate rows are allowed','The order of columns is insignificant','A column can hold many values'],2,'ترتيب الأعمدة والصفوف ما يهم.'],
-['NULL means:',['Zero','A blank space','Unknown or not applicable','A default value'],2,'مو صفر ومو فراغ.'],
+['NULL means:',['Zero','A blank space','Unknown or not applicable','A default value'],2,'ليس صفر ومو فراغ.'],
 ['"A foreign key must match an existing primary key or be null" is:',['Domain integrity','Entity integrity','Referential integrity','Key integrity'],2,'بين جدول parent و child.'],
 ['Phone cannot be a primary key because some people have no phone. This relates to:',['Referential integrity','Entity integrity','Domain integrity','Normalization'],1,'الـ PK ما يكون null.'],
 ['How is a 1:M relationship mapped?',['A new table is created','The PK of the one side goes to the many side as an FK','The PK of the many side goes to the one side','The two tables are merged'],1,'الـ FK دايماً في جهة الـ many.'],

@@ -30,7 +30,7 @@ body:`
 <tr><td><b>Operating system</b></td><td>يتحكم وينسق (controls and coordinates) استخدام الـ hardware بين البرامج والمستخدمين</td><td>Windows, Linux...</td></tr>
 <tr><td><b>Application programs</b></td><td>تحدد طريقة استخدام موارد النظام عشان تحل مشاكل المستخدمين الحسابية</td><td>Word processors, compilers, web browsers, database systems, video games</td></tr>
 <tr><td><b>Users</b></td><td>اللي يستخدمون النظام</td><td>People, machines, other computers</td></tr></tbody></table>
-<div class="box warn"><b>انتبهوا</b>الـ <b>Users</b> مو بس بشر: ممكن يكون جهاز (machine) أو كمبيوتر ثاني يتواصل مع النظام. والـ compiler محسوب هني من <b>Application programs</b> مو من الـ OS.</div>
+<div class="box warn"><b>انتبهوا</b>الـ <b>Users</b> ليس بس بشر: ممكن يكون جهاز (machine) أو كمبيوتر ثاني يتواصل مع النظام. والـ compiler محسوب هني من <b>Application programs</b> ليس من الـ OS.</div>
 
 <h1>الجزء 1.5 إلى 1.7: وظائف الـ OS وأمثلته</h1>
 <h2>5. وظائف الـ OS <span class="sl">سلايد 9</span></h2>
@@ -155,7 +155,7 @@ body:`
 <div class="box ex"><b>مثال من الحياة</b>عمارة: كل طابق مبني فوق الطابق اللي تحته، وما تقدرون تبنون الطابق الثالث قبل الثاني. والفايدة: لو فيه مشكلة في طابق، تعرفون وين تدورون، لأن كل طبقة تعتمد بس على اللي تحتها.</div>
 
 <h2>20. Virtual Machines <span class="sl">سلايد 26</span></h2>
-<p><b>Virtual machine (VM)</b> = نظام كمبيوتر <b>مُحاكى</b> (emulated) يسويه software اسمه <b>hypervisor</b> أو <b>Virtual Machine Manager (VMM)</b>. يتصرف مثل كمبيوتر حقيقي له CPU وذاكرة وتخزين و OS، بس كلها <b>virtual مو physical</b>.</p>
+<p><b>Virtual machine (VM)</b> = نظام كمبيوتر <b>مُحاكى</b> (emulated) يسويه software اسمه <b>hypervisor</b> أو <b>Virtual Machine Manager (VMM)</b>. يتصرف مثل كمبيوتر حقيقي له CPU وذاكرة وتخزين و OS، بس كلها <b>virtual ليس physical</b>.</p>
 <table class="stack"><thead><tr><th>المكون</th><th>المعنى</th></tr></thead><tbody>
 <tr><td><b>Host</b></td><td>الـ hardware الحقيقي (physical)</td></tr>
 <tr><td><b>VMM / Hypervisor</b></td><td>software يسوي الـ VMs ويديرها، ويعطيها interface يشبه الـ hardware حق الـ host</td></tr>

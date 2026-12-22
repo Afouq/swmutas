@@ -250,7 +250,7 @@ function render() {
   const lbl = { home: 'اسأل سؤال', plan: '', videos: '', calendar: '', rate: '', admin: '', news: admin ? 'أضف إعلان' : '', finals: '', summaries: 'أضف ملخص أو ملف', questions: 'اسأل سؤال', schedule: 'أضف موعد' }[view];
   ab.textContent = lbl; ab.hidden = !lbl;
   let n = '';
-  if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات مو شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
+  if (!configured) n = 'الموقع ما ارتبط بـ Firebase للحين، فالحسابات والإضافات ليس شغالة. جدول الفاينل وقائمة اختباراتي شغالين.';
   else if (fbError) n = fbError;
   if (n) note(n); else if (!$('#notice .note.keep')) note('');
   const m = $('#main');
@@ -792,7 +792,7 @@ async function vidSave(id) {
   if (!title) { vidMsg = 'العنوان ما يكون فاضي.'; render(); return; }
   const lk = $('[data-vl="' + id + '"]'), kd = $('[data-vk="' + id + '"]');
   const kind = kd && kd.value === 'file' ? 'file' : 'video';
-  let nid = id; if (lk && lk.value.trim()) { nid = vidId(lk.value.trim()); if (!nid) { vidMsg = 'الرابط مو رابط ملف Google Drive. الصقوا رابط الملف نفسه (Share ثم Copy link).'; render(); return; } }
+  let nid = id; if (lk && lk.value.trim()) { nid = vidId(lk.value.trim()); if (!nid) { vidMsg = 'الرابط ليس رابط ملف Google Drive. الصقوا رابط الملف نفسه (Share ثم Copy link).'; render(); return; } }
   if (nid !== id && (vids || []).some(x => x.id === nid)) { vidMsg = 'هذا الرابط موجود من قبل في القائمة.'; render(); return; }
   const data = { title, course, driveId: nid, order: +v.order || 0, at: +v.at || Date.now(), ...(kind === 'file' ? { kind: 'file' } : {}) };
   try {
@@ -813,8 +813,8 @@ async function vidDel(id) {
 async function mailAdd() {
   const f = $('[data-vmail]'); const l = String(f ? f.value : '').toLowerCase().split(/[\s,،;]+/).map(x => x.trim()).filter(Boolean);
   const ok = l.filter(x => /^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(x)), bad = l.filter(x => !ok.includes(x));
-  if (!ok.length) { vidMsg = bad.length ? 'الإيميل مو صحيح: ' + bad.join('، ') : 'اكتبوا إيميل.'; render(); return; }
-  try { const b = fb.writeBatch(fb.db); const cs = [...document.querySelectorAll('[data-mcnew]:checked')].map(x => x.value); if (vidCourses().length && !cs.length) { vidMsg = 'اختاروا مادة وحدة على الأقل للإيميل.'; render(); return; } for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid, ...(vidCourses().length ? { courses: cs } : {}) }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها مو صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; if (vidErr) vidStart(); }
+  if (!ok.length) { vidMsg = bad.length ? 'الإيميل ليس صحيح: ' + bad.join('، ') : 'اكتبوا إيميل.'; render(); return; }
+  try { const b = fb.writeBatch(fb.db); const cs = [...document.querySelectorAll('[data-mcnew]:checked')].map(x => x.value); if (vidCourses().length && !cs.length) { vidMsg = 'اختاروا مادة وحدة على الأقل للإيميل.'; render(); return; } for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid, ...(vidCourses().length ? { courses: cs } : {}) }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها ليس صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; if (vidErr) vidStart(); }
   catch (e) { vidMsg = 'ما انضاف الإيميل. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
   render();
 }
@@ -1021,7 +1021,7 @@ const fail = e => {
   const c = e && e.code || '';
   return ({
     'auth/email-already-in-use': 'هذا الإيميل عنده حساب. جرّبوا تسجيل الدخول.',
-    'auth/invalid-email': 'الإيميل مو صحيح.',
+    'auth/invalid-email': 'الإيميل ليس صحيح.',
     'auth/weak-password': 'كلمة السر ضعيفة. خلها 8 أحرف أو أكثر.',
     'auth/invalid-credential': 'الإيميل أو كلمة السر غلط.',
     'auth/wrong-password': 'الإيميل أو كلمة السر غلط.',
@@ -1029,8 +1029,8 @@ const fail = e => {
     'auth/too-many-requests': 'محاولات كثيرة. جرّبوا بعد شوي.',
     'auth/network-request-failed': 'ما في اتصال. جرّبوا مرة ثانية.',
     'auth/popup-blocked': 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع وجرّبوا مرة ثانية.',
-    'auth/operation-not-allowed': 'الدخول بـ Google مو مفعّل للحين.',
-    'auth/unauthorized-domain': 'هذا الموقع مو مضاف في Firebase.',
+    'auth/operation-not-allowed': 'الدخول بـ Google ليس مفعّل للحين.',
+    'auth/unauthorized-domain': 'هذا الموقع ليس مضاف في Firebase.',
     'auth/account-exists-with-different-credential': 'هذا الإيميل عنده حساب بطريقة ثانية. ادخلوا بالإيميل وكلمة السر.',
     'permission-denied': 'ما عندكم صلاحية لهذا. تأكدوا إنكم مسجلين دخول.'
   })[c] || 'صار خطأ. جرّبوا مرة ثانية.';

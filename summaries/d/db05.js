@@ -5,13 +5,13 @@ body:`
 
 <h1>1. Functional Dependency (FD) <span class="sl">سلايد 113</span></h1>
 <p>علاقة بين attribute-ين: لو عرفت قيمة X تقدر تعرف قيمة Y بالضبط. نكتبها <b>X → Y</b>. X اسمه <b>determinant</b> و Y اسمه <b>dependent</b>.</p>
-<div class="box ex"><b>مثال</b>StudentID → StudentName: لو عرفت رقم الطالب تعرف اسمه. العكس مو شرط (ممكن طالبين نفس الاسم).</div>
+<div class="box ex"><b>مثال</b>StudentID → StudentName: لو عرفت رقم الطالب تعرف اسمه. العكس ليس شرط (ممكن طالبين نفس الاسم).</div>
 
 <h2>أنواع الـ FD <span class="sl">سلايد 114 و115</span></h2>
 <table class="stack"><tr><th>النوع</th><th>المعنى</th><th>مثال (PK = StudentID + CourseCode)</th></tr>
 <tr><td><b>Full</b></td><td>Y يعتمد على X كامل، لو شلت أي جزء من X تخرب العلاقة</td><td>{StudentID, CourseCode} → Marks</td></tr>
 <tr><td><b>Partial</b></td><td>Y يعتمد على <b>جزء</b> من الـ key</td><td>StudentID → StudentFName<br>CourseCode → CourseName</td></tr>
-<tr><td><b>Transitive</b></td><td>X → Y و Y → Z، فـ X → Z بشكل غير مباشر عن طريق attribute مو key</td><td>StudentID → AdvisorID → AdvisorName</td></tr></table>
+<tr><td><b>Transitive</b></td><td>X → Y و Y → Z، فـ X → Z بشكل غير مباشر عن طريق attribute ليس key</td><td>StudentID → AdvisorID → AdvisorName</td></tr></table>
 <div class="box warn"><b>ملاحظة على سلايد 115</b>السلايد يقول "Here X must be having at least two attributes". هذا غير دقيق: الـ transitive dependency ممكن تصير مع key من attribute واحد (مثل StudentID → AdvisorID → AdvisorName). اللي لازم يكون فيه أكثر من attribute هو الـ key في حالة الـ <b>partial</b> dependency، لأن الـ partial تحتاج جزء من key.</div>
 
 <h2>Dependency diagram <span class="sl">سلايد 116 و117</span></h2>
@@ -31,7 +31,7 @@ body:`
 <table class="stack"><tr><th>المرحلة</th><th>الشرط</th><th>كيف نوصل لها</th></tr>
 <tr><td><b>1NF</b> <span class="sl">125 و126</span></td><td>ما في <b>repeating groups</b></td><td>نشيل الأعمدة المتكررة لجدول جديد فيه PK الجدول الأصلي + key يميز (مثل ProductCode)، والـ PK الأصلي يصير FK</td></tr>
 <tr><td><b>2NF</b> <span class="sl">128 و129</span></td><td>1NF + ما في <b>partial dependency</b></td><td>الأعمدة اللي تعتمد على جزء من الـ key تطلع لجدول جديد مع ذاك الجزء</td></tr>
-<tr><td><b>3NF</b> <span class="sl">132 و133</span></td><td>2NF + ما في <b>transitive dependency</b></td><td>الأعمدة اللي تعتمد على عمود مو key تطلع لجدول جديد مع العمود اللي تعتمد عليه، وهو يبقى FK</td></tr></table>
+<tr><td><b>3NF</b> <span class="sl">132 و133</span></td><td>2NF + ما في <b>transitive dependency</b></td><td>الأعمدة اللي تعتمد على عمود ليس key تطلع لجدول جديد مع العمود اللي تعتمد عليه، وهو يبقى FK</td></tr></table>
 <div class="box key"><b>متى الجدول تلقائياً في 2NF؟</b>(سلايد 128) لو الـ PK من attribute واحد، أو ما في أعمدة غير الـ key، أو كل الأعمدة تعتمد على الـ key كامل.</div>
 
 <h1>4. مثال محلول: فاتورة العميل <span class="sl">سلايد 123 لين 135</span></h1>
@@ -74,7 +74,7 @@ defs:[
 ['Determinant','الـ attribute اللي على يسار السهم (X)','سلايد 113'],
 ['Full functional dependency','Y يعتمد على X كامل وما يعتمد على أي جزء منه','سلايد 114'],
 ['Partial dependency','Y يعتمد على جزء من الـ key المركب','سلايد 114'],
-['Transitive dependency','X → Y و Y → Z فـ X → Z عن طريق attribute مو key','سلايد 115'],
+['Transitive dependency','X → Y و Y → Z فـ X → Z عن طريق attribute ليس key','سلايد 115'],
 ['Dependency diagram','رسمة توري الـ dependencies بأسهم بين المستطيلات','سلايد 116'],
 ['Anomaly','مشكلة تصير في جدول غير منظم عند الإضافة أو الحذف أو التعديل','سلايد 118'],
 ['Insert anomaly','ما تقدر تضيف بيانات بدون بيانات ثانية','سلايد 118'],
@@ -88,7 +88,7 @@ defs:[
 quiz:[
 ['In X → Y, X is called the:',['Dependent','Determinant','Foreign key','Domain'],1,'X يحدد Y.'],
 ['With PK {StudentID, CourseCode}, StudentID → StudentName is a:',['Full dependency','Partial dependency','Transitive dependency','Multivalued dependency'],1,'يعتمد على جزء من الـ key.'],
-['StudentID → AdvisorID and AdvisorID → AdvisorName gives:',['A partial dependency','A full dependency','A transitive dependency','No dependency'],2,'عن طريق AdvisorID اللي مو key.'],
+['StudentID → AdvisorID and AdvisorID → AdvisorName gives:',['A partial dependency','A full dependency','A transitive dependency','No dependency'],2,'عن طريق AdvisorID اللي ليس key.'],
 ['You cannot add a new product without an order and a customer. This is a(n):',['Update anomaly','Delete anomaly','Insert anomaly','Referential anomaly'],2,'مثال سلايد 119.'],
 ['Deleting an order also loses the product details. This is a(n):',['Insert anomaly','Delete anomaly','Update anomaly','Domain violation'],1,'الحذف ضيع بيانات ثانية.'],
 ['A table is in 1NF when it has no:',['Partial dependencies','Transitive dependencies','Repeating groups','Foreign keys'],2,'أول خطوة.'],
@@ -104,7 +104,7 @@ recall:[
 ['طبقوا مثال الفاتورة لين 3NF.','BILL(Bill_ID, BillDate, CustomerID, TotalAmount)، CUSTOMER(CustomerID, CustomerName, MobilePhone)، BILL_PRODUCT(Bill_ID, ProductCode, Quantity, Amount)، PRODUCT(ProductCode, ProductName, UnitPrice).'],
 ['متى الجدول في 1NF يكون تلقائياً في 2NF؟','لو الـ PK attribute واحد، أو ما في أعمدة غير الـ key، أو كل الأعمدة تعتمد على الـ key كامل.'],
 ['إيش التعارض بين سلايد 134 و 135؟','134 يقول ما في transitive dependency، بس 135 يطلع CUSTOMER لأن Bill_ID → CustomerID → CustomerName. الصح 135.'],
-['كيف نشيل الـ transitive dependency؟','نطلع الأعمدة اللي تعتمد على عمود مو key لجدول جديد مع العمود اللي تعتمد عليه (يصير PK الجديد)، ويبقى في الجدول الأصلي كـ FK.']],
+['كيف نشيل الـ transitive dependency؟','نطلع الأعمدة اللي تعتمد على عمود ليس key لجدول جديد مع العمود اللي تعتمد عليه (يصير PK الجديد)، ويبقى في الجدول الأصلي كـ FK.']],
 sum:`<h3>Chapter 5 in English</h3><ul>
 <li>FD X → Y: X (determinant) uniquely determines Y (dependent).</li>
 <li>Full: depends on the whole key. Partial: depends on part of a composite key. Transitive: X → Y → Z through a non-key attribute.</li>

@@ -34,7 +34,7 @@ print(num[-3])  # 1
 print(num[-5])  # 2
 print(num[5])   # IndexError
 print(num[-6])  # IndexError</code></pre>
-لو قرينا أو كتبنا عنصر <b>مو موجود</b> ← <b>IndexError</b>. في list من 5 عناصر، أي index فوق 4 يطلع خطأ. <span class="sl">سلايد 10</span></div>
+لو قرينا أو كتبنا عنصر <b>ليس موجود</b> ← <b>IndexError</b>. في list من 5 عناصر، أي index فوق 4 يطلع خطأ. <span class="sl">سلايد 10</span></div>
 
 <h2>3. التقطيع Slicing <span class="sl">سلايد 13 إلى 22</span></h2>
 <p>ناخذ <b>مجموعة عناصر</b> بالنقطتين <code>:</code>.</p>
@@ -111,7 +111,7 @@ print("Average:", sum(N) / len(N))    # 10.4</code></pre></div>
 <h2>5. عمليات خاصة <span class="sl">سلايد 29 إلى 32</span></h2>
 <table class="stack"><thead><tr><th>العملية</th><th>المعنى</th></tr></thead><tbody>
 <tr><td><code>item in lst</code></td><td>True لو موجود</td></tr>
-<tr><td><code>item not in lst</code></td><td>True لو مو موجود</td></tr>
+<tr><td><code>item not in lst</code></td><td>True لو ليس موجود</td></tr>
 <tr><td><code>ls3 = lst + ls2</code></td><td>دمج (concatenate) قائمتين</td></tr>
 <tr><td><code>ls4 = lst * 2</code></td><td>تكرار القائمة مرتين</td></tr>
 <tr><td><code>del lst</code></td><td>حذف القائمة</td></tr></tbody></table>
@@ -152,7 +152,7 @@ print("The list is ",lis)
 <h3>الحذف</h3>
 <table class="stack"><thead><tr><th>الكود (X = [2, 4, 1, 5])</th><th>بعده</th></tr></thead><tbody>
 <tr><td><code>X.remove(4)</code> يحذف أول عنصر قيمته 4</td><td>[2, 1, 5]</td></tr>
-<tr><td><code>X.remove(6)</code></td><td><b>ValueError</b> (6 مو موجود)</td></tr>
+<tr><td><code>X.remove(6)</code></td><td><b>ValueError</b> (6 ليس موجود)</td></tr>
 <tr><td><code>X.pop()</code> يحذف ويرجع آخر عنصر</td><td>[2, 4, 1]</td></tr>
 <tr><td><code>X.pop(2)</code> يحذف ويرجع العنصر في index 2</td><td>[2, 4, 5]</td></tr></tbody></table>
 <div class="box key"><b>remove مقابل pop</b>remove تاخذ <b>القيمة</b>. pop تاخذ <b>الـ index</b> (أو بدون شي = الأخير) و<b>ترجع</b> العنصر المحذوف.</div>
@@ -240,7 +240,7 @@ defs:[
 ['Empty list','[ ]','5'],
 ['Index','رقم مكان العنصر، يبدأ من 0','8'],
 ['Negative index','يعد من الآخر، -1 = آخر عنصر','11'],
-['IndexError','الوصول لعنصر مو موجود','10'],
+['IndexError','الوصول لعنصر ليس موجود','10'],
 ['Slicing','List[start:end:step] من start إلى end-1','15'],
 ['[::-1]','يعكس الـ list','21'],
 ['len / sum / min / max','العدد، المجموع، الأصغر، الأكبر','24،25'],
@@ -249,7 +249,7 @@ defs:[
 ['append(val)','يضيف عنصر في الآخر','33'],
 ['extend([...])','يضيف مجموعة عناصر في الآخر','33'],
 ['insert(idx,val)','يضيف عنصر في index معين','33'],
-['remove(val)','يحذف أول عنصر بهذي القيمة، ValueError لو مو موجود','35،37'],
+['remove(val)','يحذف أول عنصر بهذي القيمة، ValueError لو ليس موجود','35،37'],
 ['pop() / pop(idx)','يحذف ويرجع الأخير أو العنصر في idx','35'],
 ['sort() / sort(reverse=True)','ترتيب تصاعدي / تنازلي','38']],
 quiz:[

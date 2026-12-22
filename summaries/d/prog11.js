@@ -11,8 +11,8 @@ body:`
 <h2>2. مكتبة بايثون القياسية <span class="sl">سلايد 3 إلى 5</span></h2>
 <ul><li>الـ <b>standard library</b> فيها modules كثيرة تجي مع أي تثبيت لبايثون (<b>built-in library</b>). مثال: <code>re</code> (درسناها في Topic 8).</li>
 <li>تحل المشاكل بسرعة.</li>
-<li>بعض المكتبات <b>مو موجودة</b> مع بايثون الأساسي، ولازم <b>نثبتها لحالها</b> قبل الاستخدام. مثال: <code>pendulum</code>.</li></ul>
-<div class="box sx"><b>سلايد 4: استيراد مكتبة مو مثبتة</b>
+<li>بعض المكتبات <b>ليس موجودة</b> مع بايثون الأساسي، ولازم <b>نثبتها لحالها</b> قبل الاستخدام. مثال: <code>pendulum</code>.</li></ul>
+<div class="box sx"><b>سلايد 4: استيراد مكتبة ليس مثبتة</b>
 <pre><code>import pendulum
 # ModuleNotFoundError: No module named 'pendulum'</code></pre>
 الحل: نثبتها في Jupyter:
@@ -124,7 +124,7 @@ defs:[
 ['Module','ملف .py فيه دوال وأوامر نستوردها ونعيد استخدامها','2'],
 ['Standard library','modules تجي مع بايثون مثل re','3'],
 ['pendulum','مكتبة للوقت والتاريخ لازم تتثبت لحالها','3-5'],
-['ModuleNotFoundError','استيراد module مو مثبت أو مو موجود','4'],
+['ModuleNotFoundError','استيراد module ليس مثبت أو ليس موجود','4'],
 ['pip install','أمر تثبيت مكتبة؛ في Jupyter نكتب !pip install','4'],
 ['%%writefile','أمر Jupyter يحفظ محتوى الخلية كملف','6'],
 ['import modu','يستورد الـ module كامل، ونستدعي modu.fun()','7'],

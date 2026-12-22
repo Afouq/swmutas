@@ -9,11 +9,11 @@ body:`
 <h2>الهيكل الأساسي <span class="sl">سلايد 4</span></h2>
 <div class="box img"><b>صورة سلايد 4</b>رسمة توضح: <code>&lt;!DOCTYPE html&gt;</code> = <b>DOCTYPE declaration</b>. بعده <code>&lt;html&gt;</code> وداخله جزئين: <code>&lt;head&gt;...&lt;/head&gt;</code> = <b>head element</b>، و <code>&lt;body&gt;...&lt;/body&gt;</code> = <b>body element</b>، وكل اللي بين &lt;html&gt; و &lt;/html&gt; اسمه <b>document tree</b>.</div>
 <table class="stack"><thead><tr><th>Tag</th><th>المعنى <span class="sl">سلايد 5 و6</span></th></tr></thead><tbody>
-<tr><td><code>&lt;!DOCTYPE&gt;</code></td><td>يحدد إصدار HTML المستخدم في الصفحة، وهنا HTML5. (مو tag عادي وما له إغلاق 🔸)</td></tr>
+<tr><td><code>&lt;!DOCTYPE&gt;</code></td><td>يحدد إصدار HTML المستخدم في الصفحة، وهنا HTML5. (ليس tag عادي وما له إغلاق 🔸)</td></tr>
 <tr><td><code>&lt;html&gt;</code></td><td>يفتح الصفحة. ما ينكتب شي بعد &lt;/html&gt;. الـ attribute <b>lang</b> يحدد لغة الصفحة الأساسية بكود ISO (en للإنجليزي).</td></tr>
 <tr><td><code>&lt;head&gt;</code></td><td>قسم ما يظهر في نافذة المتصفح. فيه معلومات عن الصفحة اسمها <b>metadata</b>، وممكن فيه ربط ملفات CSS و scripts خارجية. يقفل بـ &lt;/head&gt;.</td></tr>
 <tr><td><code>&lt;meta&gt;</code></td><td>يعطي المتصفح metadata. الـ attribute <b>charset</b> يحدد ترميز الحروف، والمفروض دايما <b>UTF-8</b>. <b>ما يحتاج tag إغلاق</b>.</td></tr>
-<tr><td><code>&lt;title&gt;</code></td><td>عنوان الصفحة. يظهر على <b>تبويب (tab)</b> المتصفح أو شريط العنوان، مو داخل الصفحة.</td></tr>
+<tr><td><code>&lt;title&gt;</code></td><td>عنوان الصفحة. يظهر على <b>تبويب (tab)</b> المتصفح أو شريط العنوان، ليس داخل الصفحة.</td></tr>
 <tr><td><code>&lt;body&gt;</code></td><td>الجزء اللي يشوفه المستخدم: كل المحتوى المرئي والمسموع. ما ينكتب شي بعد &lt;/body&gt;.</td></tr>
 <tr><td><code>&lt;h1&gt;</code> إلى <code>&lt;h6&gt;</code></td><td>العناوين (headings).</td></tr>
 <tr><td><code>&lt;p&gt;</code></td><td>فقرة نص عادية.</td></tr></tbody></table>

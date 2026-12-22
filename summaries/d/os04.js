@@ -103,7 +103,7 @@ body:`
 </tbody></table>
 <p><b>Average TAT</b> = (11+14+4+11+16) / 5 = 56/5 = <b>11.2</b><br><b>Average WT</b> = (9+8+0+4+12) / 5 = 33/5 = <b>6.6</b></p>
 نفس أرقام السلايد بالضبط (11.2 و 6.6 ms) ✔.</div>
-<div class="box warn"><b>انتبهوا للترتيب 🔸</b>الجدول مكتوب P1, P2, P3... بس هذا مو ترتيب التنفيذ! في FCFS نرتب حسب <b>AT</b> مو حسب رقم الـ process. أكثر غلط يصير: يبدون بـ P1 لأنه أول سطر.</div>
+<div class="box warn"><b>انتبهوا للترتيب 🔸</b>الجدول مكتوب P1, P2, P3... بس هذا ليس ترتيب التنفيذ! في FCFS نرتب حسب <b>AT</b> ليس حسب رقم الـ process. أكثر غلط يصير: يبدون بـ P1 لأنه أول سطر.</div>
 
 <h2>9. FCFS مثال 2 (فيه CPU idle) <span class="sl">سلايد 13 و14</span></h2>
 <div class="box sx"><b>سلايد 13: السؤال</b>
@@ -324,7 +324,7 @@ body:`
 <table class="stack"><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody>
 <tr><td>تدعم الوضعين preemptive و non-preemptive</td><td><b>Starvation</b>: الـ processes قليلة الأولوية ممكن تتأخر للأبد</td></tr>
 <tr><td><b>Flexibility &amp; Customizable</b>: الأولويات تعكس احتياجات العمل أو النظام</td><td><b>Complexity</b>: إدارة الأولويات المتغيرة (dynamic) صعبة</td></tr>
-<tr><td>المهام عالية الأولوية تخلص أسرع</td><td><b>Fairness</b>: ممكن تظلم مهام معينة إذا الأولويات مو متوازنة</td></tr>
+<tr><td>المهام عالية الأولوية تخلص أسرع</td><td><b>Fairness</b>: ممكن تظلم مهام معينة إذا الأولويات ليس متوازنة</td></tr>
 <tr><td>أداء أحسن للنظام، وفعالة للمهام الحرجة (time-critical)</td><td></td></tr>
 <tr><td>ترتيب تنفيذ متوقع (predictable)</td><td></td></tr></tbody></table>
 <p><b>حل الـ Starvation: Aging</b> = تقنية فيها <b>أولوية الـ process المنتظرة تزيد شوي شوي مع الوقت</b>، فحتى الـ low-priority processes بتتنفذ في الأخير.</p>

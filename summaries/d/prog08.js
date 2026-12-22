@@ -54,7 +54,7 @@ print(s)        # HI</code></pre></div>
 <tr><td><code>replace("Mor","Eve")</code> يبدل كل مرة يظهر</td><td>"Good Morning"</td><td>Good Evening</td></tr>
 <tr><td><code>split()</code> يرجع list بالكلمات</td><td>"Good Morning"</td><td>['Good', 'Morning']</td></tr>
 <tr><td><code>find('M')</code> يرجع الـ index</td><td>"Good Morning"</td><td>5</td></tr>
-<tr><td><code>find('X')</code> لو مو موجود</td><td>"Good Morning"</td><td>-1</td></tr>
+<tr><td><code>find('X')</code> لو ليس موجود</td><td>"Good Morning"</td><td>-1</td></tr>
 <tr><td><code>count('o')</code> كم مرة</td><td>"Good Morning"</td><td>3</td></tr></tbody></table>
 <div class="box ex"><b>ليش count('o') = 3؟</b>G<b>oo</b>d M<b>o</b>rning: o مرتين في Good ومرة في Morning. و find('M') = 5 لأن G=0 o=1 o=2 d=3 مسافة=4 M=5.</div>
 <table class="stack"><thead><tr><th>الـ Method</th><th>ترجع True لو</th></tr></thead><tbody>
@@ -69,7 +69,7 @@ print(s)        # HI</code></pre></div>
 <tr><td><code>min(string)</code></td><td>أصغر حرف أبجديًا</td></tr>
 <tr><td><code>max(string)</code></td><td>أكبر حرف أبجديًا</td></tr>
 <tr><td><code>sub in string</code></td><td>True لو موجود</td></tr>
-<tr><td><code>sub not in string</code></td><td>True لو مو موجود</td></tr>
+<tr><td><code>sub not in string</code></td><td>True لو ليس موجود</td></tr>
 <tr><td><code>st1 + st2</code></td><td>دمج</td></tr>
 <tr><td><code>st1 * 2</code></td><td>تكرار</td></tr>
 <tr><td><code>del st</code></td><td>حذف</td></tr></tbody></table>
@@ -146,10 +146,10 @@ print("string in uppercase : ",st.upper())</code></pre>
 <tr><td><code>{}</code></td><td>عدد مرات محدد بالضبط</td></tr>
 <tr><td><code>|</code></td><td>هذا أو هذا (either or)</td></tr>
 <tr><td><code>[aeiou]</code></td><td>حرف واحد من القائمة</td></tr>
-<tr><td><code>[^XYZ]</code></td><td>حرف واحد <b>مو</b> من القائمة</td></tr>
+<tr><td><code>[^XYZ]</code></td><td>حرف واحد <b>ليس</b> من القائمة</td></tr>
 <tr><td><code>[a-z0-9]</code></td><td>مدى من الحروف</td></tr>
 <tr><td><code>( )</code></td><td>مجموعة group</td></tr></tbody></table>
-<div class="box warn"><b>فخ ^</b><code>^</code> برا الأقواس = بداية السطر. <b>داخل</b> [ ] في أولها = "مو".</div>
+<div class="box warn"><b>فخ ^</b><code>^</code> برا الأقواس = بداية السطر. <b>داخل</b> [ ] في أولها = "ليس".</div>
 
 <h2>10. الـ Special Sequences <span class="sl">سلايد 4</span></h2>
 <table class="stack"><thead><tr><th>الرمز</th><th>يطابق</th><th>العكس</th></tr></thead><tbody>
@@ -216,7 +216,7 @@ plate = input("Car plate: ")              # مثلًا ABC 12345
 print(re.findall(r"\\d+", plate))         # ['12345']
 print(re.findall(r"[A-Z]+", plate))       # ['ABC']</code></pre>
 في Q4 استخدمت <code>\\w*</code> (صفر أو أكثر) عشان "W" لحالها تنحسب.</div>
-<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: الـ index والـ slicing على Hello World!، إن الـ methods ما تغير الأصلية، find (-1 لو مو موجود) و count و replace و split، و in، وجداول الـ metacharacters والـ special sequences، و findall مع \\b و \\d و \\w و {n}.</div>
+<div class="box warn"><b>أهم شي للاختبار</b>🔸 ترشيحي: الـ index والـ slicing على Hello World!، إن الـ methods ما تغير الأصلية، find (-1 لو ليس موجود) و count و replace و split، و in، وجداول الـ metacharacters والـ special sequences، و findall مع \\b و \\d و \\w و {n}.</div>
 `,
 defs:[
 ['String','سلسلة حروف بين \' \' أو " " أو """ """','2'],
@@ -236,7 +236,7 @@ defs:[
 ['^ و $','بداية السطر ونهايته','RegEx 3'],
 ['. * ? +','أي حرف / 0 أو أكثر / 0 أو 1 / 1 أو أكثر','RegEx 3'],
 ['{n} و |','عدد محدد / هذا أو هذا','RegEx 3'],
-['[ ] و [^ ]','حرف من القائمة / حرف مو منها','RegEx 3'],
+['[ ] و [^ ]','حرف من القائمة / حرف ليس منها','RegEx 3'],
 ['\\d \\s \\w \\b','رقم / مسافة / حرف أو رقم / حد الكلمة (والكبير عكسها)','RegEx 4'],
 ['findall()','ترجع list بكل التطابقات أو list فاضية','RegEx 5']],
 quiz:[
@@ -252,7 +252,7 @@ quiz:[
 ['الـ strings:',['mutable','immutable','unordered','بدون index'],1,'سلايد 2.'],
 ['\\d في RegEx تطابق:',['حرف','رقم','مسافة','بداية كلمة'],1,'RegEx سلايد 4.'],
 ['+ في RegEx تعني:',['0 أو أكثر','0 أو 1','1 أو أكثر','بالضبط مرة'],2,'RegEx سلايد 3.'],
-['[^aeiou] تعني:',['يبدأ بـ vowel','حرف مو vowel','vowels بس','نهاية السطر'],1,'RegEx سلايد 3.'],
+['[^aeiou] تعني:',['يبدأ بـ vowel','حرف ليس vowel','vowels بس','نهاية السطر'],1,'RegEx سلايد 3.'],
 ['re.findall(r"\\d+", "code: +968")',["['9','6','8']","['968']","['+968']",'[]'],1,'RegEx سلايد 8.'],
 ['re.findall لو ما لقت شي ترجع:',['None','Error','list فاضية','False'],2,'RegEx سلايد 5.'],
 ['re.findall(r"\\b\\w{6}\\b", txt) تلقى:',['كلمات تبدأ بـ 6','كلمات طولها 6','6 كلمات','الرقم 6'],1,'RegEx سلايد 8.']],

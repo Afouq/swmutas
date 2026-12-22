@@ -56,7 +56,7 @@ body:`
 <p>حالتين: <b>On loan</b> و <b>On the shelf</b>. Initial ← On the shelf. <code>borrowed()</code> من الرف للإعارة، و <code>returned()</code> من الإعارة للرف.</p>
 
 <h1>Part 2: Object Oriented Analysis</h1>
-<ul><li>يسهل الانتقال للتصميم والبرمجة الكائنية.</li><li>بعض المستخدمين يحسون الـ object models مو طبيعية، ويفضلون نظرة وظيفية، فنكملها بـ activity أو data-flow models.</li>
+<ul><li>يسهل الانتقال للتصميم والبرمجة الكائنية.</li><li>بعض المستخدمين يحسون الـ object models ليس طبيعية، ويفضلون نظرة وظيفية، فنكملها بـ activity أو data-flow models.</li>
 <li>نمثل كيانات العالم الحقيقي بـ <b>classes</b>، وما نحط تفاصيل الـ objects الفردية.</li>
 <li>أنواع الـ object models: كيف الـ classes مرتبطة، كيف الـ objects تتجمع (aggregation)، وكيف تتفاعل.</li></ul>
 <h2>طرق تحديد الـ objects</h2>

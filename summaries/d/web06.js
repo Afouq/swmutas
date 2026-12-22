@@ -39,7 +39,7 @@ body:`
   &lt;source src="horse.ogg" type="audio/ogg"&gt;
   &lt;source src="horse.mp3" type="audio/mpeg"&gt;
   Your browser does not support the audio element.
-&lt;/audio&gt;</pre>لاحظوا: نوع MP3 يكتب <b>audio/mpeg</b> مو audio/mp3.</div>
+&lt;/audio&gt;</pre>لاحظوا: نوع MP3 يكتب <b>audio/mpeg</b> ليس audio/mp3.</div>
 
 <h1>الخصائص المشتركة <span class="sl">سلايد 12</span></h1>
 <table class="stack"><thead><tr><th>Attribute</th><th>الشغل</th></tr></thead><tbody>

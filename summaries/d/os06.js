@@ -16,7 +16,7 @@ body:`
 
 <h2>2. مفاهيم أساسية عن الذاكرة <span class="sl">سلايد 4</span></h2>
 <ul><li><b>Main Memory (RAM)</b> = مصفوفة كبيرة (large array) من bytes أو words، تنحفظ فيها البرامج <b>وقت التنفيذ</b>.</li>
-<li>الـ <b>CPU</b> ما يقدر يوصل إلا للبيانات والتعليمات اللي <b>موجودة في الـ main memory</b> (مو مباشرة من الهارديسك).</li>
+<li>الـ <b>CPU</b> ما يقدر يوصل إلا للبيانات والتعليمات اللي <b>موجودة في الـ main memory</b> (ليس مباشرة من الهارديسك).</li>
 <li>كل مكان في الذاكرة له <b>عنوان فريد (unique address)</b>.</li>
 <li>أي <b>program</b> لازم يتحمل في الذاكرة <b>قبل</b> ما يشتغل.</li></ul>
 <p>نظام التشغيل مسؤول عن 3 أشياء:</p>
@@ -114,7 +114,7 @@ body:`
 <li>مع دخول وطلوع الـ processes، الذاكرة تتقطع لمساحات فاضية اسمها <b>holes</b> بأحجام مختلفة.</li>
 <li>لما process جديدة تحتاج ذاكرة: الـ OS يدور على <b>hole كبير كفاية</b>.</li>
 <li>لو الـ hole أكبر من المطلوب، <b>ينقسم لجزئين</b>: جزء ينعطى للـ process، والباقي يظل <b>hole فاضي</b>.</li>
-<li>هالطريقة تطلع <b>External fragmentation</b>: الذاكرة يصير فيها holes <b>صغيرة واجد</b> ما تكفي أي process. <b>مجموع</b> المساحة الفاضية ممكن يكفي الطلب، بس هي <b>مو متصلة (not contiguous)</b>.</li></ul>
+<li>هالطريقة تطلع <b>External fragmentation</b>: الذاكرة يصير فيها holes <b>صغيرة واجد</b> ما تكفي أي process. <b>مجموع</b> المساحة الفاضية ممكن يكفي الطلب، بس هي <b>ليس متصلة (not contiguous)</b>.</li></ul>
 <table class="stack"><thead><tr><th></th><th>Internal fragmentation</th><th>External fragmentation</th></tr></thead><tbody>
 <tr><td>وين الضياع؟</td><td><b>داخل</b> الـ partition المعطاة للـ process</td><td><b>برا</b> الـ processes: holes صغيرة متفرقة بينهم</td></tr>
 <tr><td>تطلع في</td><td><b>Fixed partition</b> (وفي paging في آخر page 🔸)</td><td><b>Variable partition</b> (وفي segmentation 🔸)</td></tr>
@@ -123,8 +123,8 @@ body:`
 <h2>12. مثال External Fragmentation <span class="sl">سلايد 14</span></h2>
 <div class="box img"><b>صورة سلايد 14</b>عمود ذاكرة من فوق لتحت: <b>Fragment 40 KB</b> ← Assigned space (أصفر) ← <b>Fragment 10 KB</b> ← Assigned space (أصفر) ← <b>Fragment 5 KB</b>. وعلى اليمين: <b>Process 07 needs 50 KB memory space</b>.</div>
 <div class="box sx"><b>سلايد 14: ليش Process 07 ما تدخل؟</b>مجموع الفاضي = 40 + 10 + 5 = <b>55 KB</b>، وهو أكبر من 50 KB المطلوبة.<br>
-بس أكبر hole متصل = <b>40 KB</b> بس، وهو أقل من 50 KB. وبما إن الـ variable partition تحتاج بلوك <b>متصل</b>، الـ process ما تدخل. هذا بالضبط الـ <b>external fragmentation</b>: المساحة موجودة بس مو متصلة.</div>
-<div class="box ex"><b>معلومة زيادة 🔸 (مو في السلايدات)</b>حل مشهور للـ external fragmentation اسمه <b>compaction</b>: نحرك الـ processes ونلزقها ببعض عشان الـ holes الصغيرة تتجمع في hole واحد كبير (هنا بيصير 55 KB وتدخل Process 07). والحل الثاني هو الـ non-contiguous allocation (paging) اللي بنشرحه بعد شوي.</div>
+بس أكبر hole متصل = <b>40 KB</b> بس، وهو أقل من 50 KB. وبما إن الـ variable partition تحتاج بلوك <b>متصل</b>، الـ process ما تدخل. هذا بالضبط الـ <b>external fragmentation</b>: المساحة موجودة بس ليس متصلة.</div>
+<div class="box ex"><b>معلومة زيادة 🔸 (ليس في السلايدات)</b>حل مشهور للـ external fragmentation اسمه <b>compaction</b>: نحرك الـ processes ونلزقها ببعض عشان الـ holes الصغيرة تتجمع في hole واحد كبير (هنا بيصير 55 KB وتدخل Process 07). والحل الثاني هو الـ non-contiguous allocation (paging) اللي بنشرحه بعد شوي.</div>
 
 <h2>13. استراتيجيات اختيار الـ hole <span class="sl">سلايد 15</span></h2>
 <p>عشان الـ OS يقرر <b>أي hole يستخدم</b>، يطبق واحدة من هالتقنيات:</p>
@@ -191,7 +191,7 @@ body:`
 <li><b>Page size = frame size</b> (نفس الحجم بالضبط).</li>
 <li>صفحات الـ process تقدر تروح <b>أي مكان</b> في الذاكرة ← <b>No external fragmentation</b>.</li>
 <li><b>كيف يشتغل؟</b> الـ logical address فيه جزئين: <b>Page number</b> و <b>Offset</b>. والـ <b>page table</b> تربط كل page number بـ frame number.</li></ul>
-<div class="box img"><b>صورة سلايد 19</b>يسار: <b>logical memory</b> فيها page 0، page 1، page 2، page 3. وسط: <b>page table</b>: 0 ← 1، 1 ← 4، 2 ← 3، 3 ← 7. يمين: <b>physical memory</b> بـ 8 frames (0 إلى 7): frame 1 فيه page 0، frame 3 فيه page 2، frame 4 فيه page 1، frame 7 فيه page 3، والباقي (0، 2، 5، 6) فاضي. لاحظوا الصفحات مو بالترتيب ومو متجاورة، وهذا عادي في paging.</div>
+<div class="box img"><b>صورة سلايد 19</b>يسار: <b>logical memory</b> فيها page 0، page 1، page 2، page 3. وسط: <b>page table</b>: 0 ← 1، 1 ← 4، 2 ← 3، 3 ← 7. يمين: <b>physical memory</b> بـ 8 frames (0 إلى 7): frame 1 فيه page 0، frame 3 فيه page 2، frame 4 فيه page 1، frame 7 فيه page 3، والباقي (0، 2، 5، 6) فاضي. لاحظوا الصفحات ليس بالترتيب ومو متجاورة، وهذا عادي في paging.</div>
 
 <h2>17. مثال Paging وتحويل العنوان <span class="sl">سلايد 20</span></h2>
 <p>العنوان اللي يطلعه الـ CPU ينقسم لجزئين:</p>
@@ -218,7 +218,7 @@ body:`
 <div class="box warn"><b>أخطاء شائعة 🔸</b>1) تغيرون الـ offset: لا، الـ offset ينسخ مثل ما هو. 2) تضربون رقم الـ <b>page</b> بدل رقم الـ <b>frame</b> في الحجم. 3) تنسون إن الترقيم يبدأ من <b>0</b> (أول page = page 0، تبدأ من العنوان 0).</div>
 
 <h2>18. Segmentation <span class="sl">سلايد 21</span></h2>
-<p><b>الفكرة الأساسية</b>: الـ process تنقسم لأجزاء <b>منطقية (logical parts)</b> حسب معناها: <b>Code</b> و <b>Data</b> و <b>Stack</b>. كل جزء اسمه <b>segment</b>، والـ segments <b>أحجامها مختلفة</b> (مو مثل الـ pages اللي كلها نفس الحجم).</p>
+<p><b>الفكرة الأساسية</b>: الـ process تنقسم لأجزاء <b>منطقية (logical parts)</b> حسب معناها: <b>Code</b> و <b>Data</b> و <b>Stack</b>. كل جزء اسمه <b>segment</b>، والـ segments <b>أحجامها مختلفة</b> (ليس مثل الـ pages اللي كلها نفس الحجم).</p>
 <p><b>كيف يشتغل؟</b></p>
 <ul><li>الـ logical address فيه: <b>Segment number</b> و <b>Offset</b>.</li>
 <li>الـ <b>segment table</b> تحفظ لكل segment: <b>Base address</b> (وين يبدأ في الذاكرة) و <b>Limit</b> (حجمه).</li>
@@ -253,7 +253,7 @@ body:`
 
 <h1>الجزء 6.4: Virtual Memory</h1>
 <h2>20. Virtual Memory <span class="sl">سلايد 23</span></h2>
-<p><b>التعريف</b>: <b>Virtual Memory</b> = تقنية memory management تخلي البرنامج <b>يشتغل حتى لو مو محمل كله في الـ RAM</b>. بس <b>الجزء المطلوب</b> من البرنامج يتحمل في الـ main memory.</p>
+<p><b>التعريف</b>: <b>Virtual Memory</b> = تقنية memory management تخلي البرنامج <b>يشتغل حتى لو ليس محمل كله في الـ RAM</b>. بس <b>الجزء المطلوب</b> من البرنامج يتحمل في الـ main memory.</p>
 <p><b>ليش نحتاجها؟</b> الـ RAM <b>محدودة</b>، والبرامج <b>تكبر</b> يوم عن يوم، وتحميل البرنامج كامل <b>يضيع ذاكرة</b>.</p>
 <p><b>الفوائد (Benefits)</b>:</p>
 <ul><li>البرامج تقدر تكون <b>أكبر من الـ physical memory</b>.</li>
@@ -265,13 +265,13 @@ body:`
 
 <h2>21. Page Fault و Page Replacement <span class="sl">سلايد 24</span></h2>
 <p><b>Page fault</b> يصير لما:</p>
-<ol><li>الـ CPU يطلب page.</li><li>الـ page <b>مو موجودة</b> في الـ main memory.</li><li>الـ OS يجيب الـ page من الـ disk.</li><li>يحملها في الذاكرة.</li><li>يحدّث الـ page table.</li></ol>
+<ol><li>الـ CPU يطلب page.</li><li>الـ page <b>ليس موجودة</b> في الـ main memory.</li><li>الـ OS يجيب الـ page من الـ disk.</li><li>يحملها في الذاكرة.</li><li>يحدّث الـ page table.</li></ol>
 <p>أحيانا <b>ما فيه frame فاضي</b>، فالـ OS لازم <b>يطلع page</b> عشان يدخل الجديدة. هذا اسمه <b>page replacement</b>.</p>
 <p><b>Page replacement</b> = نقرر <b>أي page نطلع</b>. الهدف: <b>نقلل الـ page faults</b> و<b>نحسن الأداء</b>.</p>
 <p>التقنيات المشهورة في السلايدات: <b>LRU (Least Recently Used)</b> و <b>Optimal (OPT)</b>.</p>
 <div class="box key"><b>كيف تحسبون الـ page faults 🔸</b>
 • كل مرة الـ page المطلوبة <b>موجودة</b> في الـ frames = <b>hit</b> (ما نحسبها).<br>
-• كل مرة <b>مو موجودة</b> = <b>page fault (PF)</b>، حتى لو كان فيه frame فاضي (أول تعبئة للـ frames تنحسب faults).<br>
+• كل مرة <b>ليس موجودة</b> = <b>page fault (PF)</b>، حتى لو كان فيه frame فاضي (أول تعبئة للـ frames تنحسب faults).<br>
 • <b>Page fault ratio = عدد الـ page faults ÷ عدد الـ references الكلي</b>.<br>
 • Hit ratio = 1 − page fault ratio.</div>
 
@@ -323,7 +323,7 @@ body:`
 </tbody></table>
 <b>Page faults = 8</b>، و Page fault ratio = 8 ÷ 10 = <b>0.8 (80%)</b> ✔ نفس السلايد.</div>
 <div class="box img"><b>صورة سلايد 28</b>نفس شكل سلايد 26: 10 أعمدة بـ 3 خانات، والصف التحتاني: PF, PF, PF, PF, -, PF, -, PF, PF, PF. آخر عمود فيه 4، 3، 2.</div>
-<div class="box ex"><b>مقارنة زيادة 🔸 (FIFO مو في سلايدات هالفصل)</b>لو طبقنا <b>FIFO</b> (نطلع الـ page اللي <b>دخلت أول</b>) على نفس السؤال:
+<div class="box ex"><b>مقارنة زيادة 🔸 (FIFO ليس في سلايدات هالفصل)</b>لو طبقنا <b>FIFO</b> (نطلع الـ page اللي <b>دخلت أول</b>) على نفس السؤال:
 <table class="stack"><thead><tr><th>#</th><th>Ref</th><th>Frame 1</th><th>Frame 2</th><th>Frame 3</th><th>PF?</th><th>السبب</th></tr></thead><tbody>
 <tr><td>1</td><td>7</td><td><b>7</b></td><td>-</td><td>-</td><td>PF</td><td>فيه frame فاضي ← نحط 7</td></tr>
 <tr><td>2</td><td>0</td><td>7</td><td><b>0</b></td><td>-</td><td>PF</td><td>فيه frame فاضي ← نحط 0</td></tr>
@@ -386,7 +386,7 @@ quiz:[
 ['With base = 300040 and limit = 120900, which address causes a trap?',['300040','420939','350000','420940'],3,'سلايد 7. المسموح من 300040 إلى 420939، و420940 = base + limit برا المدى.'],
 ['Moving a process temporarily from memory to disk and back is called:',['Paging','Compaction','Swapping','Segmentation'],2,'سلايد 8.'],
 ['Fixed partition allocation mainly suffers from:',['Internal fragmentation','External fragmentation','Segmentation faults','Thrashing'],0,'سلايد 11 و12.'],
-['Free holes of 40 KB, 10 KB and 5 KB exist, but a 50 KB process cannot be loaded. This is:',['Internal fragmentation','Swapping','External fragmentation','A page fault'],2,'سلايد 14. المجموع 55 KB بس مو متصل.'],
+['Free holes of 40 KB, 10 KB and 5 KB exist, but a 50 KB process cannot be loaded. This is:',['Internal fragmentation','Swapping','External fragmentation','A page fault'],2,'سلايد 14. المجموع 55 KB بس ليس متصل.'],
 ['Holes in order: 8K, 12K, 22K, 18K, 31K, 5K, 43K. Which hole does Best Fit choose for a 16K process?',['22K','18K','31K','43K'],1,'سلايد 18. أصغر hole يكفي = 18K.'],
 ['Which strategy starts searching from where the last search left off?',['First Fit','Best Fit','Worst Fit','Next Fit'],3,'سلايد 15.'],
 ['In paging, which part of the logical address is NOT changed during translation?',['Page number','Offset','Frame number','Page table index'],1,'سلايد 20.'],
