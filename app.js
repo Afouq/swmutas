@@ -278,7 +278,7 @@ function render() {
 
 // ملخصات ثابتة مرفوعة مع الموقع (ملف PDF في مجلد files)
 const STATIC_SUMS = [
-  { id: 'static-itn', type: 'file', sec: 'it', course: 'Fundamentals of Network Computing', title: 'ملخص Fundamentals of Network Computing (ITN v7)', body: 'ملخص 14 موديول من السلايدات (1 لين 12، و14 و15). ناقص موديول 13 و16 و17.', url: new URL('files/itn-summary.pdf', location.href).href, byName: 'swmutas', by: '', at: 0 }
+  { id: 'static-itn', type: 'file', sec: 'it', course: 'Fundamentals of Network Computing', title: 'ملخص Fundamentals of Network Computing (ITN v7)', body: 'ملخص 14 موديول من السلايدات (1 لين 12، و14 و15). ناقص موديول 13 و16 و17.', url: (() => { try { return new URL('files/itn-summary.pdf', location.href).href; } catch (e) { return ''; } })(), byName: 'swmutas', by: '', at: 0 }
 ];
 /* ---------- study plan ---------- */
 // محاضرات المواد اللي لها شروحات في الموقع، بنفس ترتيب المقرر
@@ -723,6 +723,7 @@ const VID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 const GPRE = { document: 'gdoc_', spreadsheets: 'gsht_', presentation: 'gsld_' };
 const vidId = s => { s = String(s); let m = s.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{10,90})/); if (m) return GPRE[m[1]] + m[2];
   m = s.match(/\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{10,100})/) || s.match(/[?&]id=([A-Za-z0-9_-]{10,100})/); return m ? m[1] : ''; };
+const dlUrl = id => { const m = id.match(/^(gdoc|gsht|gsld)_(.+)$/); return m ? 'https://docs.google.com/' + { gdoc: 'document', gsht: 'spreadsheets', gsld: 'presentation' }[m[1]] + '/d/' + m[2] + '/export?format=' + (m[1] === 'gsht' ? 'xlsx' : 'pdf') : 'https://drive.google.com/uc?export=download&id=' + id; };
 const embedUrl = id => { const m = id.match(/^(gdoc|gsht|gsld)_(.+)$/); return m ? 'https://docs.google.com/' + { gdoc: 'document', gsht: 'spreadsheets', gsld: 'presentation' }[m[1]] + '/d/' + m[2] + '/preview' : 'https://drive.google.com/file/d/' + id + '/preview'; };
 const myMail = () => (me && me.email || '').toLowerCase();
 function vidStop() { if (vcomUnsub) { vcomUnsub(); vcomUnsub = null; } vcoms = []; if (vidUnsub) { vidUnsub(); vidUnsub = null; } if (vidMailUnsub) { vidMailUnsub(); vidMailUnsub = null; } vids = null; vidEmails = null; vidErr = ''; vidOpen = null; }
@@ -869,7 +870,7 @@ function vidsView() {
     const listOf = items => { const groups = {}; for (const v of items) (groups[v.course || ''] = groups[v.course || ''] || []).push(v); return Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
       if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
-      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
+      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id ? ' <a class="ghost vdl" target="_blank" rel="noopener" href="' + dlUrl(id) + '">⬇️ تنزيل</a>' : '') + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
         (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
     }).join('') + '</div>').join(''); };
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(isFile);
