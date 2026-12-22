@@ -253,7 +253,7 @@ function render() {
   if (n) note(n); else if (!$('#notice .note.keep')) note('');
   const m = $('#main');
   // صفحة المشتركين: لا تمسح اللي الواحد يكتبه لما توصل بيانات جديدة
-  const KEEP = '[data-vt],[data-vc],[data-vcbody],[data-vpaste],[data-vmail]', kept = view === 'videos' ? [...m.querySelectorAll(KEEP)].map(e => [Object.entries(e.dataset)[0].join('='), e.value]) : [];
+  const KEEP = '[data-vt],[data-vc],[data-vl],[data-vcbody],[data-vpaste],[data-vmail]', kept = view === 'videos' ? [...m.querySelectorAll(KEEP)].map(e => [Object.entries(e.dataset)[0].join('='), e.value]) : [];
   const list = (ty, msg) => { const l = posts.filter(p => p.type === ty).filter(matchPost); return l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr(msg)); };
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
   else if (view === 'plan') m.innerHTML = planView();
@@ -788,7 +788,15 @@ async function vidSave(id) {
   const t = $('[data-vt="' + id + '"]'), c = $('[data-vc="' + id + '"]');
   const title = (t ? t.value : v.title).trim().slice(0, 150), course = (c ? c.value : v.course || '').trim().slice(0, 80);
   if (!title) { vidMsg = 'العنوان ما يكون فاضي.'; render(); return; }
-  try { await fb.updateDoc(fb.doc(fb.db, 'videos', id), { title, course }); vidMsg = 'انحفظ التعديل.'; vedit = null; } catch (e) { vidMsg = (e && e.code) === 'permission-denied' ? 'ما انحفظ التعديل. تأكدوا إنكم داخلين بحساب المشرفين، وإن قواعد Firestore الجديدة منشورة.' : 'ما انحفظ التعديل. تأكدوا من الإنترنت وجرّبوا مرة ثانية.'; }
+  const lk = $('[data-vl="' + id + '"]'), kd = $('[data-vk="' + id + '"]');
+  const kind = kd && kd.value === 'file' ? 'file' : 'video';
+  let nid = id; if (lk && lk.value.trim()) { nid = vidId(lk.value.trim()); if (!nid) { vidMsg = 'الرابط مو رابط ملف Google Drive. الصقوا رابط الملف نفسه (Share ثم Copy link).'; render(); return; } }
+  if (nid !== id && (vids || []).some(x => x.id === nid)) { vidMsg = 'هذا الرابط موجود من قبل في القائمة.'; render(); return; }
+  const data = { title, course, driveId: nid, order: +v.order || 0, at: +v.at || Date.now(), ...(kind === 'file' ? { kind: 'file' } : {}) };
+  try {
+    if (nid === id) await fb.setDoc(fb.doc(fb.db, 'videos', id), data);
+    else { const b = fb.writeBatch(fb.db); b.set(fb.doc(fb.db, 'videos', nid), data); b.delete(fb.doc(fb.db, 'videos', id)); await b.commit(); }
+    vidMsg = 'انحفظ التعديل.'; vedit = null; } catch (e) { vidMsg = (e && e.code) === 'permission-denied' ? 'ما انحفظ التعديل. تأكدوا إنكم داخلين بحساب المشرفين، وإن قواعد Firestore الجديدة منشورة.' : 'ما انحفظ التعديل. تأكدوا من الإنترنت وجرّبوا مرة ثانية.'; }
   render();
 }
 async function vidMove(id, dir) {
@@ -869,7 +877,7 @@ function vidsView() {
     const isFile = v => v.kind === 'file';
     const listOf = items => { const groups = {}; for (const v of items) (groups[v.course || ''] = groups[v.course || ''] || []).push(v); return Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
-      if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
+      if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><label>الرابط<input data-vl="' + esc(v.id) + '" dir="ltr" value="' + esc(v.id.startsWith('g') && /^(gdoc|gsht|gsld)_/.test(v.id) ? embedUrl(v.id).replace('/preview', '/edit') : 'https://drive.google.com/file/d/' + v.id + '/view') + '"></label><label>النوع<select data-vk="' + esc(v.id) + '"><option value="video"' + (isFile(v) ? '' : ' selected') + '>🎬 فيديو</option><option value="file"' + (isFile(v) ? ' selected' : '') + '>📄 ملف أكتيفيتيز</option></select></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
       return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && isFile(v) ? ' <a class="ghost vdl" target="_blank" rel="noopener" href="' + dlUrl(id) + '">⬇️ تنزيل</a>' : '') + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
         (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
     }).join('') + '</div>').join(''); };

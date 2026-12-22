@@ -303,3 +303,4 @@ nav a[hidden]{display:none}
 .vadm select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px}
 .vmc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px;font-size:14px}.vmc label{display:inline-flex;gap:4px;align-items:center}
 .vdl{display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px;min-height:40px}
+.vediting select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px}
