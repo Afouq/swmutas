@@ -44,7 +44,7 @@ const secOf = p => SEC_KEYS.includes(p.sec) ? p.sec : deptOfCode(p.course) || 'i
 const deptOrder = () => { const h = homeDept(); return h ? [...DEPTS.filter(d => d[0] === h), ...DEPTS.filter(d => d[0] !== h)] : DEPTS; };
 const timeTxt = r => r.s ? fmtTime(r.s) + (r.e ? ' إلى ' + fmtTime(r.e) : '') : 'الوقت غير محدد';
 const canPost = () => !!(fb && me);
-const mine = x => me && (x.by === me.uid || admin);
+const mine = x => me && !String(x.id || '').startsWith('static-') && (x.by === me.uid || admin);
 
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(myExams)); } catch (e) { } }
@@ -263,7 +263,7 @@ function render() {
   else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries' && chip[0] !== '@') m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اختاروا تخصصكم، وتطلع لكم ملخصاته وملفاته مع المتطلبات الجامعية والمساندة.</p><div class="deptpick">' + deptOrder().map(([k, n]) => '<button class="add" data-dept="' + k + '">' + esc(k === 'it' || k === 'fnd' ? 'قسم ' + n : n) + '</button>').join('') + '</div>';
-  else if (view === 'summaries') { const l = posts.filter(p => p.type === 'summary' || p.type === 'file').filter(matchPost).sort((a, b) => b.at - a.at); m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اكتبوا ملخص، أو شاركوا رابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات أو ملفات للحين. أول واحد يكون منك؟'))); }
+  else if (view === 'summaries') { const l = [...STATIC_SUMS.filter(matchPost), ...posts.filter(p => p.type === 'summary' || p.type === 'file').filter(matchPost).sort((a, b) => b.at - a.at)]; m.innerHTML = '<h2>الملخصات والملفات</h2><p class="meta">اكتبوا ملخص، أو شاركوا رابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات أو ملفات للحين. أول واحد يكون منك؟'))); }
   else if (view === 'questions') { const l = posts.filter(p => p.type === 'question').filter(matchPost).sort((a, b) => (a.solved - b.solved) || (b.at - a.at)); m.innerHTML = '<h2>الأسئلة والأجوبة</h2>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في أسئلة للحين.'))); }
   else if (view === 'schedule') { const t = today(); const l = posts.filter(p => p.type === 'event').filter(matchPost).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); const up = l.filter(e => e.date >= t); m.innerHTML = '<h2>كويزات وتسليمات ومواعيد</h2>' + (up.length ? up.map(card).join('') : empty(loadingOr('ما في مواعيد قادمة. أضف كويز أو تسليم لمادتك.'))); }
   else {
@@ -276,6 +276,10 @@ function render() {
   }
 }
 
+// ملخصات ثابتة مرفوعة مع الموقع (ملف PDF في مجلد files)
+const STATIC_SUMS = [
+  { id: 'static-itn', type: 'file', sec: 'it', course: 'Fundamentals of Network Computing', title: 'ملخص Fundamentals of Network Computing (ITN v7)', body: 'ملخص 14 موديول من السلايدات (1 لين 12، و14 و15). ناقص موديول 13 و16 و17.', url: new URL('files/itn-summary.pdf', location.href).href, byName: 'swmutas', by: '', at: 0 }
+];
 /* ---------- study plan ---------- */
 // محاضرات المواد اللي لها شروحات في الموقع، بنفس ترتيب المقرر
 const UNITS = {
