@@ -88,7 +88,7 @@ function renderHeader() {
   const cnt = ty => posts.filter(p => p.type === ty).length;
   $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
   const cs = $('#counts'); if (cs) cs.hidden = view !== 'home';
-  const al = $('#adminLink'); if (al) al.hidden = !admin; const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
+  const al = $('#adminLink'); if (al) al.hidden = !admin; if (al) { const n = vcNew().length; al.textContent = 'لوحة المشرفين' + (n ? ' 🔔 ' + n : ''); const mb = $('#menuBtn'); if (mb) mb.classList.toggle('dot', n > 0); } const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
   for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 
@@ -678,10 +678,23 @@ async function loadUsers() {
   catch (e) { usersErr = true; }
   usersBusy = false; if (view === 'admin') render();
 }
+// إشعار المشرفين: الاستفسارات الجديدة في نافذة المشتركين من آخر مرة شافوها
+const VC_SEEN = 'utas-vc-seen';
+const vcSeen = () => { try { return +localStorage.getItem(VC_SEEN) || 0; } catch (e) { return 0; } };
+const vcNew = () => admin && me ? vcoms.filter(c => c.by !== me.uid && +c.at > vcSeen()).sort((a, b) => b.at - a.at) : [];
+function vcAdminHTML() {
+  const l = vcNew();
+  let h = '<section class="vcnote' + (l.length ? ' on' : '') + '"><h3>🔔 استفسارات ونقاشات المشتركين' + (l.length ? ' <span class="tag">' + l.length + ' جديد</span>' : '') + '</h3>';
+  if (!l.length) return h + '<p class="meta">ما في استفسارات جديدة.</p></section>';
+  const vt = id => { const v = (vids || []).find(x => x.id === id); return v ? v.title : 'فيديو'; };
+  h += '<ul>' + l.slice(0, 30).map(c => '<li><b>' + esc(c.byName || 'طالب') + '</b> <span class="meta">في «' + esc(vt(c.vid)) + '» · ' + esc(ago(c.at)) + (c.parent ? ' · ردّ' : '') + '</span><p>' + esc(c.body) + '</p><button class="lnk" data-vcgo="' + esc(c.vid) + '">افتح النقاش</button></li>').join('') + '</ul>';
+  return h + '<button class="ghost" data-vcseen>تم، شفتها</button></section>';
+}
 function adminView() {
   let h = '<h2>لوحة المشرفين</h2>';
   if (!me || !admin) return h + empty('هذي الصفحة للمشرفين بس.');
-  h += '<p class="meta">فيديوهات المشتركين وإيميلاتهم تتعدّل من صفحة <a class="lnk" href="#videos">دخول المشتركين</a>.</p>';
+  h += vcAdminHTML();
+  h += '<p class="meta">فيديوهات المشتركين وإيميلاتهم تتعدّل من صفحة <a class="lnk" href="#videos">نافذة المشتركين</a>.</p>';
   h += '<div class="adm"><div class="ract"><button class="add" data-users>تحديث</button>' + (usersBusy ? ' <span class="meta">جاري التحميل…</span>' : '') + '</div>';
   if (usersErr) return h + '<div class="note">ما قدرنا نقرأ الحسابات. تأكدوا إن قواعد Firestore الجديدة منشورة.</div></div>';
   if (!users) return h + '</div>';
@@ -709,7 +722,7 @@ function vidStart() {
   const my = ++vidGen; vidStop();
   if (!fb || !me) return;
   vidUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'videos'), fb.orderBy('order')), s => { if (my !== vidGen) return; vids = s.docs.map(x => ({ ...x.data(), id: x.id })); vidErr = '';
-      if (!vcomUnsub) vcomUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'vidComments'), fb.orderBy('at'), fb.limit(2000)), q => { if (my !== vidGen) return; vcoms = q.docs.map(x => ({ ...x.data(), id: x.id })); if (view === 'videos') vidRender(); }, () => { }); if (view === 'videos') render(); },
+      if (!vcomUnsub) vcomUnsub = fb.onSnapshot(fb.query(fb.collection(fb.db, 'vidComments'), fb.orderBy('at'), fb.limit(2000)), q => { if (my !== vidGen) return; vcoms = q.docs.map(x => ({ ...x.data(), id: x.id })); if (view === 'videos') vidRender(); else if (view === 'admin') render(); else renderHeader(); }, () => { }); if (view === 'videos') render(); },
     () => { if (my !== vidGen) return; vids = null; vidErr = 'locked'; if (view === 'videos') render(); });
   if (admin) vidMailUnsub = fb.onSnapshot(fb.collection(fb.db, 'vidAccess'), s => { if (my !== vidGen) return; vidEmails = s.docs.map(x => ({ email: x.id, at: +x.data().at || 0 })).sort((a, b) => b.at - a.at); if (view === 'videos') render(); }, () => { if (my !== vidGen) return; vidEmails = []; });
 }
@@ -815,7 +828,7 @@ function vcomBox(v) {
     form(v.id, 'اكتبوا استفساركم أو تعليقكم على هذا الدرس…') + '</div>';
 }
 function vidsView() {
-  let h = '<h2>دخول المشتركين 🔒</h2><p class="meta">فيديوهات الشرح للمشتركين.</p>';
+  let h = '<h2>نافذة المشتركين 🔒</h2><p class="meta">فيديوهات الشرح للمشتركين.</p>';
   const msg = vidMsg ? '<div class="note">' + esc(vidMsg) + '</div>' : '';
   if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
   if (!me) return h + '<p class="meta">هذا القسم للمشتركين بس، ويفتح للإيميلات اللي ضافها المشرفين.</p><div class="vlock"><p>سجّلوا دخول بنفس الإيميل اللي انضاف لكم.</p><button class="add" data-signin>تسجيل الدخول</button></div>';
@@ -1070,6 +1083,8 @@ $('#who').addEventListener('click', async e => {
 $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.go) { location.hash = d.go; return; }
+  if ('vcseen' in d) { try { localStorage.setItem(VC_SEEN, Date.now()); } catch (x) { } render(); return; }
+  if (d.vcgo) { vcomOpen.add(d.vcgo); location.hash = 'videos'; return; }
   if (d.fdept) { fDept = d.fdept; if (fDept !== 'it') fLvl = 0; try { localStorage.setItem('utas-fdept', fDept); localStorage.setItem('utas-flvl', fLvl); } catch (x) { } if (fDept !== 'it') setDept(fDept); render(); return; }
   if (d.flvl) { fLvl = +d.flvl; try { localStorage.setItem('utas-flvl', fLvl); } catch (x) { } render(); return; }
   if (d.pomo) { pomoAct(d.pomo); return; }

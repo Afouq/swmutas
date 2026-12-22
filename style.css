@@ -291,3 +291,10 @@ nav a[hidden]{display:none}
 .count.vac .vacgo{color:#fff;padding:6px 0}
 .count.vac .vacmsg{margin-top:8px;font-weight:700;font-size:18px;color:var(--hi)}
 .counts[hidden]{display:none}
+.vcnote{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 16px}
+.vcnote.on{border-inline-start:5px solid #E86024}
+.vcnote h3{margin:0 0 6px}
+.vcnote ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px}
+.vcnote li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.vcnote li p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.menubtn.dot::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:12px;height:12px;border-radius:50%;background:#E86024;border:2px solid #fff}
