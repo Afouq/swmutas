@@ -674,7 +674,7 @@ function printPlan() {
 async function loadUsers() {
   if (!fb || !admin || usersBusy) return;
   usersBusy = true; usersErr = false;
-  try { const q = await fb.getDocs(fb.collection(fb.db, 'users')); users = q.docs.map(x => { const d = x.data(); return { id: x.id, username: d.username || '', major: d.major || '', level: d.level || '', created: +d.created || 0, exams: Array.isArray(d.exams) ? d.exams.length : 0, plan: !!d.plan }; }); }
+  try { const q = await fb.getDocs(fb.collection(fb.db, 'users')); users = q.docs.map(x => { const d = x.data(); return { id: x.id, username: d.username || '', major: d.major || '', level: d.level || '', created: (() => { const c = d.created && d.created.toMillis ? d.created.toMillis() : +d.created || 0; return c > Date.now() + 864e5 ? -1 : c; })(), exams: Array.isArray(d.exams) ? d.exams.length : 0, plan: !!d.plan }; }); }
   catch (e) { usersErr = true; }
   usersBusy = false; if (view === 'admin') render();
 }
@@ -706,8 +706,8 @@ function adminView() {
   h += '<section><h3>حسب التخصص</h3><div class="chips">' + Object.entries(maj).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<span class="chip">' + esc(k) + ' · ' + v + '</span>').join('') + '</div></section>';
   const l = [...users].sort((a, b) => b.created - a.created).slice(0, 100);
   h += '<section><h3>أحدث الحسابات</h3><div class="adtable"><table><thead><tr><th>اسم المستخدم</th><th>التخصص</th><th>المستوى</th><th>سجّل في</th></tr></thead><tbody>' +
-    l.map(u => '<tr><td>' + esc(u.username || '-') + '</td><td>' + esc(u.major || '-') + '</td><td>' + esc(u.level || '-') + '</td><td>' + (u.created ? esc(new Date(u.created).toLocaleDateString('ar-OM-u-nu-latn', { day: 'numeric', month: 'short', year: new Date(u.created).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })) : '-') + '</td></tr>').join('') +
-    '</tbody></table></div>' + (users.length > 100 ? '<p class="meta">يظهر أحدث 100 حساب.</p>' : '') + '<p class="meta">الحسابات اللي سجلت بـ Google وما كمّلت اسم المستخدم ما تنحسب هنا. القائمة الكاملة في Firebase، Authentication ثم Users.</p></section></div>';
+    l.map(u => '<tr><td>' + esc(u.username || '-') + '</td><td>' + esc(u.major || '-') + '</td><td>' + esc(u.level || '-') + '</td><td>' + (u.created < 0 ? 'غير معروف' : u.created ? esc(new Date(u.created).toLocaleDateString('ar-OM-u-nu-latn', { day: 'numeric', month: 'short', year: new Date(u.created).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })) : '-') + '</td></tr>').join('') +
+    '</tbody></table></div>' + (users.some(u => u.created < 0) ? '<p class="meta">«غير معروف» يعني إن ساعة جهاز الطالب كانت غلط وقت التسجيل، فانحفظ تاريخ ما صار للحين.</p>' : '') + (users.length > 100 ? '<p class="meta">يظهر أحدث 100 حساب.</p>' : '') + '<p class="meta">الحسابات اللي سجلت بـ Google وما كمّلت اسم المستخدم ما تنحسب هنا. القائمة الكاملة في Firebase، Authentication ثم Users.</p></section></div>';
   return h;
 }
 /* ---------- locked explanation videos ---------- */
@@ -1006,12 +1006,12 @@ async function submit() {
       else {
         const cred = await fb.createUserWithEmailAndPassword(fb.auth, v.email, v.password);
         await fb.updateProfile(cred.user, { displayName: v.username });
-        await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: Date.now() });
+        await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: fb.serverTimestamp() });
         try { await fb.sendEmailVerification(cred.user); } catch (e) { }
       }
     } else if (ctx.kind === 'gname') {
       await fb.updateProfile(me, { displayName: v.username });
-      await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: Date.now() });
+      await fb.setDoc(fb.doc(fb.db, 'users', me.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: fb.serverTimestamp() });
     } else if (ctx.kind === 'profile') {
       const show = !!frm.querySelector('[name=show]').checked;
       const data = { username: v.username, major: v.major || '', level: v.level || '', bio: v.bio || '' };
