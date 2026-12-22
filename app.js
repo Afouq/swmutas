@@ -884,7 +884,7 @@ function vidsView() {
       '<textarea data-vpaste rows="6" dir="auto" placeholder="شابتر 2&#10;https://drive.google.com/file/d/…/view"></textarea>' +
       '<label>النوع<select data-vkind><option value="video">🎬 فيديوهات</option><option value="file">📄 ملفات أكتيفيتيز</option></select></label>' +
       '<label>المادة (اختياري)<input data-vcourse list="vcourses" maxlength="80" placeholder="اسم المادة" value="Web Development I"></label><datalist id="vcourses">' + cs.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist>' +
-      '<div class="ract"><button class="add" data-vadd>أضف الفيديوهات</button></div>';
+      '<div class="ract"><button class="add" data-vadd>أضف</button></div>';
     h += '<h3>الإيميلات اللي تفتح لها الفيديوهات</h3><p class="meta">لازم تكون نفس الإيميلات اللي يدخلون فيها الموقع، ونفسها اللي تشاركون معها الفيديوهات في Drive. تقدرون تكتبون أكثر من إيميل بينهم فاصلة.</p>' +
       '<div class="vmailadd"><input data-vmail dir="ltr" placeholder="name@gmail.com"><button class="add" data-vmailadd>أضف</button></div>' +
       (vidCourses().length ? '<div class="vmc"><span class="meta">مشترك في:</span> ' + vidCourses().map((c, k) => '<label><input type="checkbox" data-mcnew value="' + esc(c) + '"' + (vidCourses().length === 1 ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + '</div>' : '') +
