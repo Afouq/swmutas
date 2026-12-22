@@ -829,7 +829,7 @@ function vcomBox(v) {
     form(v.id, 'اكتبوا استفساركم أو تعليقكم على هذا الدرس…') + '</div>';
 }
 function vidsView() {
-  let h = '<h2>نافذة المشتركين 🔒</h2><p class="meta">فيديوهات الشرح للمشتركين.</p>';
+  let h = '<h2>نافذة المشتركين 🔒</h2><p class="meta">فيديوهات الشرح وملفات الأكتيفيتيز للمشتركين.</p>';
   const msg = vidMsg ? '<div class="note">' + esc(vidMsg) + '</div>' : '';
   if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
   if (!me) return h + '<p class="meta">هذا القسم للمشتركين بس، ويفتح للإيميلات اللي ضافها المشرفين.</p><div class="vlock"><p>سجّلوا دخول بنفس الإيميل اللي انضاف لكم.</p><button class="add" data-signin>تسجيل الدخول</button></div>';
