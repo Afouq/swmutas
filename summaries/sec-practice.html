@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تدريب أمن المعلومات · اختبارات سابقة</title>
+<meta name="claude:search" content="موقع مذاكرة بالعربي يشرح مواد اختبارات نهائية جامعية محاضرة محاضرة: أمن المعلومات، البرمجة بلغة بايثون، أنظمة المعلومات، وتطوير الويب. لكل فصل شرح مفصل مع أرقام السلايدات، قائمة مصطلحات قابلة للبحث، اختبار قصير مع التصحيح، وملخص بالإنجليزي. يشبه كتيب مراجعة أو منصة دروس تفاعلية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141417);--card:light-dark(#ffffff,#1d1d22);--ink:light-dark(#1b1b22,#ecebe6);--mut:light-dark(#5d5d68,#a9a8b0);--line:light-dark(#e4e2da,#33333b);--soft:light-dark(#f2f0ea,#24242a);--ac:#c8372d;--acs:light-dark(#fbe9e6,#3a2220);--good:light-dark(#137a3e,#5fd08b);--goodbg:light-dark(#e4f5ea,#173323);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde7e5,#3b1d1b);--note:light-dark(#fff6d9,#352d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.3}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:isolate}
+pre{background:#1e1e24;color:#f1f1ee;padding:14px 16px;border-radius:10px;direction:ltr;text-align:left;font:14px/1.6 "JetBrains Mono",monospace}
+pre code{background:none;padding:0;color:inherit}
+html{scroll-padding-top:80px}
+a{color:var(--ac)}
+header{position:sticky;top:0;z-index:5;background:var(--ac);color:#fff;display:flex;gap:12px;align-items:center;padding:10px clamp(12px,3vw,28px);flex-wrap:wrap}
+header a.home{color:#fff;text-decoration:none;font:700 20px "Readex Pro",sans-serif}
+header input{flex:1 1 220px;max-width:420px;font:16px inherit;font-family:inherit;padding:9px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;min-height:44px}
+header input::placeholder{color:rgba(255,255,255,.8)}
+header a.back{margin-inline-start:auto;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;white-space:nowrap}header a.back:hover{background:rgba(255,255,255,.3)}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+nav.side{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;padding:16px 0;font-size:15px}
+nav.side h4{margin:14px 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.5}
+nav.side a:hover{background:var(--soft)}nav.side a.on{background:var(--acs);color:var(--ac);font-weight:700}
+nav.side .it{display:flex;align-items:center;gap:4px}nav.side .it a{flex:1}
+.ck{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:var(--card);color:#fff;font:700 15px/1 sans-serif;cursor:pointer;padding:0;margin-inline-start:6px}
+.ck.on{background:var(--good);border-color:var(--good)}
+.hero .moti{margin-top:12px;font-weight:600;opacity:1;background:rgba(255,255,255,.14);display:inline-block;padding:4px 12px;border-radius:999px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:min(92vw,480px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+nav.side .soon{color:var(--mut);padding:6px 10px;font-size:14px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}nav.side{position:static;max-height:none;display:none}nav.side.open{display:block}}
+main{padding:20px 0 80px}
+.hero{background:var(--ac);color:#fff;margin:0 calc(-1*clamp(14px,3vw,28px));padding:34px clamp(14px,3vw,28px) 30px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 6px;line-height:1.1}
+.hero p{margin:0;max-width:62ch;opacity:.95}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:22px 0}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block;border-top:6px solid var(--c)}
+.sub h3{margin:0 0 4px;font-size:21px}.sub .meta{color:var(--mut);font-size:14px}
+.big{font:700 40px/1 "Readex Pro",sans-serif;color:var(--c);margin:12px 0 2px}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--c)}
+.plan{display:grid;gap:6px;margin:10px 0 30px}
+.plan div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:15px}
+.crumb{color:var(--mut);font-size:14px;margin-top:6px}
+.chap h1{font-size:clamp(28px,4.2vw,42px);margin:6px 0 4px}
+.chap .en{color:var(--mut);direction:ltr;text-align:right;margin:0 0 10px}
+.src{font-size:14px;color:var(--mut);background:var(--soft);border-radius:10px;padding:10px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;position:sticky;top:64px;background:var(--bg);padding:8px 0;z-index:3}
+.tabs button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.body h2{font-size:26px;margin:38px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.body h3{font-size:21px;margin:28px 0 8px}
+.body p,.body li{max-width:75ch}
+.sl{display:inline-block;font:500 12px "IBM Plex Sans Arabic";background:var(--acs);color:var(--ac);border-radius:6px;padding:0 7px;margin-inline:4px;vertical-align:2px;white-space:nowrap}
+.en-t{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--card)}
+.box>b:first-child{display:block;margin-bottom:4px;font-family:"Readex Pro"}
+.sx{border-inline-start:5px solid var(--ac)}
+.ex{background:var(--note);border-color:transparent}.ex>b:first-child::before{content:"🔸 "}
+.key{background:var(--acs);border-color:transparent}
+.warn{background:var(--badbg);border-color:transparent}
+.img{background:var(--soft);border-style:dashed;font-size:15px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+th{background:var(--soft);font-family:"Readex Pro"}
+.defs input{width:100%;font:16px inherit;font-family:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.def{padding:12px 0;border-bottom:1px solid var(--line)}.def b{direction:ltr;unicode-bidi:isolate}
+.def small{color:var(--mut)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.q p{margin:0 0 10px;font-weight:500}
+.q button{display:block;width:100%;text-align:start;font:inherit;font-size:16px;background:var(--soft);color:var(--ink);border:2px solid transparent;border-radius:10px;padding:8px 14px;margin:6px 0;min-height:44px;cursor:pointer}
+.q button.ok{background:var(--goodbg);border-color:var(--good)}.q button.no{background:var(--badbg);border-color:var(--bad)}
+.q .why{margin-top:8px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.score{font:700 22px "Readex Pro";margin:10px 0}
+.sum{direction:ltr;text-align:left;font-family:Inter,system-ui,sans-serif;line-height:1.7}
+.sum li{margin:4px 0}
+.nextprev{display:flex;justify-content:space-between;gap:10px;margin-top:40px;flex-wrap:wrap}
+.nextprev a,.mark{font:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.mark.on{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.hit{padding:10px 0;border-bottom:1px solid var(--line)}.hit a{text-decoration:none}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.lang{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap;align-items:center}
+.lang button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.lang button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lang small{color:var(--mut)}
+.enb{direction:ltr;text-align:left;font-family:Inter,system-ui,sans-serif;line-height:1.7;background:#f5f7fc;border-left:4px solid var(--ac);border-radius:10px;padding:10px 18px;margin:12px 0 26px}
+.enb .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ac);margin-bottom:2px}
+.both .enb h2{font-size:20px;border:0;margin:6px 0 8px;padding:0}
+.both .enb h1{font-size:22px;margin:6px 0 8px}
+.enonly{direction:ltr;text-align:left;font-family:Inter,system-ui,sans-serif;line-height:1.7}
+.enb table,.enonly table{direction:ltr}
+.rc{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--card)}.rc b{display:block;font-family:"Readex Pro";line-height:1.7}.rc summary{cursor:pointer;color:var(--ac);margin-top:8px;font-weight:600}.rc details p{margin:8px 0 0;line-height:1.8}
+main.bank{max-width:860px;margin:0 auto}
+.crumb{font-size:15px;color:var(--mut);margin:0 0 4px}.crumb a{color:var(--mut)}
+.q .qt{margin:0 0 10px;font-weight:500}.q .qt pre{font-weight:400}
+.q .kind{font-size:13px;color:var(--mut);margin:0 0 4px;font-weight:500}
+.q .tf{display:flex;gap:8px}.q .tf button{flex:1;text-align:center}
+.q textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);margin:4px 0}
+.q .rev{text-align:center;background:var(--acs)}
+.q .self{display:flex;gap:8px}.q .self button{flex:1;text-align:center}
+code.out{background:none;padding:0;font-size:15px}
+.chl{display:grid;gap:8px}.chi{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:52px;text-decoration:none;color:var(--ink)}
+.chi small{color:var(--ac);font-weight:700;white-space:nowrap}.chi:hover{border-color:var(--ac)}
+a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--ac);color:#fff;text-decoration:none;font-weight:700}
+#sc{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);font-size:18px;z-index:3}
+.end{display:flex;gap:10px;flex-wrap:wrap}
+.q .qt{direction:ltr;text-align:left;font-weight:600;margin:0 0 4px}.q .qar{color:var(--mut);font-size:15px;margin:0 0 10px;line-height:1.7}.q .opts button,.q .tf button{direction:ltr;text-align:left}.q .tf button{text-align:center}.q .kind{direction:ltr;text-align:left}.q .why{direction:rtl;text-align:right}
+
+main.bank{max-width:860px;margin:0 auto}
+.q .opts button{direction:ltr;text-align:left}
+.q .qt{direction:ltr;text-align:left;font-weight:600;margin:0 0 8px;white-space:pre-line}
+.q .ans{direction:ltr;text-align:left;white-space:pre-line;background:var(--goodbg);border-radius:10px;padding:10px 14px;margin:8px 0}
+.q .ref{font-size:13px;color:var(--mut);margin-top:6px}
+.q .note{font-size:14px;color:var(--mut);margin:0 0 6px}
+.q .self{display:flex;gap:8px}.q .self button{flex:1;text-align:center}
+.q .rev{text-align:center;background:var(--acs)}
+.setl{display:grid;gap:10px;margin:16px 0}
+.seti{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:56px;text-decoration:none;color:var(--ink)}
+.seti small{color:var(--mut)}.seti b{color:var(--ac);white-space:nowrap}.seti:hover{border-color:var(--ac)}
+a.go,button.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--ac);color:#fff;text-decoration:none;font-weight:700;border:0;font:inherit;font-weight:700;cursor:pointer}
+#sc{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);font-size:18px;z-index:3;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#clock{font:700 20px "Readex Pro";direction:ltr}
+.scope{direction:ltr;text-align:left;font-size:15px;white-space:pre-line}
+</style>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#1B3987">
+</head>
+<body>
+<header>
+  <a class="home" href="#">تدريب أمن المعلومات</a>
+  <a class="back" href="bank.html" style="margin-inline-start:auto">📝 بنك الأسئلة</a>
+  <a class="back" href="./" style="margin-inline-start:0">📘 الشروحات</a>
+  <a class="back" href="../" style="margin-inline-start:0">🏠 الرئيسية</a>
+</header>
+<div class="wrap">
+  <main id="main" class="bank"><p>جاري التحميل…</p></main>
+</div>
+<script src="d/secpractice.js?v=20261222a"></script>
+<script src="d/secpractice-app.js?v=20261222a"></script>
+</body>
+</html>
