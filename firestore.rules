@@ -124,10 +124,14 @@ service cloud.firestore {
     function myMail() { return request.auth.token.get('email', '').lower(); }
     function verified() { return signedIn() && request.auth.token.get('email_verified', false) == true && myMail().size() > 0; }
     function vidAllowed() { return isAdmin() || (verified() && exists(/databases/$(database)/documents/vidAccess/$(myMail()))); }
+    // كل إيميل يشوف المواد المسجلة له بس. الإيميل اللي ما له قائمة مواد (من قبل التقسيم) يشوف كل المواد.
+    function myAccess() { return get(/databases/$(database)/documents/vidAccess/$(myMail())).data; }
+    function canSeeCourse(c) { return isAdmin() || (vidAllowed() && (!('courses' in myAccess()) || c in myAccess().courses)); }
     match /vidAccess/{email} {
       allow read: if isAdmin() || (verified() && myMail() == email);
       allow create, update: if isAdmin() && email == email.lower() && email.matches('^[^@ /]+@[^@ /]+[.][^@ /]+$')
-        && request.resource.data.keys().hasOnly(['at', 'by'])
+        && request.resource.data.keys().hasOnly(['at', 'by', 'courses'])
+        && (!('courses' in request.resource.data) || (request.resource.data.courses is list && request.resource.data.courses.size() <= 30))
         && request.resource.data.at is number && request.resource.data.by == request.auth.uid;
       allow delete: if isAdmin();
     }
@@ -139,7 +143,7 @@ service cloud.firestore {
           && d.driveId == id && id.matches('^[A-Za-z0-9_-]{10,100}$')
           && d.order is int && d.at is number;
       }
-      allow read: if vidAllowed();
+      allow read: if canSeeCourse(resource.data.get('course', ''));
       allow create, update: if isAdmin() && validVid(request.resource.data);
       allow delete: if isAdmin();
     }
