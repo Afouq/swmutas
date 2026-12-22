@@ -715,7 +715,11 @@ function adminView() {
 let vedit = null, vcoms = [], vcomOpen = new Set(), vcomReply = null, vcomUnsub = null;
 let vids = null, vidErr = '', vidEmails = null, vidOpen = null, vidMsg = '', vidUnsub = null, vidMailUnsub = null, vidGen = 0;
 const VID_RE = /^[A-Za-z0-9_-]{10,100}$/;
-const vidId = s => { const m = String(s).match(/\/file\/d\/([A-Za-z0-9_-]{10,100})/) || String(s).match(/[?&]id=([A-Za-z0-9_-]{10,100})/); return m ? m[1] : ''; };
+// روابط Drive: ملف عادي (file/d)، أو ملف Google Docs/Sheets/Slides (يتحفظ مع بادئة عشان ينفتح بالعارض الصح)
+const GPRE = { document: 'gdoc_', spreadsheets: 'gsht_', presentation: 'gsld_' };
+const vidId = s => { s = String(s); let m = s.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{10,90})/); if (m) return GPRE[m[1]] + m[2];
+  m = s.match(/\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{10,100})/) || s.match(/[?&]id=([A-Za-z0-9_-]{10,100})/); return m ? m[1] : ''; };
+const embedUrl = id => { const m = id.match(/^(gdoc|gsht|gsld)_(.+)$/); return m ? 'https://docs.google.com/' + { gdoc: 'document', gsht: 'spreadsheets', gsld: 'presentation' }[m[1]] + '/d/' + m[2] + '/preview' : 'https://drive.google.com/file/d/' + id + '/preview'; };
 const myMail = () => (me && me.email || '').toLowerCase();
 function vidStop() { if (vcomUnsub) { vcomUnsub(); vcomUnsub = null; } vcoms = []; if (vidUnsub) { vidUnsub(); vidUnsub = null; } if (vidMailUnsub) { vidMailUnsub(); vidMailUnsub = null; } vids = null; vidEmails = null; vidErr = ''; vidOpen = null; }
 function vidStart() {
@@ -744,7 +748,7 @@ async function addVids() {
   const ta = $('[data-vpaste]'), co = $('[data-vcourse]');
   const kd = $('[data-vkind]'), asFile = !!kd && kd.value === 'file';
   const l = parseVids(ta ? ta.value : ''), course = (co ? co.value : '').trim().slice(0, 80);
-  if (!l.length) { vidMsg = 'ما لقينا روابط Google Drive في النص. الرابط يكون مثل drive.google.com/file/d/…'; render(); return; }
+  if (!l.length) { vidMsg = /drive\.google\.com\/drive\/(u\/\d+\/)?folders\//.test(ta ? ta.value : '') ? 'هذا رابط مجلد. الصقوا رابط كل ملف لحاله (افتحوا الملف في Drive، وبعدها Share ثم Copy link).' : 'ما لقينا روابط ملفات Google Drive في النص. الرابط يكون مثل drive.google.com/file/d/… أو docs.google.com/document/d/…'; render(); return; }
   const have = new Set((vids || []).map(v => v.id)), add = l.filter(v => !have.has(v.id));
   let o = Math.max(0, ...(vids || []).map(v => +v.order || 0));
   try {
@@ -754,7 +758,7 @@ async function addVids() {
     vidMsg = 'انضاف ' + add.length + ' فيديو' + (l.length > add.length ? '، و' + (l.length - add.length) + ' كانوا موجودين من قبل' : '') + '.';
     if (ta) ta.value = '';
     if (vidErr) vidStart();
-  } catch (e) { vidMsg = 'ما انحفظت الفيديوهات. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
+  } catch (e) { vidMsg = 'ما انحفظت. ' + ((e && e.code) === 'permission-denied' ? 'Firebase رفض الحفظ: تأكدوا إنكم داخلين بحساب المشرفين وإن قواعد Firestore الجديدة منشورة.' : 'صار خطأ (' + ((e && e.code) || 'غير معروف') + '). جرّبوا مرة ثانية.'); }
   render();
 }
 async function vidSave(id) {
@@ -845,7 +849,7 @@ function vidsView() {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
       if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
       return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
-        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="https://drive.google.com/file/d/' + id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
+        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + vcomBox(v) + '</div>';
     }).join('') + '</div>').join(''); };
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(isFile);
     body = (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') +
