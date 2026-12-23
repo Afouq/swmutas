@@ -68,7 +68,7 @@ body:`
 <tr><td>H</td><td>8</td><td>36</td><td>44</td><td>36</td><td>44</td><td><b>0</b></td></tr></tbody></table>
 <p><b>شرح خطوات مهمة</b>: D عنده predecessors اثنين (B ينتهي 12، C ينتهي 11) فـ ES = Max(12, 11) = 12. وفي الـ backward، C عنده successors اثنين (D يبدأ متأخر 16، E يبدأ متأخر 11) فـ LF = Min(16, 11) = 11.</p>
 <p><b>المسارات</b>: A-B-D-F-H = 40 · A-C-D-F-H = 39 · <b>A-C-E-F-H = 44</b> · A-C-E-G-H = 37.</p>
-<div class="box key"><b>الجواب</b>الـ critical path = <b>A-C-E-F-H</b> ومدته <b>44 يوم</b>، وهو أقصر وقت ممكن نخلص فيه المشروع.</div>
+<div class="box key"><b>الجواب</b>الـ critical path = <b>A-C-E-F-H</b> ومدته <b>44 يومًا</b>، وهو أقصر وقت ممكن نخلص فيه المشروع.</div>
 
 <h2>تمرين 2 محلول <span class="sl">سلايد 29</span></h2>
 <p>A(5)، B←A(7)، C←B(6)، D←A(5)، E←D(10)، F←B(15)، G←B(8)، H←G(8)، I←C(4)، J←G(4)، K←J,F,H(5)، L←K,E,I(3).</p>
@@ -86,7 +86,7 @@ body:`
 <tr><td>K</td><td>5</td><td>28</td><td>33</td><td>28</td><td>33</td><td>0</td></tr>
 <tr><td>L</td><td>3</td><td>33</td><td>36</td><td>33</td><td>36</td><td>0</td></tr></tbody></table>
 <p><b>المسارات</b>: A-B-C-I-L = 25 · A-B-F-K-L = 35 · <b>A-B-G-H-K-L = 36</b> · A-B-G-J-K-L = 32 · A-D-E-L = 23.</p>
-<div class="box key"><b>الجواب</b>Critical path = <b>A-B-G-H-K-L</b> = <b>36 يوم</b>.<br>جدول الـ Total Float المطلوب: I = 11، J = 4، F = 1، C = 11، E = 13، D = 13.</div>
+<div class="box key"><b>الجواب</b>Critical path = <b>A-B-G-H-K-L</b> = <b>36 يومًا</b>.<br>جدول الـ Total Float المطلوب: I = 11، J = 4، F = 1، C = 11، E = 13، D = 13.</div>
 <div class="box warn"><b>أخطاء شائعة</b>1) في الـ forward خذوا <b>الأكبر</b>، وفي الـ backward خذوا <b>الأصغر</b>. 2) آخر نشاط LF = EF حقه. 3) تأكدوا إن كل نشاط على الـ critical path الـ float حقه صفر، ولو لا فراجعوا الحساب.</div>
 `,
 defs:[

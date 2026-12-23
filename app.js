@@ -24,8 +24,10 @@ const toDate = ds => { const [y, m, d] = String(ds).split('-').map(Number); retu
 const daysTo = ds => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((toDate(ds) - t) / 864e5); };
 const fmtDate = (ds, o) => { try { return toDate(ds).toLocaleDateString('ar-OM-u-nu-latn', o || { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ds; } };
 const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
-const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باكر' : n === 2 ? 'بعد يومين' : n < 0 ? 'انتهى' : 'بعد ' + n + ' يوم';
-const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة'; const d = Math.round(h / 24); return d < 30 ? 'قبل ' + d + ' يوم' : new Date(ts).toLocaleDateString('ar-OM-u-nu-latn'); };
+// كلمة اليوم حسب العدد: 1 يوم، 2 يومان (يومين بعد حرف جر)، من 3 لين 10 أيام، ومن 11 وفوق يومًا
+const dayW = (n, jar) => { n = Math.abs(n); const r = n % 100; return n === 2 ? (jar ? 'يومين' : 'يومان') : r >= 3 && r <= 10 ? 'أيام' : r >= 11 ? 'يومًا' : 'يوم'; };
+const inDays = n => n === 0 ? 'اليوم' : n === 1 ? 'باكر' : n === 2 ? 'بعد يومين' : n < 0 ? 'انتهى' : 'بعد ' + n + ' ' + dayW(n);
+const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة'; const d = Math.round(h / 24); return d < 30 ? (d === 2 ? 'قبل يومين' : 'قبل ' + d + ' ' + dayW(d)) : new Date(ts).toLocaleDateString('ar-OM-u-nu-latn'); };
 const key = r => r.c + '|' + r.x + '|' + r.d;
 const isF = r => r.g === 'F';
 const FND_RE = /^(GE[123]|MATH|IT)\b/;
@@ -77,10 +79,10 @@ function renderHeader() {
   if (finalsOver()) c.innerHTML = semHeader();
   else if (mineUp.length) {
     const r = mineUp[0], n = daysTo(r.d);
-    c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(r.s ? fmtTime(r.s) : 'الوقت غير محدد') + (r.r ? ' · قاعة ' + esc(r.r) : '') + '</div>';
+    c.innerHTML = '<small>أقرب اختبار من اختباراتك</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? dayW(n) + ' · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + ' · ' + esc(r.s ? fmtTime(r.s) : 'الوقت غير محدد') + (r.r ? ' · قاعة ' + esc(r.r) : '') + '</div>';
   } else if (TT.length) {
     const first = TT.find(r => r.d >= t);
-    if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم' : '') + '</div><div class="d">اختاروا موادكم من جدول الفاينل عشان يحسب لكم أقرب اختبار.</div>'; }
+    if (first) { const n = daysTo(first.d); c.innerHTML = '<small>الفاينل يبدأ</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? dayW(n) : '') + '</div><div class="d">اختاروا موادكم من جدول الفاينل عشان يحسب لكم أقرب اختبار.</div>'; }
     else c.innerHTML = '<small>الفاينل</small><div class="t">خلص جدول الفاينل. بالتوفيق!</div>';
   } else c.innerHTML = '<small>أقرب اختبار</small><div class="t">جاري التحميل…</div>';
   if (!finalsOver() && !mineUp.length && evUp.length && !TT.some(r => r.d >= t)) { const e = evUp[0]; c.innerHTML = '<small>' + esc(KINDS[e.kind] || 'موعد') + ' القادم</small><div class="n">' + esc(daysTo(e.date)) + '</div><div class="t">' + esc(e.title) + '</div>'; }
@@ -104,10 +106,10 @@ function vacInfo() {
 // بعد الفاينل: العداد اللي فوق يصير عداد بداية الفصل، ولما يبدأ الفصل يصير عداد أيام الفصل مع حدث الأسبوع
 function semHeader() {
   const t = musToday(), first = CAL[0], end = CAL[CAL.length - 1];
-  if (t < first[3]) { const n = isoDays(t, first[3]); return '<small>فصل الربيع 2027 يبدأ بعد</small><div class="n">' + esc(n) + '</div><div class="t">يوم · ' + esc(first[2]) + '</div><div class="d">' + esc(first[1]) + '</div>'; }
+  if (t < first[3]) { const n = isoDays(t, first[3]); return '<small>فصل الربيع 2027 يبدأ بعد</small><div class="n">' + esc(n) + '</div><div class="t">' + dayW(n) + ' · ' + esc(first[2]) + '</div><div class="d">' + esc(first[1]) + '</div>'; }
   if (t > end[4]) return '<small>فصل الربيع 2027</small><div class="t">خلص الفصل</div>';
   const i = calNow(), w = CAL[i] || null, n = isoDays(t, end[4]);
-  return '<small>' + (w ? 'الأسبوع ' + esc(w[0]) + ' · ' + esc(w[1]) : 'فصل الربيع 2027') + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم باقي على ' : '') + esc(end[2]) + '</div>' +
+  return '<small>' + (w ? 'الأسبوع ' + esc(w[0]) + ' · ' + esc(w[1]) : 'فصل الربيع 2027') + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? dayW(n) + ' باقي على ' : '') + esc(end[2]) + '</div>' +
     (w && w[2] ? '<div class="d">حدث الأسبوع: ' + w[2].split('\n').map(esc).join('، ') + '</div>' : '');
 }
 function renderVac() {
@@ -119,7 +121,7 @@ function renderVac() {
   const r = i.last, n = daysTo(r.d), endT = r.e || r.s;
   const done = n < 0 || (n === 0 && endT && (() => { const t = new Date(Date.now() + 4 * 36e5); return pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()) >= endT; })());
   if (done) { v.innerHTML = '<small>عداد الإجازة</small><div class="t">بدت إجازتكم 🎉</div>'; return; }
-  v.innerHTML = '<small>إجازتكم تبدأ بعد' + (i.from === 'mine' ? ' آخر اختبار من اختباراتكم' : ' آخر اختبار في جدول ' + (fDept === 'it' ? DEPT_NAME.it + '، ' + flvlName(fLvl) : DEPT_NAME[fDept])) + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? 'يوم · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + (endT ? ' · يخلص ' + esc(fmtTime(endT)) : '') + '</div><div class="vacmsg">هانت، ما باقي شي.</div>';
+  v.innerHTML = '<small>إجازتكم تبدأ بعد' + (i.from === 'mine' ? ' آخر اختبار من اختباراتكم' : ' آخر اختبار في جدول ' + (fDept === 'it' ? DEPT_NAME.it + '، ' + flvlName(fLvl) : DEPT_NAME[fDept])) + '</small><div class="n">' + (n === 0 ? 'اليوم' : esc(n)) + '</div><div class="t">' + (n > 0 ? dayW(n) + ' · ' : '') + esc(r.n) + '</div><div class="d">' + esc(fmtDate(r.d)) + (endT ? ' · يخلص ' + esc(fmtTime(endT)) : '') + '</div><div class="vacmsg">هانت، ما باقي شي.</div>';
 }
 function renderChips() {
   let list;
@@ -414,7 +416,7 @@ function planView() {
   h += '<section class="pstep"><button class="add pgo" data-planshow>📅 اعرض الجدول</button></section>';
   if (!planCfg.shown) return h + '</div>';
   const units = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u').length, 0), lects = p.days.reduce((a, d) => a + d.it.filter(i => i.k === 'u' && i.r !== 2).length, 0), studyN = p.days.filter(d => d.it.some(i => i.k === 'u')).length;
-  h += '<div id="pres"><div class="phead"><h2>جدولكم</h2><button class="add" data-planpdf>⬇️ تنزيل PDF</button></div><p class="meta">' + (p.H.pomo ? units + ' جولة بومودورو' + (lects !== units ? ' (' + lects + ' محاضرة ومراجعة)' : '') : units + ' جلسة') + ' على ' + studyN + ' يوم مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
+  h += '<div id="pres"><div class="phead"><h2>جدولكم</h2><button class="add" data-planpdf>⬇️ تنزيل PDF</button></div><p class="meta">' + (p.H.pomo ? units + ' جولة بومودورو' + (lects !== units ? ' (' + lects + ' محاضرة ومراجعة)' : '') : units + ' جلسة') + ' على ' + studyN + ' ' + dayW(studyN, true) + ' مذاكرة، ويوم مراجعة قبل كل اختبار. المحاضرات اللي علّمتوا عليها "خلصته" في الشروحات ما تنحسب.</p>';
   h += '<p class="phrs"><b>توزيع الساعات:</b> ' + [...p.C].sort((a, b) => (b.mins || 0) - (a.mins || 0)).filter(x => x.mins).map(x => '<span class="tag">' + esc(x.c) + '</span> ' + hrs(x.mins)).join(' · ') + '</p>';
   for (const x of p.late) h += '<div class="note">الوقت ما يكفي لكل ' + esc(x.name) + ' (باقي ' + x.left.length + ' جلسة). زيدوا ساعات المذاكرة، أو ركزوا على المحاضرات الأهم ويوم المراجعة.</div>';
   const shown = planAll ? p.days : p.days.slice(0, 7);
@@ -424,7 +426,7 @@ function planView() {
       : '<li' + (i.u.extra ? ' class="pext"' : '') + '><span class="ptm">' + fmtTime(i.tm[0]) + ' إلى ' + fmtTime(i.tm[1]) + '</span> <span class="tag">' + esc(i.x.c) + '</span> ' + rnd(i) + (i.u.href ? '<a href="' + esc(i.u.href) + '">' + esc(i.u.l) + '</a>' : esc(i.u.l)) + '</li>') + longBrk(p.H, dy.it, n)).join('');
     return '<div class="pday' + (dy.d === today() ? ' now' : '') + '"><h3>' + esc(fmtDate(dy.d)) + ' <span class="meta">' + esc(inDays(daysTo(dy.d))) + '</span></h3><ul>' + (li || '<li class="rest">يوم خفيف: راحة أو تسميع سريع لآخر محاضرة 🌿</li>') + '</ul></div>';
   }).join('') + '</div>';
-  if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' يوم)') + '</button>';
+  if (p.days.length > 7) h += '<button class="lnk" data-planall>' + (planAll ? 'عرض أول أسبوع بس' : 'عرض الخطة كاملة (' + p.days.length + ' ' + dayW(p.days.length) + ')') + '</button>';
   return h + '</div></div>';
 }
 /* ---------- التقويم الأكاديمي لفصل ربيع 2027 (منقول من صورة التقويم كما هو) ---------- */
@@ -476,7 +478,7 @@ function calCountHTML(withLink) {
   const left = CAL_START - Date.now();
   if (left <= 0 || !countOn()) return '';
   if (!calT) calT = setInterval(() => { const el = $('#calcount'); if (!el) { clearInterval(calT); calT = null; return; } el.outerHTML = calCountHTML(el.dataset.link === '1'); }, 1000);
-  const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), 'يوم'], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']];
+  const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), dayW(Math.floor(s / 86400))], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']];
   return '<section class="teaser cal" id="calcount" data-link="' + (withLink ? 1 : 0) + '"><span class="tpill">فصل الربيع 2027</span><div class="tbody"><h2>الفصل يبدأ <em>بعد…</em></h2>' +
     '<div class="tcount" role="timer" aria-label="الوقت الباقي لبداية الفصل">' + u.map(x => '<div><b>' + pad(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' +
     '<ul class="caldet"><li><b>الأسبوع التعريفي وتسجيل المواد:</b> 31 يناير – 4 فبراير 2027</li><li><b>بداية المحاضرات:</b> 7 فبراير 2027</li><li><b>آخر موعد للحذف والإضافة:</b> 11 فبراير 2027</li></ul>' +
@@ -507,7 +509,7 @@ function teaserHTML() {
   if (left <= 0) return '<section class="teaser done" id="teaser"><span class="tpill">إعلان</span><div class="tbody"><h2>وصل الجديد! 🎉</h2><p>الشي الجديد نزل في الموقع. تابعوا الإعلانات تحت وحساب swmutas@ عشان تعرفون التفاصيل.</p></div><img src="logo.png" alt="" width="84" height="84"></section>';
   const mus = x => new Date(x + 4 * 36e5).getUTCDate(), dd = mus(TEASER.at) - mus(Date.now());
   const when = dd === 0 ? 'اليوم الخميس' : dd === 1 ? 'باكر الخميس' : 'الخميس';
-  const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), 'يوم'], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']].filter((x, i) => i || x[0]);
+  const s = Math.floor(left / 1000), u = [[Math.floor(s / 86400), dayW(Math.floor(s / 86400))], [Math.floor(s / 3600) % 24, 'ساعة'], [Math.floor(s / 60) % 60, 'دقيقة'], [s % 60, 'ثانية']].filter((x, i) => i || x[0]);
   return '<section class="teaser" id="teaser"><span class="tpill">إعلان</span><div class="tbody"><h2>شي جديد جاي <em>لموقعنا…</em></h2><p>' + when + ' 17 ديسمبر · الساعة 8:00 الصبح</p>' +
     '<div class="tcount" role="timer" aria-label="الوقت الباقي">' + u.map(x => '<div><b>' + pad(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div><strong class="twait">ترقبوا 👀</strong></div><img src="logo.png" alt="" width="84" height="84"></section>';
 }

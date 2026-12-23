@@ -13,9 +13,9 @@ body:`
 <p>أهم مخرج: <b>make-or-buy decision</b>: نسويها داخل المؤسسة ولا نشتريها من برا؟ لو ما نحتاج نشتري شي، ما نحتاج باقي العمليات <span class="sl">سلايد 7</span>.</p>
 <p><b>الأدوات</b> <span class="sl">سلايد 8</span>: <b>Make-or-buy analysis</b> (نقارن التكلفة الداخلية بتكلفة الـ outsourcing، أو الشراء مقابل الإيجار lease)، و<b>Expert judgment</b> (خبراء من داخل وبرا، ولازم خبراء قانونيين لأن العقد اتفاقية قانونية).</p>
 <div class="box ex"><b>مثال Lease or Buy محلول (سلايد 8)</b>الشراء: 12,000 OR + 400 OR تشغيل يوميا. الإيجار: 800 OR يوميا شامل التشغيل. نخلي d = عدد الأيام:<br>
-12,000 + 400d = 800d ← 12,000 = 400d ← <b>d = 30 يوم</b>.<br>
-يعني: لو بنحتاج الجهاز <b>أقل من 30 يوم ← نستأجر</b>، ولو <b>أكثر من 30 يوم ← نشتري</b>.<br>
-تحقق: عند 40 يوم، الشراء = 12,000 + 16,000 = 28,000، والإيجار = 32,000، فالشراء أرخص.</div>
+12,000 + 400d = 800d ← 12,000 = 400d ← <b>d = 30 يومًا</b>.<br>
+يعني: لو بنحتاج الجهاز <b>أقل من 30 يومًا ← نستأجر</b>، ولو <b>أكثر من 30 يومًا ← نشتري</b>.<br>
+تحقق: عند 40 يومًا، الشراء = 12,000 + 16,000 = 28,000، والإيجار = 32,000، فالشراء أرخص.</div>
 
 <h2>أنواع العقود <span class="sl">سلايد 9 إلى 11</span></h2>
 <table class="stack"><thead><tr><th>النوع</th><th>الفكرة</th><th>المخاطرة على</th><th>مثال</th></tr></thead><tbody>
@@ -98,7 +98,7 @@ defs:[
 ['Starvation','Project not closed but suffers budget cuts that harm its objectives.','سلايد 33']],
 quiz:[
 ['Buy for OR12,000 plus OR400/day, or lease for OR800/day. The break-even point is:',['15 days','20 days','30 days','40 days'],2,'12,000 + 400d = 800d.'],
-['With the same numbers, if the equipment is needed for 50 days you should:',['Lease','Buy','Either, same cost','Neither'],1,'أكثر من 30 يوم ← الشراء أرخص.'],
+['With the same numbers, if the equipment is needed for 50 days you should:',['Lease','Buy','Either, same cost','Neither'],1,'أكثر من 30 يومًا ← الشراء أرخص.'],
 ['Which contract has the lowest risk for the buyer?',['Cost-reimbursable','Time and material','Fixed-price','Cost plus incentive'],2,'سلايد 10.'],
 ['A consultant paid OR80 per hour plus materials up to OR10,000 has a:',['Fixed-price contract','Time and material contract','Unit pricing contract','Lump-sum contract'],1,'سلايد 11.'],
 ['To buy 100 PCs with specific features you would issue an:',['RFP','RFQ','SOW only','SaaS'],1,'سلايد 13.'],

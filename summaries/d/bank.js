@@ -86,7 +86,7 @@ function home(){
  document.documentElement.style.setProperty('--ac','#1B3987');
  $('#main').innerHTML=`<section class="hero"><h1>بنك الأسئلة</h1><p>أسئلة بالإنجليزي بنفس أسلوب الاختبار، وتحت كل سؤال ترجمة عربية. المصطلحات تبقى بالإنجليزي مثل ما تجي في الاختبار، ولكل مادة اختبار شامل يخلط كل الفصول.</p><p class="moti">${MOTI[Math.floor(Math.random()*MOTI.length)]}</p></section>
  <div class="subs">${[...S].sort((a,b)=>{let m=[];try{m=JSON.parse(localStorage.getItem('my-codes')||'[]')}catch(e){}return(m.includes(b.code)-m.includes(a.code))||a.exam.localeCompare(b.exam)}).map(s=>{const dd=days(s.exam),b=best[s.id+'-all'];
- return `<a class="sub" style="--c:${s.c}" href="#${s.id}"><h3>${head(s)}</h3><div class="meta">${s.ar} · ${chs(s.id).length} فصل · ${count(s.id)} سؤال</div><div class="big">${dd>0?dd+' يوم':dd==0?'اليوم':'انتهى'}</div><div class="meta">الاختبار ${fmt(s.exam)}</div><div class="meta">${b!=null?'أفضل نتيجة في الشامل: '+b+'%':'ما في محاولة شاملة للحين'}</div></a>`}).join('')}</div>`;
+ return `<a class="sub" style="--c:${s.c}" href="#${s.id}"><h3>${head(s)}</h3><div class="meta">${s.ar} · ${chs(s.id).length} فصل · ${count(s.id)} سؤال</div><div class="big">${dd>0?dd+' '+(dd===2?'يومان':dd%100>=3&&dd%100<=10?'أيام':dd%100>=11?'يومًا':'يوم'):dd==0?'اليوم':'انتهى'}</div><div class="meta">الاختبار ${fmt(s.exam)}</div><div class="meta">${b!=null?'أفضل نتيجة في الشامل: '+b+'%':'ما في محاولة شاملة للحين'}</div></a>`}).join('')}</div>`;
 }
 function course(sid){
  const s=S.find(x=>x.id==sid);if(!s)return home();document.documentElement.style.setProperty('--ac',s.c);

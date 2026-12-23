@@ -87,7 +87,7 @@ function draw(){
   const all=d.cards.filter(x=>chap=='all'||x[0]==chap),kn=all.filter(x=>K[id(cur,x)]===1).length,un=all.filter(x=>K[id(cur,x)]===0).length;
   const dl=days(d.exam);
   let h=`<div class="row course">${FC.o.map(k=>`<button class="pill${k==cur?' on':''}" data-c="${k}" style="--c:${FC.c[k].c}">${esc(FC.c[k].ar)}</button>`).join('')}</div>`;
-  h+=`<p class="meta"><span dir="ltr">${esc(d.code)} ${esc(d.name)}</span> · الفاينل ${esc(d.exam)}${dl>0?` (باقي ${dl} يوم)`:''} · النطاق: ${esc(d.scope)}</p>`;
+  h+=`<p class="meta"><span dir="ltr">${esc(d.code)} ${esc(d.name)}</span> · الفاينل ${esc(d.exam)}${dl>0?` (باقي ${dl} ${dl===2?'يومان':dl%100>=3&&dl%100<=10?'أيام':dl%100>=11?'يومًا':'يوم'})`:''} · النطاق: ${esc(d.scope)}</p>`;
   h+=`<div class="row chs"><button class="pill${chap=='all'?' on':''}" data-ch="all">All (${d.cards.length})</button>${Object.entries(d.ch).map(([k,v])=>`<button class="pill${k==chap?' on':''}" data-ch="${k}">${esc(v)} (${d.cards.filter(x=>x[0]==k).length})</button>`).join('')}</div>`;
   h+=`<div class="stats"><span>عرفتها: <b>${kn}</b> من ${all.length}</span><span>ما عرفتها: <b>${un}</b></span><span>ما جربتها: <b>${all.length-kn-un}</b></span></div><div class="bar"><i style="width:${all.length?kn/all.length*100:0}%"></i></div>`;
   h+=`<div class="row"><button class="pill${mode=='all'?' on':''}" data-m="all">كل البطاقات</button><button class="pill${mode=='left'?' on':''}" data-m="left">بس اللي ما عرفتها بعد</button><button class="pill" id="shuf">🔀 خلط</button><button class="pill" id="rst">↺ صفّر التقدم</button></div>`;
