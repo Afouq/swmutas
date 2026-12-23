@@ -6,16 +6,16 @@ const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const L='ABCD';
 const SCOPE='Chapters included : Chapter 3 to Chapter 10. (Chapter 1 and 2 are not included)\nLab activities included :  Lab Activity 6 (Encryption), Lab Activity 9(Phishing),10(Firewall) 11  (Both parts of activity 11: Windows local policy and Back up)';
-const EXAM_MIN=120;
+const EXAM_MIN=120,EXAM_N=60;
 let timer=null;
 const stop=()=>{if(timer){clearInterval(timer);timer=null}};
 const total=()=>SETS.reduce((n,s)=>n+s.qs.length,0);
 
 function home(){
  stop();
- $('#main').innerHTML=`<section class="hero"><h1>تدريب أمن المعلومات</h1><p>أسئلة اختبارات وكويزات سابقة لمادة CSSY1208 (خريف 2023)، والأجوبة من مفتاح كل ملف. دخلت بس الأسئلة اللي موضوعها في نطاق فاينل خريف 2026، وجنب كل سؤال رقم السلايد في محاضرات المادة.</p></section>
+ $('#main').innerHTML=`<section class="hero"><h1>تدريب أمن المعلومات</h1><p>أسئلة اختبارات وكويزات سابقة لمادة CSSY1208، وأسئلة اللابات من دليل اللابات. الأجوبة من مفتاح كل ملف أو من الدليل. دخلت بس الأسئلة اللي موضوعها في نطاق فاينل خريف 2026، وجنب كل سؤال مرجعه في المحاضرات أو اللابات.</p></section>
  <div class="box key"><b>نطاق الفاينل</b><div class="scope">${esc(SCOPE)}</div></div>
- <div class="box sx"><b>اختبار تجريبي بوقت</b>${total()} سؤال من كل الاختبارات تحت، مخلوطة، ومعك ساعتين. تجاوب على الكل، وفي النهاية تشوف درجتك والصح والغلط.<p><a class="go" href="#exam">ابدأ الاختبار التجريبي</a></p></div>
+ <div class="box sx"><b>اختبار تجريبي بوقت</b>${Math.min(EXAM_N,total())} سؤال عشوائي من الـ ${total()} سؤال تحت، تتغير كل مرة، ومعك ساعتين. تجاوب على الكل، وفي النهاية تشوف درجتك والصح والغلط.<p><a class="go" href="#exam">ابدأ الاختبار التجريبي</a></p></div>
  <h2>الاختبارات واحد واحد</h2>
  <div class="setl">${SETS.map(s=>`<a class="seti" href="#${s.id}"><span>${esc(s.title)}<br><small>${esc(s.lec)} · ${esc(s.src)}</small></span><b>${s.qs.length} سؤال</b></a>`).join('')}</div>`;
  scrollTo(0,0);
@@ -38,7 +38,7 @@ function run(id){
  stop();
  const exam=id=='exam',s=SETS.find(x=>x.id==id);
  if(!exam&&!s)return home();
- const Q=exam?shuf(SETS.flatMap(st=>st.qs.map(q=>prep(q,st)))):s.qs.map(q=>prep(q,s));
+ const Q=exam?shuf(SETS.flatMap(st=>st.qs.map(q=>prep(q,st)))).slice(0,EXAM_N):s.qs.map(q=>prep(q,s));
  const ans=new Array(Q.length).fill(null);let done=false;
  const title=exam?'الاختبار التجريبي':esc(s.title);
  $('#main').innerHTML=`<p class="crumb"><a href="#">تدريب أمن المعلومات</a> ‹ ${title}</p><h1>${title}</h1>
