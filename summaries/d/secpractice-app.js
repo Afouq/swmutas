@@ -23,7 +23,7 @@ function home(){
 
 // يجهز سؤال: يخلط الخيارات ويحفظ مكان الجواب الصح
 function prep(q,s){
- if(s.t=='card')return{k:'card',q:q.q,a:q.a,r:q.r,src:s.title};
+ if(s.t=='card')return{k:'card',q:q.q,a:q.a,r:q.r,n:q.n,src:s.title};
  const o=shuf(q.o.map((x,i)=>({x,ok:q.a.includes(i)})));
  return{k:'mcq',q:q.q,o:o.map(p=>p.x),ok:o.map((p,i)=>p.ok?i:-1).filter(i=>i>=0),r:q.r,n:q.n,src:s.title};
 }
