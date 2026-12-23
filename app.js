@@ -257,7 +257,7 @@ function render() {
   if (n) note(n); else if (!$('#notice .note.keep')) note('');
   const m = $('#main');
   // صفحة المشتركين: لا تمسح اللي الواحد يكتبه لما توصل بيانات جديدة
-  const KEEP = '[data-vt],[data-vc],[data-vl],[data-vcbody],[data-vpaste],[data-vmail]', kept = view === 'videos' ? [...m.querySelectorAll(KEEP)].map(e => [Object.entries(e.dataset)[0].join('='), e.value]) : [];
+  const KEEP = '[data-vt],[data-vc],[data-vl],[data-vcbody],[data-vpaste],[data-vmail],[data-vnewc]', kept = view === 'videos' ? [...m.querySelectorAll(KEEP)].map(e => [Object.entries(e.dataset)[0].join('='), e.value]) : [];
   const list = (ty, msg) => { const l = posts.filter(p => p.type === ty).filter(matchPost); return l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr(msg)); };
   if (view === 'finals') m.innerHTML = '<h2>اختباراتي</h2>' + myList() + '<h2>جدول الفاينل كامل</h2>' + finalsView();
   else if (view === 'plan') m.innerHTML = planView();
@@ -751,9 +751,12 @@ function vidStart() {
   if (admin) vidMailUnsub = fb.onSnapshot(fb.collection(fb.db, 'vidAccess'), s => { if (my !== vidGen) return; vidEmails = s.docs.map(x => ({ email: x.id, at: +x.data().at || 0, courses: Array.isArray(x.data().courses) ? x.data().courses : null })).sort((a, b) => b.at - a.at); if (view === 'videos') render(); }, () => { if (my !== vidGen) return; vidEmails = []; });
 }
 const vidCourses = () => [...new Set((vids || []).map(v => v.course).filter(Boolean))].sort();
+// كل المواد اللي تنفع للاشتراك: مواد الفيديوهات + المواد المحفوظة عند المشتركين + اللي أضافتها المشرفة من هالجهاز.
+let vcExtra = []; try { vcExtra = JSON.parse(localStorage.getItem('utas-vc-extra') || '[]'); } catch (e) {}
+const allCourses = () => [...new Set([...vidCourses(), ...(vidEmails || []).flatMap(x => x.courses || []), ...vcExtra].filter(Boolean))].sort();
 async function mailCourse(m, c, on) {
   const x = (vidEmails || []).find(e => e.email === m); if (!x) return;
-  const cur = x.courses || vidCourses(), next = on ? [...new Set([...cur, c])] : cur.filter(k => k !== c);
+  const cur = x.courses || allCourses(), next = on ? [...new Set([...cur, c])] : cur.filter(k => k !== c);
   try { await fb.setDoc(fb.doc(fb.db, 'vidAccess', m), { at: x.at || Date.now(), by: me.uid, courses: next }); } catch (e) { vidMsg = 'ما انحفظ التغيير. تأكدوا إن قواعد Firestore الجديدة منشورة.'; render(); }
 }
 // يقرأ الروابط الملصوقة: سطر بدون رابط = عنوان للروابط اللي بعده، والرابط بدون عنوان ياخذ آخر عنوان.
@@ -816,7 +819,7 @@ async function mailAdd() {
   const f = $('[data-vmail]'); const l = String(f ? f.value : '').toLowerCase().split(/[\s,،;]+/).map(x => x.trim()).filter(Boolean);
   const ok = l.filter(x => /^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(x)), bad = l.filter(x => !ok.includes(x));
   if (!ok.length) { vidMsg = bad.length ? 'الإيميل ليس صحيح: ' + bad.join('، ') : 'اكتبوا إيميل.'; render(); return; }
-  try { const b = fb.writeBatch(fb.db); const cs = [...document.querySelectorAll('[data-mcnew]:checked')].map(x => x.value); if (vidCourses().length && !cs.length) { vidMsg = 'اختاروا مادة وحدة على الأقل للإيميل.'; render(); return; } for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid, ...(vidCourses().length ? { courses: cs } : {}) }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها ليس صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; if (vidErr) vidStart(); }
+  try { const b = fb.writeBatch(fb.db); const cs = [...document.querySelectorAll('[data-mcnew]:checked')].map(x => x.value); if (allCourses().length && !cs.length) { vidMsg = 'اختاروا مادة وحدة على الأقل للإيميل.'; render(); return; } for (const m of ok) b.set(fb.doc(fb.db, 'vidAccess', m), { at: Date.now(), by: me.uid, ...(allCourses().length ? { courses: cs } : {}) }); await b.commit(); vidMsg = 'انضاف ' + ok.length + ' إيميل.' + (bad.length ? ' وهذي ما انضافت لأنها ليس صحيحة: ' + bad.join('، ') : ''); if (f) f.value = ''; if (vidErr) vidStart(); }
   catch (e) { vidMsg = 'ما انضاف الإيميل. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
   render();
 }
@@ -900,8 +903,9 @@ function vidsView() {
       '<div class="ract"><button class="add" data-vadd>أضف</button></div>';
     h += '<h3>الإيميلات اللي تفتح لها الفيديوهات</h3><p class="meta">لازم تكون نفس الإيميلات اللي يدخلون فيها الموقع، ونفسها اللي تشاركون معها الفيديوهات في Drive. تقدرون تكتبون أكثر من إيميل بينهم فاصلة.</p>' +
       '<div class="vmailadd"><input data-vmail dir="ltr" placeholder="name@gmail.com"><button class="add" data-vmailadd>أضف</button></div>' +
-      (vidCourses().length ? '<div class="vmc"><span class="meta">مشترك في:</span> ' + vidCourses().map((c, k) => '<label><input type="checkbox" data-mcnew value="' + esc(c) + '"' + (vidCourses().length === 1 ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + '</div>' : '') +
-      (vidEmails === null ? '<p class="meta">جاري التحميل…</p>' : vidEmails.length ? '<ul class="vmails">' + vidEmails.map(x => '<li><div><span dir="ltr">' + esc(x.email) + '</span>' + (vidCourses().length ? '<div class="vmc">' + vidCourses().map(c => '<label><input type="checkbox" data-mc="' + esc(x.email) + '" value="' + esc(c) + '"' + (!x.courses || x.courses.includes(c) ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + (x.courses ? '' : ' <small class="meta">(يشوف كل المواد)</small>') + '</div>' : '') + '</div> <button class="lnk" data-vmaildel="' + esc(x.email) + '">شيل</button></li>').join('') + '</ul>' : '<p class="meta">ما في إيميلات للحين.</p>') + '</section>';
+      (allCourses().length ? '<div class="vmc"><span class="meta">مشترك في:</span> ' + allCourses().map((c, k) => '<label><input type="checkbox" data-mcnew value="' + esc(c) + '"' + (allCourses().length === 1 ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + '</div>' : '') +
+      '<p class="meta">تقدرون تضيفون مادة للقائمة عشان تحددونها للمشتركين، وتختفي إذا ما حد مشترك فيها وما فيها فيديوهات.</p><div class="vmailadd"><input data-vnewc list="vcourses" maxlength="80" placeholder="اسم المادة، مثلًا Web Development II"><button class="ghost" data-vaddc>أضف مادة</button></div>' +
+      (vidEmails === null ? '<p class="meta">جاري التحميل…</p>' : vidEmails.length ? '<ul class="vmails">' + vidEmails.map(x => '<li><div><span dir="ltr">' + esc(x.email) + '</span>' + (allCourses().length ? '<div class="vmc">' + allCourses().map(c => '<label><input type="checkbox" data-mc="' + esc(x.email) + '" value="' + esc(c) + '"' + (!x.courses || x.courses.includes(c) ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + (x.courses ? (x.courses.length ? '' : ' <small class="meta">(ما يشوف أي مادة)</small>') : ' <small class="meta">(يشوف كل المواد للحين، شيلوا الصح من اللي ليس مشترك فيها)</small>') + '</div>' : '') + '</div> <button class="lnk" data-vmaildel="' + esc(x.email) + '">شيل</button></li>').join('') + '</ul>' : '<p class="meta">ما في إيميلات للحين.</p>') + '</section>';
   }
   return h;
 }
@@ -1144,6 +1148,7 @@ $('#main').addEventListener('click', async e => {
   if (d.vdown) { vidMove(d.vdown, 1); return; }
   if ('vmailadd' in d) { mailAdd(); return; }
   if (d.vmaildel) { mailDel(d.vmaildel); return; }
+  if ('vaddc' in d) { const i = $('[data-vnewc]'), c = (i && i.value || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (c && !allCourses().includes(c)) { vcExtra.push(c); try { localStorage.setItem('utas-vc-extra', JSON.stringify(vcExtra)); } catch (e) {} } if (i) i.value = ''; render(); return; }
   if ('vverify' in d) { vidVerify(); return; }
   if ('vcheck' in d) { vidRecheck(); return; }
   if ('vedit' in d) { vedit = d.vedit || null; vidMsg = ''; render(); const t = vedit && document.querySelector('[data-vt="' + vedit + '"]'); if (t) t.focus(); return; }
