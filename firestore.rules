@@ -138,7 +138,7 @@ service cloud.firestore {
     match /videos/{id} {
       function validVid(d) {
         return d.keys().hasOnly(['title', 'course', 'driveId', 'order', 'at', 'kind'])
-          && (!('kind' in d) || d.kind in ['video', 'file'])
+          && (!('kind' in d) || d.kind in ['video', 'file', 'pdf'])
           && str(d.title, 150) && d.title.size() > 0 && str(d.course, 80)
           && d.driveId == id && id.matches('^[A-Za-z0-9_-]{10,100}$')
           && d.order is int && d.at is number;
