@@ -1,6 +1,6 @@
 {
 const S=[
- {id:'os',name:'Principles of Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[]},
+ {id:'os',name:'Principles of Operating Systems',ar:'نظم التشغيل',code:'CSOP1207',exam:'2026-12-27',c:'#6b3fa0',note:'كل الفصول تدخل',ch:[],vid:{f:'v/os-ch4-9.mp4',a:'فيديو شرح المادة',src:'فيديو شرح من سلايدات Chapter 4 لين Chapter 9، مدته ربع ساعة تقريبًا. من بداية Chapter 4 لين أول Chapter 6 الشرح بالصوت، والباقي الشرح مكتوب على الشاشة تحت كل سلايد.'}},
  {id:'web',name:'Web Development I',ar:'تطوير الويب',code:'CSWD1103',exam:'2026-12-28',c:'#d0650a',note:'كل الشباتر تدخل',ch:[]},
  {id:'sec',name:'Introduction to Information Security',ar:'أمن المعلومات',code:'CSSY1208',exam:'2027-01-02',c:'#c8372d',note:'كل المحاضرات تدخل',ch:[]},
  {id:'is',name:'Fundamentals of Computing and Information Systems',ar:'أنظمة المعلومات',code:'CSCM1101',exam:'2027-01-10',c:'#0d7f7a',note:'كل الفصول تدخل',ch:[]},
@@ -37,7 +37,7 @@ const fmt=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).t
 
 function side(cur){
  $('#side').innerHTML=(mine.length||showAll?'':'<p class="soon">اختاروا موادكم من الصفحة الأولى.</p>')+S.filter(s=>(mine.length||showAll)&&vis().includes(s)||cur&&cur.startsWith(s.id+'-')).map(s=>{const l=chs(s);
-  return `<h4 style="color:${s.c}"><span dir="ltr">${s.code} ${s.name}${s.aka?` <small>(${s.aka})</small>`:""}</span></h4>`+
+  return `<h4 style="color:${s.c}"><span dir="ltr">${s.code} ${s.name}${s.aka?` <small>(${s.aka})</small>`:""}</span></h4>`+(s.vid?`<div class="it"><a href="#${s.id}-video" class="${cur==s.id+'-video'?'on':''}">▶ ${s.vid.a}</a></div>`:'')+
   (l.length?l.map(([id,t])=>has(s.id,id)?`<div class="it"><button class="ck ${done[s.id+'-'+id]?'on':''}" data-ck="${s.id}|${id}" aria-pressed="${!!done[s.id+'-'+id]}" aria-label="خلصت ${esc(t)}" title="خلصته">${done[s.id+'-'+id]?'✓':''}</button><a href="#${s.id}-${id}" dir="ltr" class="${cur==s.id+'-'+id?'on':''}">${esc(t)}</a></div>`:`<div class="soon">${esc(t)} (قريبًا)</div>`).join(''):`<div class="soon">الشرح قيد الإضافة</div>`)}).join('');
 }
 function setC(c){document.documentElement.style.setProperty('--ac',c);}
@@ -103,6 +103,16 @@ function chapter(sid,cid,tab){
  show(tab||'b');
 }
 
+function video(sid){
+ const s=S.find(x=>x.id==sid);if(!s||!s.vid)return home();
+ setC(s.c);side(sid+'-video');
+ const f=chs(s).find(([id])=>has(sid,id));
+ $('#main').innerHTML=`<article class="chap"><div class="crumb">${nm(s)} · ${s.ar}</div><h1 dir="ltr" style="text-align:right">${s.code} ${s.name}</h1><p class="art">${s.ar}: ${s.vid.a}</p>
+ <div class="src">${s.vid.src}</div>
+ <video controls preload="metadata" playsinline src="${s.vid.f}" style="display:block;width:100%;margin-top:14px;border-radius:12px;background:#000"></video>
+ <div class="nextprev"><span></span><span></span>${f?`<a href="#${sid}-${f[0]}"><span dir="ltr">${esc(f[1])}</span> ←</a>`:'<span></span>'}</div></article>`;
+}
+
 function quiz(c,pane){
  let n=0,got=0;const Q=c.quiz||[];
  pane.innerHTML=`<p>اختاروا الجواب، وبيطلع لك التصحيح مع السبب. الأسئلة مكتوبة للتدريب 🔸 لكن أجوبتها من السلايدات.</p>`+Q.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}<div class="why" hidden></div></div>`).join('')+`<div class="score" id="sc"></div><button class="mark" id="rq">إعادة الاختبار</button>`;
@@ -124,7 +134,7 @@ function search(f){
 
 function route(keep){
  const h=location.hash.slice(1);const m=h.match(/^(os|sec|prog|is|web|pm|db|oo|ds|aw|ca)-(.+)$/);
- if(m)chapter(m[1],m[2],'b');else home();
+ if(m&&m[2]=='video')video(m[1]);else if(m)chapter(m[1],m[2],'b');else home();
  if(!keep){window.scrollTo(0,0);$('#side').classList.remove('open')}
 }
 window.addEventListener('hashchange',route);
