@@ -754,6 +754,13 @@ const vidCourses = () => [...new Set((vids || []).map(v => v.course).filter(Bool
 // كل المواد اللي تنفع للاشتراك: مواد الفيديوهات + المواد المحفوظة عند المشتركين + اللي أضافتها المشرفة من هالجهاز.
 let vcExtra = []; try { vcExtra = JSON.parse(localStorage.getItem('utas-vc-extra') || '[]'); } catch (e) {}
 const allCourses = () => [...new Set([...vidCourses(), ...(vidEmails || []).flatMap(x => x.courses || []), ...vcExtra].filter(Boolean))].sort();
+async function delCourse(c) {
+  if (!confirm('تشيلون «' + c + '» من قائمة المواد؟ وتنشال من الإيميلات المحددة لها بعد.')) return;
+  vcExtra = vcExtra.filter(k => k !== c); try { localStorage.setItem('utas-vc-extra', JSON.stringify(vcExtra)); } catch (e) {}
+  const hit = (vidEmails || []).filter(x => x.courses && x.courses.includes(c));
+  if (hit.length) { try { const b = fb.writeBatch(fb.db); for (const x of hit) b.set(fb.doc(fb.db, 'vidAccess', x.email), { at: x.at || Date.now(), by: me.uid, courses: x.courses.filter(k => k !== c) }); await b.commit(); vidMsg = 'انشالت المادة.'; } catch (e) { vidMsg = 'ما انشالت المادة من الإيميلات. تأكدوا إنكم داخلين بحساب المشرفين.'; } } else vidMsg = 'انشالت المادة.';
+  render();
+}
 async function mailCourse(m, c, on) {
   const x = (vidEmails || []).find(e => e.email === m); if (!x) return;
   const cur = x.courses || allCourses(), next = on ? [...new Set([...cur, c])] : cur.filter(k => k !== c);
@@ -906,6 +913,7 @@ function vidsView() {
       '<div class="vmailadd"><input data-vmail dir="ltr" placeholder="name@gmail.com"><button class="add" data-vmailadd>أضف</button></div>' +
       (allCourses().length ? '<div class="vmc"><span class="meta">مشترك في:</span> ' + allCourses().map((c, k) => '<label><input type="checkbox" data-mcnew value="' + esc(c) + '"' + (allCourses().length === 1 ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + '</div>' : '') +
       '<p class="meta">تقدرون تضيفون مادة للقائمة عشان تحددونها للمشتركين، وتختفي إذا ما حد مشترك فيها وما فيها فيديوهات.</p><div class="vmailadd"><input data-vnewc list="vcourses" maxlength="80" placeholder="اسم المادة، مثلًا Web Development II"><button class="ghost" data-vaddc>أضف مادة</button></div>' +
+      (allCourses().some(c => !vidCourses().includes(c)) ? '<div class="vmc"><span class="meta">مواد مضافة بدون فيديوهات (اضغطوا ✕ عشان تشيلونها):</span> ' + allCourses().filter(c => !vidCourses().includes(c)).map(c => '<span class="tag">' + esc(c) + ' <button class="lnk del" data-vdelc="' + esc(c) + '" aria-label="شيل ' + esc(c) + '">✕</button></span>').join(' ') + '</div>' : '') +
       (vidEmails === null ? '<p class="meta">جاري التحميل…</p>' : vidEmails.length ? '<ul class="vmails">' + vidEmails.map(x => '<li><div><span dir="ltr">' + esc(x.email) + '</span>' + (allCourses().length ? '<div class="vmc">' + allCourses().map(c => '<label><input type="checkbox" data-mc="' + esc(x.email) + '" value="' + esc(c) + '"' + (!x.courses || x.courses.includes(c) ? ' checked' : '') + '> ' + esc(c) + '</label>').join(' ') + (x.courses ? (x.courses.length ? '' : ' <small class="meta">(ما يشوف أي مادة)</small>') : ' <small class="meta">(يشوف كل المواد للحين، شيلوا الصح من اللي ليس مشترك فيها)</small>') + '</div>' : '') + '</div> <button class="lnk" data-vmaildel="' + esc(x.email) + '">شيل</button></li>').join('') + '</ul>' : '<p class="meta">ما في إيميلات للحين.</p>') + '</section>';
   }
   return h;
@@ -1149,6 +1157,7 @@ $('#main').addEventListener('click', async e => {
   if (d.vdown) { vidMove(d.vdown, 1); return; }
   if ('vmailadd' in d) { mailAdd(); return; }
   if (d.vmaildel) { mailDel(d.vmaildel); return; }
+  if (d.vdelc) { delCourse(d.vdelc); return; }
   if ('vaddc' in d) { const i = $('[data-vnewc]'), c = (i && i.value || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (c && !allCourses().includes(c)) { vcExtra.push(c); try { localStorage.setItem('utas-vc-extra', JSON.stringify(vcExtra)); } catch (e) {} } if (i) i.value = ''; render(); return; }
   if ('vverify' in d) { vidVerify(); return; }
   if ('vcheck' in d) { vidRecheck(); return; }
