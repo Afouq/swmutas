@@ -871,12 +871,6 @@ async function vidRecheck() {
   try { await me.reload(); await me.getIdToken(true); } catch (e) { }
   vidMsg = ''; vidStart(); render();
 }
-async function vidVerify() {
-  if (!me) return;
-  try { await fb.sendEmailVerification(me); vidMsg = 'أرسلنا رابط التأكيد إلى ' + me.email + '. افتحوه، وبعدين ارجعوا هنا واضغطوا «أكدت إيميلي».'; }
-  catch (e) { vidMsg = (e && e.code) === 'auth/too-many-requests' ? 'أرسلنا الرابط قبل شوي. انتظروا دقايق وشوفوا بريدكم (وحتى الـ Spam).' : 'ما قدرنا نرسل رابط التأكيد. جرّبوا بعد شوي.'; }
-  render();
-}
 // يحفظ مكان الصفحة والكتابة اللي في المربعات لما تتحدث القائمة
 function vidRender() {
   const y = scrollY, keep = {}; document.querySelectorAll('[data-vcbody]').forEach(t => { if (t.value) keep[t.dataset.vcbody] = t.value; });
@@ -915,7 +909,6 @@ function vidsView() {
   if (!me) return h + '<p class="meta">هذا القسم للمشتركين بس، ويفتح للإيميلات اللي ضافها المشرفين.</p><div class="vlock"><p>سجّلوا دخول بنفس الإيميل اللي انضاف لكم.</p><button class="add" data-signin>تسجيل الدخول</button></div>';
   let body = '';
   if (vids === null && !vidErr) body = '<p class="meta">جاري التحميل…</p>';
-  else if (vidErr && !me.emailVerified && !admin) body = '<div class="vlock"><p>لازم تأكدون إيميلكم <b dir="ltr">' + esc(me.email || '') + '</b> قبل ما تفتح الفيديوهات.</p><div class="ract"><button class="add" data-vverify>أرسلوا لي رابط التأكيد</button> <button class="ghost" data-vcheck>أكدت إيميلي</button></div></div>';
   else if (vidErr && admin) body = '<div class="vlock"><p>ما قدرنا نحمّل الفيديوهات. إذا نشرتوا قواعد Firestore الجديدة للتو، حدّثوا الصفحة.</p><button class="ghost" data-vcheck>تحديث</button></div>';
   else if (vidErr) body = '<div class="vlock"><p>الفيديوهات مقفلة لحسابكم. إذا تبون تشوفونها، اطلبوا من المشرفين يضيفون إيميلكم:</p><p><b dir="ltr">' + esc(me.email || '') + '</b></p><button class="ghost" data-vcheck>تحديث</button></div>';
   else if (!vids.length) body = empty(admin ? 'ما في فيديوهات أو ملفات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات أو ملفات للحين.');
@@ -1098,7 +1091,6 @@ async function submit() {
         const cred = await fb.createUserWithEmailAndPassword(fb.auth, v.email, v.password);
         await fb.updateProfile(cred.user, { displayName: v.username });
         await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: fb.serverTimestamp() });
-        try { await fb.sendEmailVerification(cred.user); } catch (e) { }
       }
     } else if (ctx.kind === 'gname') {
       await fb.updateProfile(me, { displayName: v.username });
@@ -1193,7 +1185,6 @@ $('#main').addEventListener('click', async e => {
   if (d.vmaildel) { mailDel(d.vmaildel); return; }
   if (d.vdelc) { delCourse(d.vdelc); return; }
   if ('vaddc' in d) { const i = $('[data-vnewc]'), c = (i && i.value || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (c && !allCourses().includes(c)) { vcExtra.push(c); try { localStorage.setItem('utas-vc-extra', JSON.stringify(vcExtra)); } catch (e) {} } if (i) i.value = ''; render(); return; }
-  if ('vverify' in d) { vidVerify(); return; }
   if ('vcheck' in d) { vidRecheck(); return; }
   if ('vedit' in d) { vedit = d.vedit || null; vidMsg = ''; render(); const t = vedit && document.querySelector('[data-vt="' + vedit + '"]'); if (t) t.focus(); return; }
   if (d.vcom) { vcomOpen.has(d.vcom) ? vcomOpen.delete(d.vcom) : vcomOpen.add(d.vcom); vidRender(); return; }
