@@ -283,6 +283,7 @@ function render() {
 
 // ملخصات ثابتة مرفوعة مع الموقع (ملف PDF في مجلد files)
 const STATIC_SUMS = [
+  { id: 'static-cscn1104-final', type: 'file', sec: 'it', course: 'Fundamentals of Network Computing', title: 'مواضيع فاينل CSCN1104 (فرع مسقط بس)', body: '⚠️ هذي المواضيع لطلاب فرع مسقط بس. إذا كنتوا في فرع ثاني، تأكدوا من كليتكم. فيها مواضيع الجزء النظري (20 درجة) والجزء العملي (20 درجة).', url: (() => { try { return new URL('files/cscn1104-final.html', location.href).href; } catch (e) { return ''; } })(), byName: 'swmutas', by: '', at: 0 },
   { id: 'static-itn', type: 'file', sec: 'it', course: 'Fundamentals of Network Computing', title: 'ملخص Fundamentals of Network Computing (ITN v7)', body: 'ملخص 14 موديول من السلايدات (1 لين 12، و14 و15). ناقص موديول 13 و16 و17.', url: (() => { try { return new URL('files/itn-summary.pdf', location.href).href; } catch (e) { return ''; } })(), byName: 'swmutas', by: '', at: 0 }
 ];
 /* ---------- study plan ---------- */
