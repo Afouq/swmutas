@@ -107,6 +107,13 @@ button:disabled{opacity:.4;cursor:default}
 .cmp div{border-radius:12px;padding:12px;border:1px solid var(--line);text-align:center}
 .cmp .v{font:700 26px "JetBrains Mono",monospace;direction:ltr}
 .cmp .g{background:var(--y);color:var(--yi);border-color:var(--y)}
+/* steps */
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--y);color:var(--yi);font-weight:700;font-size:18px}
+.steps h3{margin:2px 0 4px;font-size:18px}
+.steps pre{background:var(--code);border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:14px;overflow-x:auto;text-align:left}
+.steps .btns{margin-top:8px}
 /* dialog */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;z-index:20}
 .ov[hidden]{display:none}
@@ -136,7 +143,7 @@ footer{color:var(--mut);font-size:14px}
 <body>
 
 <nav class="scroll" aria-label="أقسام الصفحة">
-<a href="#idea">الفكرة</a><a href="#fn">الدالة والحدث</a><a href="#tools">الأدوات</a><a href="#s12">hi()</a><a href="#s13">display()</a><a href="#s14">calc()</a><a href="#s15">document.write</a><a href="#quiz">اختبروا أنفسكم</a><a href="#sum">الملخص</a>
+<a href="#idea">الفكرة</a><a href="#fn">الدالة والحدث</a><a href="#tools">الأدوات</a><a href="#s12">hi()</a><a href="#s13">display()</a><a href="#s14">calc()</a><a href="#s15">document.write</a><a href="#steps">خطوات البرنامج</a><a href="#quiz">اختبروا أنفسكم</a><a href="#sum">الملخص</a>
 </nav>
 
 <section class="band" id="idea">
@@ -316,7 +323,15 @@ footer{color:var(--mut);font-size:14px}
 </div>
 </section>
 
-<section class="band" id="quiz" style="background:var(--panel)">
+<section class="band" id="steps" style="background:var(--panel)">
+<div class="in">
+<h2>خطوات كتابة البرنامج</h2>
+<p>لو طلب منكم الاختبار تكتبون برنامج HTML form مع JavaScript، امشوا على هذي الخطوات بالترتيب. المثال هو calc() من سلايد 14، وزر «شوفوه في الكود» يلون السطر اللي يقابل الخطوة في كود سلايد 14.</p>
+<ol class="steps" id="stList"></ol>
+</div>
+</section>
+
+<section class="band" id="quiz">
 <div class="in">
 <h2>اختبروا أنفسكم</h2>
 <p>جاوبوا من راسكم أول، بعدين اضغطوا «شوفوا الجواب». التسميع يثبت المعلومة أكثر من القراية.</p>
@@ -329,7 +344,7 @@ footer{color:var(--mut);font-size:14px}
 </div>
 </section>
 
-<section class="band" id="sum">
+<section class="band" id="sum" style="background:var(--panel)">
 <div class="in">
 <h2>الملخص في دقيقة</h2>
 <ul class="sum">
@@ -501,6 +516,19 @@ $('f15').addEventListener('submit',e=>{e.preventDefault();const x=$('w-t1').valu
 $('w-back').onclick=()=>{$('f15').hidden=false;$('w-out').hidden=true;$('w-back').disabled=true;};
 tracer('t15','c15',calcSteps(['w-t1','w-t2'],'c15',true));
 
+/* steps */
+const ST=[
+['النموذج','اكتبوا وسم <code>form</code> وحطوا له <code>name</code>.','<form name="myform">',[15]],
+['الخانات','داخل النموذج حطوا <code>input type="text"</code> لكل قيمة، ولكل خانة <code>name</code> خاص فيها.','<input type="text" name="t1">\n<input type="text" name="t2">',[17,18]],
+['الزر','حطوا <code>input type="submit"</code>، و <code>value</code> هو الكلام اللي يطلع على الزر، و <code>onclick</code> فيه اسم الدالة.','<input type="submit" value="Calculate Total" onclick="calc( );">',[19]],
+['مكان الكود','في <code>head</code> افتحوا وسم <code>script</code>.','<head>\n<script>\n  ...\n<\/script>\n</head>',[2,3,12,13]],
+['الدالة','اكتبوا <code>function</code> واسم الدالة و <code>()</code>، وبعدها <code>{ }</code>. لازم الاسم يطابق اللي في <code>onclick</code>.','function calc( )\n{\n  ...\n}',[4,5,11]],
+['المتغيرات','عرفوا المتغيرات اللي بتحتاجونها.','var x,y,tot;',[6]],
+['قراءة القيم','خذوا اللي انكتب في كل خانة بـ <code>document.myform.t1.value</code>. الأسماء نفس <code>name</code> حق النموذج والخانة.','x=document.myform.t1.value;\ny=document.myform.t2.value;',[7,8]],
+['العملية','للجمع حولوا النص لرقم بـ <code>parseInt</code> (عدد صحيح) أو <code>parseFloat</code> (عدد عشري). للصق النصوص مثل سلايد 13 ما نستخدمهم.','tot= parseInt(x)+ parseInt(y);',[9]],
+['الناتج','اعرضوه بـ <code>alert</code>. لا تستخدمون <code>document.write</code> في دالة يستدعيها زر، لأنه بعد تحميل الصفحة يمسح كل HTML (سلايد 15).','alert("Total Price = "+tot);',[10]]];
+$('stList').innerHTML=ST.map((x,i)=>`<li><div><h3>${x[0]}</h3><p>${x[1]}</p><pre>${esc(x[2])}</pre><div class="btns"><button type="button" data-st="${i}">شوفوه في الكود</button></div></div></li>`).join('');
+$('stList').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const x=ST[+b.dataset.st];hl('c14',x[3]);$('c14').scrollIntoView?.({block:'start'});});
 /* quiz */
 const norm=s=>s.toLowerCase().replace(/[\s"“”'()؛;]/g,'');
 const WQ=[
