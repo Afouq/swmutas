@@ -162,6 +162,19 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.by == request.auth.uid || isAdmin());
     }
 
+    // Visitor counter: each browser adds 1 once a day. Only +1 is allowed, only for today / this month (Muscat time) / all time.
+    // Nobody but admins can read the counts, and nobody can delete them.
+    match /visits/{id} {
+      function vNow() { return request.time + duration.value(4, 'h'); }
+      function vDay() { let t = vNow(); return 'd' + string(t.year() * 10000 + t.month() * 100 + t.day()); }
+      function vMonth() { let t = vNow(); return 'm' + string(t.year() * 100 + t.month()); }
+      function okId() { return id == 'all' || id == vDay() || id == vMonth(); }
+      allow read: if isAdmin();
+      allow create: if okId() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if okId() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if false;
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;

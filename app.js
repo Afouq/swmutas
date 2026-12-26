@@ -9,6 +9,7 @@ const LS = 'utas-my-exams';
 
 let TT = [], posts = [], answers = [], admin = false, annAll = false;
 let users = null, usersErr = false, usersBusy = false;   // صفحة المشرفين
+let visits = null, visitsErr = false, visitsBusy = false;   // عداد الزوار (للمشرفين بس)
 let ratings = null, rateErr = false, notes = [], myNote = null, rateDraft = null, rateMsg = '';   // تقييم الموقع
 let fb = null, me = null, account = null;          // me = Firebase user, account = users/{uid} doc
 let myExams = loadLocal();
@@ -264,7 +265,7 @@ function render() {
   else if (view === 'rate') m.innerHTML = rateView();
   else if (view === 'calendar') m.innerHTML = calView();
   else if (view === 'videos') { m.innerHTML = vidsView(); for (const [k, v] of kept) { const [a, b] = k.split('='), e = m.querySelector('[data-' + a + '="' + b + '"]'); if (e && e.value !== v && v) e.value = v; } }
-  else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); }
+  else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); if (admin && !visits && !visitsBusy && !visitsErr) loadVisits(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries' && chip[0] !== '@') m.innerHTML = '<h2>الملخصات والملفات</h2>' + NEED_NOTE + '<p class="meta">اختاروا تخصصكم، وتطلع لكم ملخصاته وملفاته مع المتطلبات الجامعية والمساندة.</p><div class="deptpick">' + deptOrder().map(([k, n]) => '<button class="add" data-dept="' + k + '">' + esc(k === 'it' || k === 'fnd' ? 'قسم ' + n : n) + '</button>').join('') + '</div>';
   else if (view === 'summaries') { const l = [...STATIC_SUMS.filter(matchPost), ...posts.filter(p => p.type === 'summary' || p.type === 'file').filter(matchPost).sort((a, b) => b.at - a.at)]; m.innerHTML = '<h2>الملخصات والملفات</h2>' + NEED_NOTE + '<p class="meta">اكتبوا ملخص، أو شاركوا رابط Google Drive أو OneDrive للسلايدات والملخصات.</p>' + (l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : empty(loadingOr('ما في ملخصات أو ملفات للحين. أول واحد يكون منك؟'))); }
@@ -678,6 +679,35 @@ function printPlan() {
   window.addEventListener('afterprint', done);
   setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
 }
+/* ---------- visitor counter ---------- */
+// كل متصفح ينحسب مرة وحدة في اليوم (بتوقيت مسقط). العدادات في visits ويقراها المشرفين بس.
+const VISIT_LS = 'utas-visit-day';
+const visitKeys = () => { const t = new Date(Date.now() + 4 * 36e5), y = t.getUTCFullYear(), m = pad(t.getUTCMonth() + 1), d = pad(t.getUTCDate()); return { day: 'd' + y + m + d, month: 'm' + y + m }; };
+async function countVisit() {
+  const k = visitKeys();
+  try { if (localStorage.getItem(VISIT_LS) === k.day) return; } catch (e) { return; }
+  try {
+    const b = fb.writeBatch(fb.db), one = { n: fb.increment(1) };
+    for (const id of [k.day, k.month, 'all']) b.set(fb.doc(fb.db, 'visits', id), one, { merge: true });
+    await b.commit();
+    localStorage.setItem(VISIT_LS, k.day);
+  } catch (e) { }
+}
+async function loadVisits() {
+  if (!fb || !admin || visitsBusy) return;
+  visitsBusy = true; visitsErr = false;
+  const k = visitKeys();
+  try { const [d, m, a] = await Promise.all([k.day, k.month, 'all'].map(id => fb.getDoc(fb.doc(fb.db, 'visits', id)))); const n = s => s.exists() ? +s.data().n || 0 : 0; visits = { day: n(d), month: n(m), all: n(a) }; }
+  catch (e) { visitsErr = true; }
+  visitsBusy = false; if (view === 'admin') render();
+}
+function visitsHTML() {
+  let h = '<section><h3>زوار الموقع</h3>';
+  if (visitsErr) return h + '<div class="note">ما قدرنا نقرأ عداد الزوار. تأكدوا إن قواعد Firestore الجديدة منشورة.</div></section>';
+  if (!visits) return h + '<p class="meta">جاري التحميل…</p></section>';
+  h += '<div class="adstats">' + [[visits.day, 'اليوم'], [visits.month, 'هذا الشهر'], [visits.all, 'من البداية']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('') + '</div>';
+  return h + '<p class="meta">كل جهاز ينحسب مرة وحدة في اليوم (بتوقيت مسقط).</p></section>';
+}
 /* ---------- admin page ---------- */
 async function loadUsers() {
   if (!fb || !admin || usersBusy) return;
@@ -702,6 +732,7 @@ function adminView() {
   let h = '<h2>لوحة المشرفين</h2>';
   if (!me || !admin) return h + empty('هذي الصفحة للمشرفين بس.');
   h += vcAdminHTML();
+  h += visitsHTML();
   h += '<p class="meta">فيديوهات المشتركين وإيميلاتهم تتعدّل من صفحة <a class="lnk" href="#videos">نافذة المشتركين</a>.</p>';
   h += '<div class="adm"><div class="ract"><button class="add" data-users>تحديث</button>' + (usersBusy ? ' <span class="meta">جاري التحميل…</span>' : '') + '</div>';
   if (usersErr) return h + '<div class="note">ما قدرنا نقرأ الحسابات. تأكدوا إن قواعد Firestore الجديدة منشورة.</div></div>';
@@ -1167,7 +1198,7 @@ $('#main').addEventListener('click', async e => {
   if (d.vcsend) { vcomSend(d.vcsend); return; }
   if (d.vcdel) { vcomDel(d.vcdel); return; }
   if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
-  if ('users' in d) { loadUsers(); render(); return; }
+  if ('users' in d) { loadUsers(); loadVisits(); render(); return; }
   if ('rdel' in d) { delRating(); return; }
   if ('signin' in d) { authForm('in'); return; }
   if ('planall' in d) { planAll = !planAll; render(); return; }
@@ -1198,6 +1229,7 @@ if (configured) {
     const a = app.initializeApp(firebaseConfig);
     fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
     const sub = (col, set) => fb.onSnapshot(fb.query(fb.collection(fb.db, col), fb.orderBy('at', 'desc'), fb.limit(400)), s => { set(s.docs.map(x => ({ ...x.data(), id: x.id }))); ready = true; render(); }, () => { fbError = 'ما قدرنا نحمّل منشورات الطلاب. تأكدوا من إعدادات Firebase.'; ready = true; render(); });
+    countVisit();
     sub('posts', l => posts = l);
     sub('answers', l => answers = l);
     fb.onSnapshot(fb.collection(fb.db, 'ratings'), s => { ratings = s.docs.map(x => ({ id: x.id, stars: Math.min(5, Math.max(1, +x.data().stars || 0)) })).filter(r => r.stars); rateErr = false; if (view === 'rate') render(); }, () => { rateErr = true; if (view === 'rate') render(); });
@@ -1211,7 +1243,7 @@ if (configured) {
       if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
       if (unsubNote) { unsubNote(); unsubNote = null; }
       if (unsubNotes) { unsubNotes(); unsubNotes = null; }
-      myNote = null; notes = []; rateDraft = null; rateMsg = ''; users = null; usersErr = false;
+      myNote = null; notes = []; rateDraft = null; rateMsg = ''; users = null; usersErr = false; visits = null; visitsErr = false;
       vidGen++; vidStop();
       if (u) {
         unsubAdmin = fb.onSnapshot(fb.doc(fb.db, 'admins', u.uid), s => {
