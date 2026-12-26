@@ -2,7 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function myMail() { return request.auth.token.get('email', '').lower(); }
+    function hasMail() { return signedIn() && myMail().size() > 0; }
+    function mailOk() { return hasMail() && request.auth.token.get('email_verified', false) == true; }
+    // The owner is fixed. Other admins: a doc in admins/{uid} (old way, added in the console) or an email in adminEmails (added by the owner from the site).
+    function isOwner() { return mailOk() && myMail() == 'utasjana@gmail.com'; }
+    function isAdmin() { return signedIn() && (isOwner()
+      || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      || (mailOk() && exists(/databases/$(database)/documents/adminEmails/$(myMail())))); }
     function str(v, max) { return v is string && v.size() <= max; }
 
     // Private account data: only the student can change it. Admins can read it for the admin page.
@@ -121,8 +128,6 @@ service cloud.firestore {
 
     // Locked explanation videos: only admins and the emails they add can read the list (no email verification needed).
     // The videos themselves stay in Google Drive, shared with the same emails.
-    function myMail() { return request.auth.token.get('email', '').lower(); }
-    function hasMail() { return signedIn() && myMail().size() > 0; }
     function vidAllowed() { return isAdmin() || (hasMail() && exists(/databases/$(database)/documents/vidAccess/$(myMail()))); }
     // كل إيميل يشوف المواد المسجلة له بس. الإيميل اللي ما له قائمة مواد (من قبل التقسيم) يشوف كل المواد.
     function myAccess() { return get(/databases/$(database)/documents/vidAccess/$(myMail())).data; }
@@ -178,6 +183,16 @@ service cloud.firestore {
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
+    }
+
+    // Admin emails, managed by the owner from the admin page. The owner's own email is never stored here.
+    match /adminEmails/{email} {
+      allow read: if isAdmin() || (hasMail() && myMail() == email);
+      allow create, update: if isOwner() && email == email.lower() && email.matches('^[^@ /]+@[^@ /]+[.][^@ /]+$')
+        && email != 'utasjana@gmail.com'
+        && request.resource.data.keys().hasOnly(['at', 'by'])
+        && request.resource.data.at is number && request.resource.data.by == request.auth.uid;
+      allow delete: if isOwner();
     }
   }
 }

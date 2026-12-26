@@ -12,11 +12,19 @@ let users = null, usersErr = false, usersBusy = false;   // صفحة المشر�
 let visits = null, visitsErr = false, visitsBusy = false;   // عداد الزوار (للمشرفين بس)
 let ratings = null, rateErr = false, notes = [], myNote = null, rateDraft = null, rateMsg = '';   // تقييم الموقع
 let fb = null, me = null, account = null;          // me = Firebase user, account = users/{uid} doc
+// authReady: Firebase رد على حالة الدخول (قبلها ما نعرف إذا الطالب داخل). adminReady: انقرت صلاحية المشرف للحساب الحالي
+let authReady = false, adminReady = false;
+// المسؤولين: المالكة ثابتة، والباقي إيميلات تضيفها المالكة من لوحة المشرفين (adminEmails). المسؤول لازم إيميله مؤكد.
+const OWNER = 'utasjana@gmail.com';
+let adminPending = false, adminList = null, adminListErr = false, admMsg = '', reAdmin = () => { };
+const verified = () => !!(me && me.emailVerified);
+const isOwner = () => !!me && (me.email || '').toLowerCase() === OWNER && verified();
 let myExams = loadLocal();
 let view = 'home', query = '', chip = '', ready = false, fbError = '';
 const openQ = new Set(); let openSum = null;
 
 const configured = !!(firebaseConfig && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE'));
+if (!configured) authReady = true;
 
 /* ---------- helpers ---------- */
 const pad = n => String(n).padStart(2, '0');
@@ -68,6 +76,7 @@ function note(t) { $('#notice').innerHTML = t ? '<div class="note">' + esc(t) + 
 function renderWho() {
   const w = $('#who');
   if (!configured) { w.innerHTML = ''; return; }
+  if (!authReady) { w.innerHTML = '<span class="meta">جاري التحقق من الحساب…</span>'; return; }
   if (me) w.innerHTML = '<span>' + esc(account?.username || me.displayName || 'حسابي') + '</span><button id="profBtn" type="button">ملفي الشخصي</button><button id="outBtn" type="button">خروج</button>';
   else w.innerHTML = '<button id="inBtn" type="button">دخول / حساب جديد</button>';
 }
@@ -91,7 +100,7 @@ function renderHeader() {
   const cnt = ty => posts.filter(p => p.type === ty).length;
   $('#stats').innerHTML = [[myRows().length, 'اختبار في قائمتك']].map(([n, l]) => '<span><b>' + n + '</b>' + l + '</span>').join('');
   const cs = $('#counts'); if (cs) cs.hidden = view !== 'home';
-  const al = $('#adminLink'); if (al) al.hidden = !admin; if (al) { const n = vcNew().length; al.textContent = 'لوحة المشرفين' + (n ? ' 🔔 ' + n : ''); const mb = $('#menuBtn'); if (mb) mb.classList.toggle('dot', n > 0); } const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
+  const al = $('#adminLink'); if (al) al.hidden = !(admin || adminPending); if (al) { const n = vcNew().length; al.textContent = 'لوحة المشرفين' + (n ? ' 🔔 ' + n : ''); const mb = $('#menuBtn'); if (mb) mb.classList.toggle('dot', n > 0); } const fl = document.querySelector('#nav a[href="#finals"]'); if (fl) fl.hidden = finalsOver();
   for (const a of document.querySelectorAll('#nav a')) { const h = a.getAttribute('href').slice(1) || 'home'; if (h === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 
@@ -729,9 +738,51 @@ function vcAdminHTML() {
   h += '<ul>' + l.slice(0, 30).map(c => '<li><b>' + esc(c.byName || 'طالب') + '</b> <span class="meta">في «' + esc(vt(c.vid)) + '» · ' + esc(ago(c.at)) + (c.parent ? ' · ردّ' : '') + '</span><p>' + esc(c.body) + '</p><button class="lnk" data-vcgo="' + esc(c.vid) + '">افتح النقاش</button></li>').join('') + '</ul>';
   return h + '<button class="ghost" data-vcseen>تم، شفتها</button></section>';
 }
+function verifyBox() {
+  if (!adminPending) return '';
+  return '<div class="vlock"><p>حسابكم من المسؤولين، بس إيميلكم <b dir="ltr">' + esc(me.email || '') + '</b> للحين ما تأكد، فصلاحيات المشرفين ما تشتغل. أرسلوا رابط التأكيد لإيميلكم واضغطوه، وبعدها ارجعوا هنا واضغطوا «أكّدت».</p><div class="ract"><button class="add" data-vfsend>أرسل رابط التأكيد</button> <button class="ghost" data-vfdone>أكّدت</button>' + (admMsg ? ' <span class="meta" role="status">' + esc(admMsg) + '</span>' : '') + '</div><p class="meta">أو ادخلوا بزر Google بنفس الإيميل، وGoogle يأكده تلقائيًا.</p></div>';
+}
+function adminsHTML() {
+  const own = isOwner();
+  let h = '<section class="adm"><h3>المسؤولين</h3><p class="meta">المسؤول يدخل الموقع بنفس الإيميل ويصير يشوف لوحة المشرفين وكل الفيديوهات. لازم إيميله يكون مؤكد (الدخول بـ Google يأكده تلقائيًا).' + (own ? '' : ' المالكة بس تقدر تضيف وتشيل.') + '</p>';
+  h += '<ul class="vmails"><li><div><span dir="ltr">' + esc(OWNER) + '</span> <small class="meta">(المالكة، ما تنشال)</small></div></li>';
+  if (adminListErr) h += '</ul><div class="note">ما قدرنا نقرأ قائمة المسؤولين. تأكدوا إن قواعد Firestore الجديدة منشورة.</div>';
+  else if (adminList === null) h += '</ul><p class="meta">جاري التحميل…</p>';
+  else h += adminList.filter(x => x.email !== OWNER).map(x => '<li><div><span dir="ltr">' + esc(x.email) + '</span></div>' + (own ? ' <button class="lnk" data-adel="' + esc(x.email) + '">شيل</button>' : '') + '</li>').join('') + '</ul>';
+  if (own) h += '<div class="vcform"><input data-amail type="email" dir="ltr" placeholder="name@gmail.com" aria-label="إيميل المسؤول الجديد"><button class="add" data-aadd>أضف مسؤول</button></div>';
+  if (admMsg && !adminPending) h += '<p class="meta" role="status">' + esc(admMsg) + '</p>';
+  return h + '<p class="meta">المشرفين اللي انضافوا قبل من Firebase يظلون مشرفين.</p></section>';
+}
+async function admAdd() {
+  if (!isOwner()) return;
+  const f = $('[data-amail]'), m = String(f ? f.value : '').trim().toLowerCase();
+  if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(m)) { admMsg = 'اكتبوا إيميل صحيح.'; render(); return; }
+  if (m === OWNER || (adminList || []).some(x => x.email === m)) { admMsg = 'هذا الإيميل من المسؤولين من قبل.'; render(); return; }
+  try { await fb.setDoc(fb.doc(fb.db, 'adminEmails', m), { at: Date.now(), by: me.uid }); admMsg = 'انضاف ' + m + ' للمسؤولين.'; if (f) f.value = ''; }
+  catch (e) { admMsg = (e && e.code) === 'permission-denied' ? 'Firebase رفض الإضافة. تأكدوا إن قواعد Firestore الجديدة منشورة.' : 'ما انضاف. جرّبوا مرة ثانية.'; }
+  render();
+}
+async function admDel(m) {
+  if (!isOwner() || m === OWNER || !confirm('تشيلون ' + m + ' من المسؤولين؟')) return;
+  try { await fb.deleteDoc(fb.doc(fb.db, 'adminEmails', m)); admMsg = 'انشال ' + m + ' من المسؤولين.'; }
+  catch (e) { admMsg = 'ما انشال. تأكدوا إن قواعد Firestore الجديدة منشورة.'; }
+  render();
+}
+async function verifySend() {
+  try { await fb.sendEmailVerification(me); admMsg = 'انرسل الرابط لإيميلكم. شوفوا الوارد والسبام.'; }
+  catch (e) { admMsg = (e && e.code) === 'auth/too-many-requests' ? 'انرسل رابط قبل شوي. انتظروا دقايق وجرّبوا.' : 'ما انرسل الرابط. جرّبوا مرة ثانية.'; }
+  render();
+}
+async function verifyDone() {
+  try { await me.reload(); if (me.emailVerified) { await me.getIdToken(true); admMsg = ''; reAdmin(); } else { admMsg = 'للحين ما تأكد. اضغطوا الرابط اللي في إيميلكم أول.'; render(); } }
+  catch (e) { admMsg = 'ما قدرنا نتحقق. حدّثوا الصفحة.'; render(); }
+}
 function adminView() {
   let h = '<h2>لوحة المشرفين</h2>';
+  if (!authReady || (me && !adminReady)) return h + '<p class="meta">جاري التحميل…</p>';
+  if (me && adminPending) return h + verifyBox();
   if (!me || !admin) return h + empty('هذي الصفحة للمشرفين بس.');
+  h += adminsHTML();
   h += vcAdminHTML();
   h += visitsHTML();
   h += '<p class="meta">فيديوهات المشتركين وإيميلاتهم تتعدّل من صفحة <a class="lnk" href="#videos">نافذة المشتركين</a>.</p>';
@@ -907,12 +958,13 @@ function vidsView() {
   let h = '<h2>نافذة المشتركين 🔒</h2><p class="meta">فيديوهات الشرح وملفات الأكتيفيتيز للمشتركين.</p>';
   const msg = vidMsg ? '<div class="note">' + esc(vidMsg) + '</div>' : '';
   if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
+  if (!authReady) return h + '<p class="meta">جاري التحقق من الحساب…</p>';
   if (!me) return h + '<p class="meta">هذا القسم للمشتركين بس، ويفتح للإيميلات اللي ضافها المشرفين.</p><div class="vlock"><p>سجّلوا دخول بنفس الإيميل اللي انضاف لكم.</p><button class="add" data-signin>تسجيل الدخول</button></div>';
-  let body = '';
-  if (vids === null && !vidErr) body = '<p class="meta">جاري التحميل…</p>';
-  else if (vidErr && admin) body = '<div class="vlock"><p>ما قدرنا نحمّل الفيديوهات. إذا نشرتوا قواعد Firestore الجديدة للتو، حدّثوا الصفحة.</p><button class="ghost" data-vcheck>تحديث</button></div>';
-  else if (vidErr) body = '<div class="vlock"><p>الفيديوهات مقفلة لحسابكم. إذا تبون تشوفونها، اطلبوا من المشرفين يضيفون إيميلكم:</p><p><b dir="ltr">' + esc(me.email || '') + '</b></p><button class="ghost" data-vcheck>تحديث</button></div>';
-  else if (!vids.length) body = empty(admin ? 'ما في فيديوهات أو ملفات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات أو ملفات للحين.');
+  let body = verifyBox();
+  if (vids === null && !vidErr) body += '<p class="meta">جاري التحميل…</p>';
+  else if (vidErr && admin) body += '<div class="vlock"><p>ما قدرنا نحمّل الفيديوهات. إذا نشرتوا قواعد Firestore الجديدة للتو، حدّثوا الصفحة.</p><button class="ghost" data-vcheck>تحديث</button></div>';
+  else if (vidErr) body += '<div class="vlock"><p>الفيديوهات مقفلة لحسابكم. إذا تبون تشوفونها، اطلبوا من المشرفين يضيفون إيميلكم:</p><p><b dir="ltr">' + esc(me.email || '') + '</b></p><button class="ghost" data-vcheck>تحديث</button></div>';
+  else if (!vids.length) body += empty(admin ? 'ما في فيديوهات أو ملفات للحين. الصقوا الروابط تحت.' : 'ما في فيديوهات أو ملفات للحين.');
   else {
     const isFile = v => v.kind === 'file' || v.kind === 'pdf', isPdf = v => v.kind === 'pdf';
     const listOf = items => { const groups = {}; for (const v of items) (groups[v.course || ''] = groups[v.course || ''] || []).push(v); return Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
@@ -924,7 +976,7 @@ function vidsView() {
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(v => v.kind === 'file'), pl = vids.filter(isPdf);
     // شرح تفاعلي تحت الفيديوهات (لمشتركين مادة الويب والمشرفين)
     const ix = (admin || vids.some(v => /web/i.test(v.course || ''))) ? '<h3 class="vsec">🧩 شرح تفاعلي</h3><p class="meta">صفحة تجربون فيها أمثلة السلايدات بأنفسكم، مع تتبع للكود وأسئلة تسميع.</p><div class="vlist"><div class="vitem"><div class="vhead"><b>Chapter 12: النماذج مع JavaScript</b><span><button class="add" data-ixopen>' + (ixOpen ? 'سكّر' : '🧩 افتح') + '</button> <a class="lnk" target="_blank" rel="noopener" href="interactive/forms-js.html">افتح في صفحة كاملة</a></span></div>' + (ixOpen ? '<div class="vframe vdoc"><iframe src="interactive/forms-js.html" title="النماذج مع JavaScript"></iframe></div>' : '') + '</div></div>' : '';
-    body = (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
+    body += (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
       (fl.length ? '<h3 class="vsec">📄 ملفات الأكتيفيتيز</h3><p class="meta">الملف ينفتح هنا داخل الموقع.</p>' + listOf(fl) : '') +
       (pl.length ? '<h3 class="vsec">📑 ملفات PDF</h3><p class="meta">الملفات هذي للعرض داخل الموقع بس.</p>' + listOf(pl) : '');
   }
@@ -958,6 +1010,7 @@ function rateView() {
     h += '<section class="rsum"><div class="ravg">' + (n ? avg.toFixed(1) : '-') + '<small> من 5</small></div><div class="rstar" aria-hidden="true">' + starsTxt(Math.round(avg)) + '</div><div class="meta">' + (n ? n + (n === 1 ? ' تقييم' : n === 2 ? ' تقييمين' : n <= 10 ? ' تقييمات' : ' تقييم') : 'ما في تقييمات للحين. كونوا أول من يقيّم.') + '</div>' +
       (n ? '<div class="rbars">' + [5, 4, 3, 2, 1].map(k => { const c = ratings.filter(r => r.stars === k).length; return '<div class="rbar"><span>' + k + ' ★</span><i><b style="width:' + Math.round(c / n * 100) + '%"></b></i><span>' + c + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
   }
+  if (!authReady) return h + '<p class="meta">جاري التحقق من الحساب…</p></div>';
   if (!me) return h + '<section class="rme"><p>سجّلوا دخول عشان تقيّمون الموقع.</p><button class="add" data-signin>تسجيل الدخول</button></section></div>';
   const mine = ratings && ratings.find(r => r.id === me.uid);
   if (!rateDraft) rateDraft = { stars: mine ? mine.stars : 0, comment: myNote ? myNote.comment || '' : '' };
@@ -997,15 +1050,22 @@ const GENERAL = 'سؤال عام';
 const courseIn = (v, type) => '<label>المادة<input name="course" required maxlength="80" list="cl" value="' + esc(v || '') + '"><datalist id="cl">' + [type === 'question' ? GENERAL : MULTI, ...new Set(TT.map(r => r.c + ' ' + r.n))].map(c => '<option value="' + esc(c) + '"' + (AKA[ckey(c)] ? ' label="' + esc(c + ' / ' + AKA[ckey(c)]) + '"' : '') + '>').join('') + '</datalist></label>';
 
 function authForm(tab = 'in') {
+  // ما نفتح نافذة الدخول لحساب داخل، ولا قبل ما Firebase يعرف حالة الدخول
+  if (!authReady) { note('لحظة، جاري التحقق من حسابكم…'); return; }
+  if (me) { if (dlg.open && ctx && ctx.kind === 'auth') dlg.close(); return; }
+  const oldMail = dlg.open && ctx && ctx.kind === 'auth' ? (frm.querySelector('[name=email]') || {}).value || '' : '';
   const t = (id, l) => '<button type="button" data-tab="' + id + '" aria-pressed="' + (tab === id) + '">' + l + '</button>';
   let h = '<div class="tabs">' + t('in', 'دخول') + t('up', 'حساب جديد') + t('reset', 'نسيت كلمة السر') + '</div>';
   if (tab !== 'reset') h += '<button type="button" class="gbtn" data-google><span aria-hidden="true">G</span> الدخول بحساب Google</button><p class="or">أو بالإيميل</p>';
   if (tab === 'up') h += '<label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname"></label>';
-  h += '<label>الإيميل<input name="email" type="email" required autocomplete="email"></label>';
+  h += '<label>الإيميل<input name="email" type="email" required autocomplete="email" value="' + esc(oldMail) + '"></label>';
   if (tab !== 'reset') h += '<label>كلمة السر' + (tab === 'up' ? ' (8 أحرف أو أكثر)' : '') + '<input name="password" type="password" required minlength="' + (tab === 'up' ? 8 : 1) + '" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '"></label>';
   if (tab === 'up') h += '<p class="meta" style="margin:0">إيميلك وكلمة السر يحفظها Firebase بأمان، وما يظهر إيميلك لأي طالب.</p>';
+  if (inApp()) h += '<p class="meta" style="margin:0">فاتحين الموقع من داخل تطبيق (مثل الإنستجرام)؟ دخول Google ما يشتغل هنا. افتحوا الرابط في Safari أو Chrome.</p>';
   show(h + btns(tab === 'in' ? 'دخول' : tab === 'up' ? 'سوّ الحساب' : 'أرسل رابط'), { kind: 'auth', tab });
 }
+// متصفح داخل تطبيق (إنستجرام، فيسبوك، تيك توك، سناب): Google يمنع الدخول فيه
+const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent || '');
 function nameForm() {
   const n = (me.displayName || '').slice(0, 30);
   show('<h3>أهلًا! اختاروا اسم مستخدم</h3><label>اسم المستخدم (يظهر على اللي تنشره)<input name="username" required minlength="3" maxlength="30" autocomplete="nickname" value="' + esc(n) + '"></label><p class="meta" style="margin:0">إيميلك ما يظهر لأي طالب.</p>' + btns('حفظ'), { kind: 'gname' });
@@ -1017,7 +1077,7 @@ async function googleIn() {
     dlg.close(); render();
     if (!(await fb.getDoc(fb.doc(fb.db, 'users', cred.user.uid))).exists() && !dlg.open) nameForm();
   }
-  catch (e) { if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return; err.textContent = fail(e); }
+  catch (e) { if (e && e.code === 'auth/cancelled-popup-request') return; err.textContent = fail(e); }
 }
 // المرحلة والتخصص (أسماء التخصصات من خطط الدراسة في كلية الحوسبة وعلوم المعلومات)
 const LEVELS = ['التأسيسي (Foundation)', 'دبلوم: السنة الأولى', 'دبلوم: السنة الثانية', 'دبلوم متقدم: السنة الثالثة', 'بكالوريوس B.Tech: السنة الرابعة', 'أخرى'];
@@ -1060,20 +1120,29 @@ function postForm(type, p) {
   if (cs && ss) cs.addEventListener('input', () => { const c = cs.value.trim(); const d = deptOfCode(c); if (d) ss.value = d; });
 }
 
+const BADPW = 'الإيميل أو كلمة السر غلط. إذا سويتوا الحساب أو دخلتوا قبل بـ Google، ادخلوا بزر Google، أو سوّوا كلمة سر جديدة من «نسيت كلمة السر».';
+const GAPP = 'دخول Google ما يشتغل في هذا المتصفح. افتحوا الموقع في Safari أو Chrome، أو ادخلوا بالإيميل وكلمة السر.';
 const fail = e => {
   const c = e && e.code || '';
   return ({
     'auth/email-already-in-use': 'هذا الإيميل عنده حساب. جرّبوا تسجيل الدخول.',
     'auth/invalid-email': 'الإيميل ليس صحيح.',
     'auth/weak-password': 'كلمة السر ضعيفة. خلها 8 أحرف أو أكثر.',
-    'auth/invalid-credential': 'الإيميل أو كلمة السر غلط.',
-    'auth/wrong-password': 'الإيميل أو كلمة السر غلط.',
-    'auth/user-not-found': 'الإيميل أو كلمة السر غلط.',
+    'auth/invalid-credential': BADPW,
+    'auth/wrong-password': BADPW,
+    'auth/user-not-found': BADPW,
+    'auth/invalid-login-credentials': BADPW,
+    'auth/missing-password': 'اكتبوا كلمة السر.',
+    'auth/user-disabled': 'هذا الحساب موقوف. راسلونا على @swmutas.',
+    'auth/popup-closed-by-user': 'تسكّرت نافذة Google قبل ما يكمل الدخول. جرّبوا مرة ثانية.',
+    'auth/operation-not-supported-in-this-environment': GAPP,
+    'auth/web-storage-unsupported': GAPP,
+    'auth/internal-error': 'صار خطأ في الدخول. حدّثوا الصفحة وجرّبوا مرة ثانية.',
     'auth/too-many-requests': 'محاولات كثيرة. جرّبوا بعد شوي.',
     'auth/network-request-failed': 'ما في اتصال. جرّبوا مرة ثانية.',
     'auth/popup-blocked': 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع وجرّبوا مرة ثانية.',
-    'auth/operation-not-allowed': 'الدخول بـ Google ليس مفعّل للحين.',
-    'auth/unauthorized-domain': 'هذا الموقع ليس مضاف في Firebase.',
+    'auth/operation-not-allowed': 'طريقة الدخول هذي ليس مفعّلة للحين.',
+    'auth/unauthorized-domain': 'رابط الموقع هذا ليس مضاف في Firebase. افتحوا الموقع من afouq.github.io/swmutas',
     'auth/account-exists-with-different-credential': 'هذا الإيميل عنده حساب بطريقة ثانية. ادخلوا بالإيميل وكلمة السر.',
     'permission-denied': 'ما عندكم صلاحية لهذا. تأكدوا إنكم مسجلين دخول.'
   })[c] || 'صار خطأ. جرّبوا مرة ثانية.';
@@ -1090,8 +1159,11 @@ async function submit() {
       else if (ctx.tab === 'reset') { await fb.sendPasswordResetEmail(fb.auth, v.email); frm.querySelector('#ferr').outerHTML = '<p class="ok">إذا الإيميل مسجل، بيوصلك رابط تغيير كلمة السر.</p>'; b.disabled = false; return; }
       else {
         const cred = await fb.createUserWithEmailAndPassword(fb.auth, v.email, v.password);
-        await fb.updateProfile(cred.user, { displayName: v.username });
-        await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: fb.serverTimestamp() });
+        // الحساب انسوى. إذا تعثر حفظ الاسم، نسكّر النافذة ونخبرهم بدل ما تظل نافذة الدخول مفتوحة وهم داخلين
+        try {
+          await fb.updateProfile(cred.user, { displayName: v.username });
+          await fb.setDoc(fb.doc(fb.db, 'users', cred.user.uid), { username: v.username, major: '', level: '', bio: '', showProfile: false, exams: myExams, created: fb.serverTimestamp() });
+        } catch (e2) { dlg.close(); render(); note('انسوى حسابكم، بس ما انحفظ اسم المستخدم. عدّلوه من «ملفي الشخصي».'); return; }
       }
     } else if (ctx.kind === 'gname') {
       await fb.updateProfile(me, { displayName: v.username });
@@ -1162,7 +1234,7 @@ $('#vac').addEventListener('click', e => { if (e.target.closest('[data-govac]'))
 $('#who').addEventListener('click', async e => {
   if (e.target.id === 'inBtn') authForm('in');
   if (e.target.id === 'profBtn') profileForm();
-  if (e.target.id === 'outBtn') { await fb.signOut(fb.auth); }
+  if (e.target.id === 'outBtn') { try { await fb.signOut(fb.auth); } catch (er) { note('ما قدرنا نسجّل الخروج. جرّبوا مرة ثانية.'); } }
 });
 $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
@@ -1195,6 +1267,10 @@ $('#main').addEventListener('click', async e => {
   if ('ixopen' in d) { ixOpen = !ixOpen; render(); return; }
   if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
   if ('users' in d) { loadUsers(); loadVisits(); render(); return; }
+  if ('aadd' in d) { admAdd(); return; }
+  if (d.adel) { admDel(d.adel); return; }
+  if ('vfsend' in d) { verifySend(); return; }
+  if ('vfdone' in d) { verifyDone(); return; }
   if ('rdel' in d) { delRating(); return; }
   if ('signin' in d) { authForm('in'); return; }
   if ('planall' in d) { planAll = !planAll; render(); return; }
@@ -1230,25 +1306,41 @@ if (configured) {
     sub('answers', l => answers = l);
     fb.onSnapshot(fb.collection(fb.db, 'ratings'), s => { ratings = s.docs.map(x => ({ id: x.id, stars: Math.min(5, Math.max(1, +x.data().stars || 0)) })).filter(r => r.stars); rateErr = false; if (view === 'rate') render(); }, () => { rateErr = true; if (view === 'rate') render(); });
     let unsubNote = null, unsubNotes = null;
-    let unsubMe = null, unsubAdmin = null, gen = 0;
+    let unsubMe = null, unsubAdmin = null, unsubMailAdm = null, unsubAdmins = null, gen = 0;
     fb.onAuthStateChanged(fb.auth, u => {
       // كل تغيير حساب يلغي اشتراكات الحساب اللي قبله، عشان ما تختلط صلاحياته وبياناته بالحساب الجديد
       const my = ++gen;
-      me = u; account = null; admin = false;
+      me = u; account = null; admin = false; authReady = true; adminReady = false; note('');
+      // نافذة الدخول انفتحت قبل ما Firebase يأكد الدخول؟ نسكّرها. ونافذة اسم المستخدم تتسكر إذا طلع الحساب
+      if (dlg.open && ctx && ((u && ctx.kind === 'auth') || (!u && ctx.kind !== 'auth'))) dlg.close();
       if (unsubMe) { unsubMe(); unsubMe = null; }
       if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
+      if (unsubMailAdm) { unsubMailAdm(); unsubMailAdm = null; }
+      if (unsubAdmins) { unsubAdmins(); unsubAdmins = null; }
+      adminPending = false; adminList = null; adminListErr = false; admMsg = ''; reAdmin = () => { };
       if (unsubNote) { unsubNote(); unsubNote = null; }
       if (unsubNotes) { unsubNotes(); unsubNotes = null; }
       myNote = null; notes = []; rateDraft = null; rateMsg = ''; users = null; usersErr = false; visits = null; visitsErr = false;
       vidGen++; vidStop();
       if (u) {
-        unsubAdmin = fb.onSnapshot(fb.doc(fb.db, 'admins', u.uid), s => {
-          if (my !== gen) return; const wasAdmin = admin; admin = s.exists();
-          if (admin !== wasAdmin || (!vidUnsub && !vidErr)) vidStart();
+        // مشرف إذا: عنده مستند في admins برقم حسابه (الطريقة القديمة)، أو هو المالكة، أو إيميله في adminEmails. الإيميل لازم يكون مؤكد.
+        let uidAdm = null, mailAdm = null;
+        const mm = (u.email || '').toLowerCase();
+        const apply = () => {
+          if (my !== gen || uidAdm === null || mailAdm === null) return;
+          const wasAdmin = admin, wasReady = adminReady, listed = mm === OWNER || mailAdm;
+          admin = uidAdm || (listed && !!u.emailVerified); adminPending = !admin && listed && !u.emailVerified; adminReady = true;
+          if (admin !== wasAdmin || !wasReady || (!vidUnsub && !vidErr)) vidStart();
           if (admin && !unsubNotes) unsubNotes = fb.onSnapshot(fb.query(fb.collection(fb.db, 'ratingNotes'), fb.orderBy('at', 'desc'), fb.limit(300)), q => { if (my !== gen) return; notes = q.docs.map(x => ({ ...x.data(), id: x.id })); if (view === 'rate') render(); }, () => { });
           if (!admin && unsubNotes) { unsubNotes(); unsubNotes = null; notes = []; }
+          if (admin && !unsubAdmins) unsubAdmins = fb.onSnapshot(fb.collection(fb.db, 'adminEmails'), q => { if (my !== gen) return; adminList = q.docs.map(x => ({ email: x.id, at: +x.data().at || 0 })).sort((a, b) => a.at - b.at); adminListErr = false; if (view === 'admin') render(); }, () => { if (my !== gen) return; adminListErr = true; if (view === 'admin') render(); });
+          if (!admin && unsubAdmins) { unsubAdmins(); unsubAdmins = null; adminList = null; }
           render();
-        }, () => { if (my !== gen) return; admin = false; vidStart(); render(); });
+        };
+        reAdmin = apply;
+        unsubAdmin = fb.onSnapshot(fb.doc(fb.db, 'admins', u.uid), s => { uidAdm = s.exists(); apply(); }, () => { uidAdm = false; apply(); });
+        if (mm) unsubMailAdm = fb.onSnapshot(fb.doc(fb.db, 'adminEmails', mm), s => { mailAdm = s.exists(); apply(); }, () => { mailAdm = false; apply(); });
+        else mailAdm = false;
         unsubNote = fb.onSnapshot(fb.doc(fb.db, 'ratingNotes', u.uid), s => { if (my !== gen) return; myNote = s.exists() ? s.data() : null; if (rateDraft && !rateDraft.comment && myNote) rateDraft.comment = myNote.comment || ''; if (view === 'rate') render(); }, () => { });
         unsubMe = fb.onSnapshot(fb.doc(fb.db, 'users', u.uid), async s => {
           if (my !== gen) return;
@@ -1264,5 +1356,5 @@ if (configured) {
       }
       render();
     });
-  } catch (e) { fbError = 'ما قدرنا نوصل لـ Firebase. تأكدوا من الإعدادات في firebase-config.js.'; render(); }
+  } catch (e) { authReady = true; fbError = 'ما قدرنا نوصل لـ Firebase. تأكدوا من الإعدادات في firebase-config.js.'; render(); }
 }
