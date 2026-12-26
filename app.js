@@ -752,6 +752,7 @@ function adminView() {
 /* ---------- locked explanation videos ---------- */
 // الفيديوهات نفسها في Google Drive. هنا بس قائمتها، وتنقرى للإيميلات اللي يضيفها المشرفين.
 let vedit = null, vcoms = [], vcomOpen = new Set(), vcomReply = null, vcomUnsub = null;
+let ixOpen = false;
 let vids = null, vidErr = '', vidEmails = null, vidOpen = null, vidMsg = '', vidUnsub = null, vidMailUnsub = null, vidGen = 0;
 const VID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 // روابط Drive: ملف عادي (file/d)، أو ملف Google Docs/Sheets/Slides (يتحفظ مع بادئة عشان ينفتح بالعارض الصح)
@@ -927,7 +928,9 @@ function vidsView() {
         (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe>' + (isPdf(v) ? '<div class="vnopop" aria-hidden="true"></div>' : '') + '</div>' : '') + vcomBox(v) + '</div>';
     }).join('') + '</div>').join(''); };
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(v => v.kind === 'file'), pl = vids.filter(isPdf);
-    body = (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') +
+    // شرح تفاعلي تحت الفيديوهات (لمشتركين مادة الويب والمشرفين)
+    const ix = (admin || vids.some(v => /web/i.test(v.course || ''))) ? '<h3 class="vsec">🧩 شرح تفاعلي</h3><p class="meta">صفحة تجربون فيها أمثلة السلايدات بأنفسكم، مع تتبع للكود وأسئلة تسميع.</p><div class="vlist"><div class="vitem"><div class="vhead"><b>Chapter 12: النماذج مع JavaScript</b><span><button class="add" data-ixopen>' + (ixOpen ? 'سكّر' : '🧩 افتح') + '</button> <a class="lnk" target="_blank" rel="noopener" href="interactive/forms-js.html">افتح في صفحة كاملة</a></span></div>' + (ixOpen ? '<div class="vframe vdoc"><iframe src="interactive/forms-js.html" title="النماذج مع JavaScript"></iframe></div>' : '') + '</div></div>' : '';
+    body = (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
       (fl.length ? '<h3 class="vsec">📄 ملفات الأكتيفيتيز</h3><p class="meta">الملف ينفتح هنا داخل الموقع.</p>' + listOf(fl) : '') +
       (pl.length ? '<h3 class="vsec">📑 ملفات PDF</h3><p class="meta">الملفات هذي للعرض داخل الموقع بس.</p>' + listOf(pl) : '');
   }
@@ -1197,6 +1200,7 @@ $('#main').addEventListener('click', async e => {
   if (d.vcrep) { vcomReply = vcomReply === d.vcrep ? null : d.vcrep; vidRender(); const t = document.querySelector('[data-vcbody$="|' + d.vcrep + '"]'); if (t) t.focus(); return; }
   if (d.vcsend) { vcomSend(d.vcsend); return; }
   if (d.vcdel) { vcomDel(d.vcdel); return; }
+  if ('ixopen' in d) { ixOpen = !ixOpen; render(); return; }
   if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
   if ('users' in d) { loadUsers(); loadVisits(); render(); return; }
   if ('rdel' in d) { delRating(); return; }

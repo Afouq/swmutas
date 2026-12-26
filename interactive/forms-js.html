@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>النماذج مع JavaScript</title>
+<meta name="claude:search" content="شرح تفاعلي مفصل للنماذج مع JavaScript من سلايدات الشابتر 12: قراءة قيمة الخانة بـ document.myform.t1.value، و parseInt و parseFloat، وأمثلة hi و display و calc، وخطر document.write بعد تحميل الصفحة. فيها نماذج حقيقية تكتبون فيها، وتتبع للكود سطر سطر، واختبار تسميع في الآخر. صفحة مذاكرة عربية بخلفية بيضاء وأصفر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6573,#a3adb9);--y:#ffd84a;--yi:#101418;--line:light-dark(#e3e6ea,#262d36);--panel:light-dark(#f5f6f8,#171c22);--code:light-dark(#f4f5f7,#1a2028);--ok:light-dark(#0f7a43,#5fd69a);--bad:light-dark(#b3261e,#ff8a80);--hl:light-dark(#fff3b0,#4a4014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.1;margin:0 0 12px}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 6px}
+h3{font-size:20px;margin:26px 0 8px}
+p{margin:8px 0;max-width:70ch}
+.sl{display:inline-block;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:0 10px;color:var(--mut);vertical-align:middle}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--panel)}
+.scroll a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;color:var(--mut)}
+.chain{direction:ltr;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:clamp(18px,3.4vw,26px);font-weight:700;margin:6px 0 10px}
+.chain button{font:inherit;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:44px;cursor:pointer}
+.chain button.on{background:var(--y);color:var(--yi);border-color:var(--y)}
+.chain span{color:var(--mut)}
+.slab{background:var(--y);color:var(--yi);border-radius:18px;padding:clamp(16px,3vw,26px)}
+.slab .why{min-height:3.6em;font-weight:600}
+.slab pre{background:#101418;color:#eef1f4;border-radius:12px;padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.7;overflow-x:auto}
+.slab mark{background:var(--y);color:#101418;border-radius:4px;padding:0 3px}
+.rename{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-weight:600}
+input[type=text],textarea{font:16px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.slab input{border-color:#101418;background:#fff;color:#101418;width:9em;direction:ltr}
+/* generic */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:16px 0}
+.tool{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.tool code{font-size:15px;font-weight:700}
+.big{font-size:clamp(28px,5vw,40px);font-weight:700;line-height:1.1}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.res div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.res .k{font-size:13px;color:var(--mut);font-family:"JetBrains Mono",monospace;direction:ltr}
+.res .key{background:var(--y);color:var(--yi);border-color:var(--y)}
+.res .key .k{color:#3a3f45}
+.note{border-inline-start:5px solid var(--y);background:var(--panel);padding:12px 16px;border-radius:10px;margin:14px 0}
+.warn{border-inline-start-color:var(--bad)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow b{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
+.flow i{font-style:normal;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:start;vertical-align:top}
+th{font-weight:700;color:var(--mut)}
+.tw{overflow-x:auto}
+/* code */
+.cw{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--code)}
+.cbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.cbar button{min-height:36px}
+pre.cd{margin:0;padding:10px 0;font-size:14px;line-height:1.75;overflow-x:auto;text-align:left}
+pre.cd .l{display:block;padding:0 14px 0 0;white-space:pre}
+pre.cd .l::before{content:attr(data-n);display:inline-block;width:2.4em;color:var(--mut);text-align:right;margin-right:12px;opacity:.6}
+pre.cd .l.on{background:var(--hl)}
+pre.cd .l.on::before{color:var(--ink);opacity:1;font-weight:700}
+pre.cd .nm{color:light-dark(#9a5b00,#ffd84a);font-weight:700}
+pre.cd .fn{color:light-dark(#1d4ed8,#8ab4ff);font-weight:700}
+pre.cd .bad{text-decoration:wavy underline var(--bad)}
+/* fake browser */
+.br{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:#111}
+.br .top{background:#eceef1;padding:8px 12px;font-size:13px;color:#555;direction:ltr;text-align:left;display:flex;gap:6px;align-items:center}
+.br .top i{width:10px;height:10px;border-radius:50%;background:#c9ccd1;display:inline-block}
+.br .pg{padding:14px 16px 18px;direction:ltr;text-align:left;font-family:"Times New Roman",serif;font-size:16px;min-height:170px}
+.br .pg h1{font-size:28px;margin:6px 0 12px;font-weight:700}
+.br .pg h2{font-size:22px;margin:6px 0 12px}
+.br .pg h3{font-size:18px;margin:6px 0 12px}
+.br .pg input[type=text]{font:16px "Times New Roman",serif;border:1px solid #767676;border-radius:2px;background:#fff;color:#111;min-height:36px;padding:4px 6px;width:min(100%,220px)}
+.br .pg .sub{font:15px Arial,sans-serif;background:#efefef;border:1px solid #767676;border-radius:3px;padding:6px 12px;min-height:40px;color:#111;cursor:pointer}
+.br .pg .row{margin-bottom:12px}
+.wiped{font-family:"Times New Roman",serif;font-size:16px}
+/* buttons */
+button{font:600 15px "IBM Plex Sans Arabic",sans-serif;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--y);border-color:var(--y);color:var(--yi)}
+button:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* trace */
+.tr{border:2px solid var(--ink);border-radius:14px;padding:14px;margin-top:16px}
+.tr .cnt{font-size:14px;color:var(--mut)}
+.tr pre.cur{background:var(--code);border-radius:10px;margin:8px 0;direction:ltr}
+.tr .say{font-size:17px;min-height:3.4em;margin:6px 0}
+.vars{margin-top:8px}
+.vars td:first-child{font-family:"JetBrains Mono",monospace;direction:ltr;font-weight:700}
+.vars td:nth-child(2){font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate;white-space:pre}
+.tag{font-size:13px;border-radius:99px;padding:1px 9px;background:var(--panel);border:1px solid var(--line)}
+.tag.n{background:var(--y);color:var(--yi);border-color:var(--y)}
+.toggle{display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:600;min-height:44px}
+.toggle input{width:22px;height:22px;accent-color:#e6b800}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.cmp div{border-radius:12px;padding:12px;border:1px solid var(--line);text-align:center}
+.cmp .v{font:700 26px "JetBrains Mono",monospace;direction:ltr}
+.cmp .g{background:var(--y);color:var(--yi);border-color:var(--y)}
+/* dialog */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;z-index:20}
+.ov[hidden]{display:none}
+.al{background:#fff;color:#111;border-radius:12px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);direction:ltr;text-align:left;font-family:Arial,sans-serif}
+.al .h{font-size:14px;color:#555;margin-bottom:8px}
+.al .m{font-size:17px;white-space:pre-wrap;margin-bottom:16px;word-break:break-word}
+.al button{float:right;background:#1a73e8;color:#fff;border-color:#1a73e8;border-radius:99px;padding:6px 22px}
+.al::after{content:"";display:block;clear:both}
+/* quiz */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.q{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.q p{margin:0 0 8px;font-weight:600}
+.q textarea{width:100%;min-height:52px;resize:vertical;direction:auto}
+.q .ans{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+.q .ans[hidden]{display:none}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);cursor:pointer;min-height:44px}
+.opts label.ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts label.no{border-color:var(--bad);color:var(--bad)}
+.opts input{width:20px;height:20px;accent-color:#e6b800;flex:none}
+.score{position:sticky;bottom:12px;display:inline-block;background:var(--y);color:var(--yi);font-weight:700;border-radius:99px;padding:8px 18px;margin-top:16px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.sum li{margin:6px 0}
+footer{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="أقسام الصفحة">
+<a href="#idea">الفكرة</a><a href="#fn">الدالة والحدث</a><a href="#tools">الأدوات</a><a href="#s12">hi()</a><a href="#s13">display()</a><a href="#s14">calc()</a><a href="#s15">document.write</a><a href="#quiz">اختبروا أنفسكم</a><a href="#sum">الملخص</a>
+</nav>
+
+<section class="band" id="idea">
+<div class="in hero">
+<div>
+<h1>النماذج مع JavaScript</h1>
+<p class="lead">المستخدم يكتب في خانة داخل form، والدالة تاخذ اللي كتبه وتسوي فيه شي. هذا كله شرح سلايد 11 لين 15 من الشابتر 12، وكل مثال تقدرون تجربونه بأنفسكم.</p>
+<div class="flow"><b>تكتبون في الخانة</b><i>←</i><b>تضغطون الزر</b><i>←</i><b>onclick يستدعي الدالة</b><i>←</i><b>الدالة تقرا القيمة</b><i>←</i><b>النتيجة</b></div>
+<p>اضغطوا على كل جزء من السطر عشان تشوفون من وين جاي في كود HTML.</p>
+</div>
+<div class="slab">
+<div class="chain" id="chain" role="group" aria-label="أجزاء السطر">
+<button type="button" data-k="document">document</button><span>.</span><button type="button" data-k="myform">myform</button><span>.</span><button type="button" data-k="t1" id="chainT1">t1</button><span>.</span><button type="button" data-k="value">value</button>
+</div>
+<div class="why" id="chainWhy">اختاروا جزء من السطر فوق.</div>
+<pre id="chainHtml"></pre>
+<div class="rename"><label for="chainName">غيروا name الخانة وشوفوا السطر يتغير معه:</label><input type="text" id="chainName" value="t1" autocomplete="off" spellcheck="false"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="fn" style="background:var(--panel)">
+<div class="in">
+<h2>قبل الأمثلة: الدالة والحدث</h2>
+<p>كل أمثلة النماذج مبنية على شيئين من أول الشابتر، فخلينا نثبتهم بسرعة.</p>
+<div class="grid2">
+<div>
+<h3>الدالة function <span class="sl">سلايد 3 و4</span></h3>
+<p>Function = مجموعة كود تسوي <b>مهمة معينة</b>، وتتنفذ بس لما شي <b>يستدعيها (invoke / call)</b>. فايدتها إنكم تعيدون استخدام الكود، وتشغلينه مرات واجد بقيم مختلفة عشان نتائج مختلفة.</p>
+<ul>
+<li>تبدأ بكلمة <code>function</code>، بعدها الاسم، بعدها <code>()</code>.</li>
+<li>الاسم يمشي على قواعد المتغيرات: حروف وأرقام و <code>_</code> و <code>$</code>.</li>
+<li>الكود اللي يتنفذ داخل <code>{ }</code>.</li>
+</ul>
+<p>متى تشتغل الدالة؟ <span class="sl">سلايد 7</span> لما يصير حدث (مثل ضغطة زر)، أو لما تنستدعى من كود JavaScript، أو تلقائيا (self invoked). في أمثلة النماذج كلها نستخدم الأول: <b>ضغطة الزر</b>.</p>
+</div>
+<div>
+<h3>الأحداث events <span class="sl">سلايد 8 و9</span></h3>
+<p>الحدث شي يسويه المتصفح أو المستخدم، مثل: الصفحة خلصت تحميل، خانة تغيرت، زر انضغط.</p>
+<div class="tw"><table>
+<thead><tr><th>Event handler</th><th>متى</th></tr></thead>
+<tbody>
+<tr><td><code>onclick</code></td><td><b>ضغطة على العنصر (هذا اللي في أمثلة النماذج)</b></td></tr>
+<tr><td><code>onload</code></td><td>المتصفح خلص تحميل الصفحة</td></tr>
+<tr><td><code>onmouseover</code></td><td>مؤشر الماوس جاء فوق العنصر</td></tr>
+<tr><td><code>onmouseout</code></td><td>الماوس طلع بعيد عن العنصر</td></tr>
+<tr><td><code>onsubmit</code></td><td>المستخدم أرسل النموذج</td></tr>
+</tbody></table></div>
+<div class="note">في <code>onclick="hi( );"</code> الحدث هو <b>onclick</b>، والقيمة اللي بين علامات التنصيص هي <b>اسم الدالة</b> اللي تشتغل لما ينضغط الزر.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tools">
+<div class="in">
+<h2>الأدوات الثلاث <span class="sl">سلايد 11</span></h2>
+<p>سلايد 11 يعطيكم ثلاث أدوات بس، وكل الأمثلة بعده تستخدمها.</p>
+<div class="tools">
+<div class="tool"><code>document.myform.t1.value</code><p>ياخذ <b>القيمة المكتوبة</b> في العنصر <b>t1</b> داخل النموذج اللي اسمه <b>myform</b>.</p></div>
+<div class="tool"><code>parseInt(x)</code><p>يحول النص إلى <b>عدد صحيح</b> (whole number)، يعني بدون فاصلة.</p></div>
+<div class="tool"><code>parseFloat(x)</code><p>يحول النص إلى <b>عدد عشري</b> (floating-point)، يعني فيه فاصلة.</p></div>
+</div>
+<div class="grid2">
+<div>
+<h3>ليش نحتاج parseInt و parseFloat؟</h3>
+<p>اللي تكتبونه في خانة النموذج يوصل للجافاسكربت <b>نص (string)</b>، حتى لو كتبتوا رقم. والنصوص لما نسوي بينها <code>+</code> تنلصق ببعض، ما تنجمع. عشان كذا نحولها لأرقام قبل الجمع، وهذا بالضبط مثال سلايد 14.</p>
+</div>
+<div class="tool" style="background:var(--bg)">
+<label for="pi"><b>جربوا:</b> اكتبوا رقم في الخانة (جربوا رقم فيه فاصلة)</label><br>
+<input type="text" id="pi" value="7.9" inputmode="decimal" autocomplete="off" style="direction:ltr;width:10em;margin-top:6px">
+<div class="res" id="piRes"></div>
+<p id="piSay" style="font-size:15px;color:var(--mut)"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="s12" style="background:var(--panel)">
+<div class="in">
+<h2>المثال الأول: Say Hello <span class="sl">سلايد 12</span></h2>
+<p>تكتبون اسمكم، تضغطون الزر، ويطلع لكم alert يقول Hello مع اسمكم.</p>
+<div class="grid2">
+<div id="c12"></div>
+<div>
+<h3>جربوا بأنفسكم</h3>
+<div class="br"><div class="top"><i></i><i></i><i></i><span>slide12.html</span></div>
+<form class="pg" id="f12" name="myform" autocomplete="off">
+<h1> Enter Your name</h1>
+<div class="row"><input type="text" id="hi-t1" name="t1" value="Noor"></div>
+<input type="submit" class="sub" value="Say Hello">
+</form></div>
+<div class="note">ركزوا: <code>name="myform"</code> في سطر 11 و <code>name="t1"</code> في سطر 13 هم نفس الأسماء اللي في سطر 6. لو تغير اسم في HTML ولا تغير في الجافاسكربت، الكود ما يلقى الخانة.</div>
+</div>
+</div>
+<div class="tr" id="t12"></div>
+</div>
+</section>
+
+<section class="band" id="s13">
+<div class="in">
+<h2>المثال الثاني: لصق النصوص <span class="sl">سلايد 13</span></h2>
+<p>خانتين: الاسم الأول والاسم الأخير. الدالة تلصقهم مع مسافة بينهم، وهذا اسمه <b>String concatenation</b>.</p>
+<div class="grid2">
+<div id="c13"></div>
+<div>
+<h3>جربوا بأنفسكم</h3>
+<div class="br"><div class="top"><i></i><i></i><i></i><span>slide13.html</span></div>
+<form class="pg" id="f13" name="myform" autocomplete="off">
+<h3> Student Details </h3>
+<div class="row">First Name:<input type="text" id="d-t1" name="t1" value="Noor"></div>
+<div class="row">Last Name:<input type="text" id="d-t2" name="t2" value="Said"></div>
+<input type="submit" class="sub" value="Display Name">
+</form></div>
+<div class="note">هني ما نستخدم <code>parseInt</code>، لأننا نبي اللصق نفسه. و <code>" "</code> في سطر 9 هي المسافة اللي بين الاسمين. بدونها يطلع الاسمين لاصقين: <span class="mono" id="d-nospace">NoorSaid</span>.</div>
+<div class="note warn">في السلايد سطر 19 مكتوب بعلامات تنصيص مايلة “ بدل " في <code>value</code> و <code>onclick</code>. في الكود الحقيقي اكتبواها عادية ".</div>
+</div>
+</div>
+<div class="tr" id="t13"></div>
+</div>
+</section>
+
+<section class="band" id="s14" style="background:var(--panel)">
+<div class="in">
+<h2>المثال الثالث: جمع الأسعار <span class="sl">سلايد 14</span></h2>
+<p>نموذج Shopping Bill فيه سعرين. نحولهم بـ <code>parseInt</code> عشان ينجمعون، مب ينلصقون.</p>
+<div class="grid2">
+<div id="c14"></div>
+<div>
+<h3>جربوا بأنفسكم</h3>
+<div class="br"><div class="top"><i></i><i></i><i></i><span>slide14.html</span></div>
+<form class="pg" id="f14" name="myform" autocomplete="off">
+<h2> Shopping Bill </h2>
+<div class="row">Item 1 Price :<input type="text" id="c-t1" name="t1" value="20" inputmode="numeric"></div>
+<div class="row">Item 1 Price :<input type="text" id="c-t2" name="t2" value="30" inputmode="numeric"></div>
+<input type="submit" class="sub" value="Calculate Total">
+</form></div>
+<label class="toggle" for="c-raw"><input type="checkbox" id="c-raw"> شيلوا parseInt من سطر 9 وشوفوا ايش يصير</label>
+<div class="cmp"><div class="g"><div>مع parseInt</div><div class="v" id="c-with">50</div></div><div><div>بدون parseInt</div><div class="v" id="c-without">2030</div></div></div>
+<div class="note warn">خطأ في السلايد: الخانتين مكتوب جنبهم <b>Item 1 Price</b> مرتين. الثانية المفروض <b>Item 2 Price</b>.</div>
+</div>
+</div>
+<div class="tr" id="t14"></div>
+</div>
+</section>
+
+<section class="band" id="s15">
+<div class="in">
+<h2>انتبهوا: document.write بعد تحميل الصفحة <span class="sl">سلايد 15</span></h2>
+<p>نفس كود سلايد 14 بالضبط، بس سطر 10 صار <code>document.write</code> بدل <code>alert</code>. السلايد يقول: لو استخدمنا <code>document.write()</code> بعد ما الصفحة <b>خلصت تحميل</b>، <b>يمسح كل HTML الموجود</b>.</p>
+<div class="grid2">
+<div id="c15"></div>
+<div>
+<h3>جربوا واضغطوا الزر</h3>
+<div class="br"><div class="top"><i></i><i></i><i></i><span>slide15.html</span></div>
+<div class="pg" id="w-page">
+<form id="f15" name="myform" autocomplete="off">
+<h2> Shopping Bill </h2>
+<div class="row">Item 1 Price :<input type="text" id="w-t1" name="t1" value="20" inputmode="numeric"></div>
+<div class="row">Item 1 Price :<input type="text" id="w-t2" name="t2" value="30" inputmode="numeric"></div>
+<input type="submit" class="sub" value="Calculate Total">
+</form>
+<div class="wiped" id="w-out" hidden></div>
+</div></div>
+<div class="btns"><button type="button" id="w-back" disabled>رجعوا الصفحة مثل ما كانت</button></div>
+<div class="note">ليش؟ الزر ينضغط <b>بعد</b> ما الصفحة تحملت، فالدالة calc() تشتغل بعد التحميل. ساعتها document.write يمسح العنوان والخانات والزر، وما يبقى إلا النص اللي كتبه.</div>
+</div>
+</div>
+<div class="tw" style="margin-top:18px"><table>
+<thead><tr><th></th><th>سلايد 14 (alert)</th><th>سلايد 15 (document.write)</th></tr></thead>
+<tbody>
+<tr><td><b>النتيجة تطلع</b></td><td>في نافذة alert</td><td>مكتوبة في الصفحة نفسها</td></tr>
+<tr><td><b>النموذج</b></td><td>يبقى مثل ما هو</td><td>ينمسح كله</td></tr>
+<tr><td><b>اللي يبقى في الصفحة</b></td><td>كل شي</td><td><span class="mono">Total Price = 50</span> بس</td></tr>
+</tbody></table></div>
+<div class="tr" id="t15"></div>
+</div>
+</section>
+
+<section class="band" id="quiz" style="background:var(--panel)">
+<div class="in">
+<h2>اختبروا أنفسكم</h2>
+<p>جاوبوا من راسكم أول، بعدين اضغطوا «شوفوا الجواب». التسميع يثبت المعلومة أكثر من القراية.</p>
+<h3>اكتبوا جوابكم</h3>
+<div class="qs" id="wq"></div>
+<h3>اختاروا الجواب الصح</h3>
+<div class="qs" id="mq"></div>
+<div class="score" id="score">النتيجة: 0 من 0</div>
+<div class="btns"><button type="button" id="qReset">ابدأوا الاختبار من جديد</button></div>
+</div>
+</section>
+
+<section class="band" id="sum">
+<div class="in">
+<h2>الملخص في دقيقة</h2>
+<ul class="sum">
+<li><code>document.myform.t1.value</code> = القيمة المكتوبة في الخانة t1 داخل النموذج myform. الأسماء لازم تطابق <code>name</code> في HTML.</li>
+<li>اللي ينكتب في الخانة يوصل <b>نص</b>. <code>parseInt</code> يحوله لعدد صحيح، و <code>parseFloat</code> لعدد عشري.</li>
+<li>سلايد 12 <code>hi()</code>: ياخذ الاسم ويطلع <span class="mono">Hello</span> مع الاسم في alert.</li>
+<li>سلايد 13 <code>display()</code>: يلصق t1 و t2 بمسافة بينهم (String concatenation)، بدون parseInt.</li>
+<li>سلايد 14 <code>calc()</code>: <code>parseInt(x)+parseInt(y)</code>. بدون parseInt، 20 و 30 تصير <span class="mono">2030</span>.</li>
+<li>سلايد 15: <code>document.write</code> بعد تحميل الصفحة يمسح كل HTML الموجود.</li>
+<li>الزر يستدعي الدالة عن طريق الحدث <code>onclick="اسم الدالة( );"</code>.</li>
+</ul>
+<footer><p>كل الشرح من سلايدات Chapter 12_updated (سلايد 3 لين 15). نافذة الـ alert في هذي الصفحة شكلها مثل alert المتصفح، لأن الصفحة ما تقدر تفتح alert حقيقي.</p></footer>
+</div>
+</section>
+
+<div class="ov" id="dlg" hidden><div class="al" role="alertdialog" aria-modal="true" aria-labelledby="dlgMsg"><div class="h">This page says</div><div class="m" id="dlgMsg"></div><button type="button" id="dlgOk">OK</button></div></div>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* fake alert */
+let lastFocus=null;
+const fakeAlert=m=>{lastFocus=document.activeElement;$('dlgMsg').textContent=m;$('dlg').hidden=false;$('dlgOk').focus();};
+const closeA=()=>{$('dlg').hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus();};
+$('dlgOk').onclick=closeA;
+document.addEventListener('keydown',e=>{if(!$('dlg').hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();closeA();}});
+
+/* hero chain */
+const why={
+document:'<b>document</b> = الصفحة نفسها. كلمة ثابتة في JavaScript، ما نكتبها في HTML.',
+myform:'<b>myform</b> = اسم النموذج، جاي من <code>&lt;form name="myform"&gt;</code>.',
+t1:'<b>t1</b> = اسم الخانة، جاي من <code>&lt;input type="text" name="t1"&gt;</code>.',
+value:'<b>value</b> = الكلام اللي انكتب داخل الخانة. بدونها نوصل للخانة نفسها، مب للي مكتوب فيها.'};
+let ck='';
+const drawChain=()=>{
+ const n=$('chainName').value.trim()||'t1';
+ const nm=esc(n);
+ $('chainT1').textContent=n;
+ const m=k=>ck===k?'<mark>':'',e=k=>ck===k?'</mark>':'';
+ $('chainHtml').innerHTML=
+ `${m('myform')}&lt;form name="myform"&gt;${e('myform')}\n  &lt;input type="text" ${m('t1')}name="${nm}"${e('t1')}&gt;\n&lt;/form&gt;\n\nvar x = ${m('document')}document${e('document')}.${m('myform')}myform${e('myform')}.${m('t1')}${nm}${e('t1')}.${m('value')}value${e('value')};`;
+ document.querySelectorAll('#chain button').forEach(b=>b.classList.toggle('on',b.dataset.k===ck));
+ if(ck)$('chainWhy').innerHTML=ck==='t1'?why.t1.replace(/t1/g,nm):why[ck];
+};
+document.querySelectorAll('#chain button').forEach(b=>b.onclick=()=>{ck=b.dataset.k;drawChain();});
+$('chainName').addEventListener('input',()=>{ck='t1';drawChain();});
+drawChain();
+
+/* parse playground */
+const drawParse=()=>{
+ const s=$('pi').value.trim();
+ const a=parseInt(s),b=parseFloat(s);
+ if(s===''||isNaN(b)||!/^-?\d*\.?\d+$/.test(s)){$('piRes').innerHTML='';$('piSay').textContent='اكتبوا رقم، مثل 7.9 أو 12';return;}
+ $('piRes').innerHTML=`<div><div class="k">"${esc(s)}"</div><div class="big mono">${esc(s)}</div><div style="font-size:13px">نص</div></div><div class="key"><div class="k">parseInt</div><div class="big mono">${a}</div><div style="font-size:13px">عدد صحيح</div></div><div><div class="k">parseFloat</div><div class="big mono">${b}</div><div style="font-size:13px">عدد عشري</div></div>`;
+ $('piSay').textContent=String(a)===String(b)?'الرقم ما فيه كسر، فالاثنين نفس النتيجة.':`parseInt ياخذ العدد الصحيح بس (${a})، و parseFloat يخلي الكسر (${b}).`;
+};
+$('pi').addEventListener('input',drawParse);drawParse();
+
+/* code listings */
+const L12=['<html>','<head>','<script>','function hi( )','{','     var x=document.myform.t1.value;','     alert(" Hello "+ x );',' }','<\/script> </head>','<body>','<form name="myform">','<h1> Enter Your name</h1>','<input type="text" name="t1"><br><br>','<input type="submit" value="Say Hello" onclick="hi( );">','</form> </body> </html>'];
+const L13=['<html>','<head>','<script>','function display( )','{',' var x,y,result;',' x=document.myform.t1.value;',' y=document.myform.t2.value;',' result = x + " " + y;',' alert("Full Name: " + result);','}','<\/script>','</head>','<body>','<form name="myform">','<h3> Student Details </h3>','First Name:<input type="text" name="t1"><br><br>','Last Name:<input type="text" name="t2"><br><br>','<input type="submit" value=“Display Name" onclick=“display( );">','</form>','</body>','</html>'];
+const L14=['<html>','<head>','<script>','function calc( )','{',' var x,y,tot;',' x=document.myform.t1.value;',' y=document.myform.t2.value;',' tot= parseInt(x)+ parseInt(y);',' alert("Total Price = "+tot);',' }','<\/script>','</head>','<body>','<form name="myform">','<h2> Shopping Bill </h2>','Item 1 Price :<input type="text" name="t1"><br><br>','Item 1 Price :<input type="text" name="t2"><br><br>','<input type="submit" value="Calculate Total" onclick="calc( );">','</form></body></html>'];
+const L15=L14.slice();L15[9]=' document.write("Total Price = "+tot);';
+const fns=['hi','display','calc'];
+const paint=l=>{let h=esc(l);
+ h=h.replace(/\b(myform|t1|t2)\b/g,'<span class="nm">$1</span>');
+ h=h.replace(/\b(parseInt|document\.write|alert)\b/g,'<span class="fn">$1</span>');
+ return h;};
+const codes={};
+const mkCode=(id,lines,title,badLines)=>{
+ const w=$(id);
+ w.innerHTML=`<div class="cw"><div class="cbar"><span>${esc(title)}</span><button type="button">نسخ الكود</button></div><pre class="cd"></pre></div>`;
+ const pre=w.querySelector('pre'),btn=w.querySelector('button');
+ const draw=ls=>{pre.innerHTML=ls.map((l,i)=>`<span class="l${(badLines||[]).includes(i+1)?' bad':''}" data-n="${i+1}">${paint(l)}</span>`).join('');};
+ codes[id]={lines,draw,pre};draw(lines);
+ btn.onclick=()=>{const t=codes[id].cur||codes[id].lines;navigator.clipboard.writeText(t.join('\n')).then(()=>{btn.textContent='انتسخ';setTimeout(()=>btn.textContent='نسخ الكود',1500)}).catch(()=>{btn.textContent='انسخوه يدويا'});};
+};
+mkCode('c12',L12,'كود سلايد 12');
+mkCode('c13',L13,'كود سلايد 13',[19]);
+mkCode('c14',L14,'كود سلايد 14',[17,18]);
+mkCode('c15',L15,'كود سلايد 15',[17,18]);
+const hl=(id,ns)=>{codes[id].pre.querySelectorAll('.l').forEach(s=>s.classList.toggle('on',ns.includes(+s.dataset.n)));
+ const f=codes[id].pre.querySelector('.l.on');if(f){const p=codes[id].pre;const top=f.offsetTop-p.clientHeight/3;if(p.scrollHeight>p.clientHeight)p.scrollTop=top;}};
+
+/* tracer */
+const q=s=>`"${s}"`;
+const tracer=(tid,cid,build)=>{
+ const t=$(tid);
+ t.innerHTML=`<h3 style="margin-top:0">تتبعوا الكود سطر سطر</h3><p style="font-size:15px;color:var(--mut);margin:0">يستخدم القيم اللي كتبتوها في النموذج فوق. السطر اللي يشتغل يتلون في الكود.</p><div class="cnt"></div><pre class="cd cur" hidden></pre><div class="say"></div><div class="tw vars"><table><thead><tr><th>المتغير</th><th>القيمة</th><th>نوعها</th></tr></thead><tbody></tbody></table></div><div class="btns"><button type="button" class="pri" data-a="s">ابدأوا من أول</button><button type="button" data-a="p" disabled>السابق</button><button type="button" data-a="n" disabled>التالي</button></div>`;
+ let st=[],i=-1;
+ const cur=t.querySelector('.cur'),cnt=t.querySelector('.cnt'),say=t.querySelector('.say'),tb=t.querySelector('tbody'),bp=t.querySelector('[data-a=p]'),bn=t.querySelector('[data-a=n]');
+ const show=()=>{const s=st[i];cnt.textContent=`الخطوة ${i+1} من ${st.length}`;say.innerHTML=s.t;hl(cid,s.l);const ls=codes[cid].cur||codes[cid].lines;cur.innerHTML=s.l.map(n=>`<span class="l on" data-n="${n}">${paint(ls[n-1])}</span>`).join('');cur.hidden=false;
+  tb.innerHTML=(s.v||[]).map(([k,v,ty])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td><td><span class="tag${ty==='رقم'?' n':''}">${ty}</span></td></tr>`).join('')||'<tr><td colspan="3" style="color:var(--mut)">ما فيه متغيرات للحين</td></tr>';
+  bp.disabled=i<=0;bn.disabled=i>=st.length-1;};
+ t.querySelector('[data-a=s]').onclick=()=>{st=build();i=0;show();};
+ bp.onclick=()=>{if(i>0){i--;show();}};
+ bn.onclick=()=>{if(i<st.length-1){i++;show();}};
+ cnt.textContent='اضغطوا «ابدأوا من أول».';
+ return {reset:()=>{st=[];i=-1;say.innerHTML='';tb.innerHTML='';cur.hidden=true;bp.disabled=bn.disabled=true;cnt.textContent='اضغطوا «ابدأوا من أول».';hl(cid,[]);}};
+};
+const isNum=s=>/^-?\d+(\.\d+)?$/.test(String(s).trim());
+
+/* slide 12 */
+$('f12').addEventListener('submit',e=>{e.preventDefault();const x=$('hi-t1').value;fakeAlert(" Hello "+ x );});
+tracer('t12','c12',()=>{const x=$('hi-t1').value,X=esc(x);return[
+{l:[4,5,6,7,8],t:'المتصفح يقرا تعريف الدالة <code>hi</code> (سطر 4 لين 8)، بس <b>ما ينفذها الحين</b>. الدالة تتنفذ بس لما تنستدعى.'},
+{l:[11],t:'سطر 11: النموذج اسمه <b>myform</b>. هذا الاسم بنستخدمه في الجافاسكربت.'},
+{l:[13],t:`سطر 13: خانة نص اسمها <b>t1</b>. كتبتوا فيها: <span class="mono">${X}</span>`},
+{l:[14],t:'سطر 14: تضغطون زر <b>Say Hello</b>. الحدث <code>onclick</code> يستدعي الدالة <code>hi( )</code>، فننتقل لداخلها.'},
+{l:[6],t:`سطر 6: <code>document.myform.t1.value</code> يروح للنموذج myform، للخانة t1، وياخذ اللي فيها. فـ x صار <span class="mono">${esc(q(x))}</span>.`,v:[['x',q(x),'نص']]},
+{l:[7],t:`سطر 7: <code>" Hello " + x</code> يلصق الكلمة مع الاسم، ويطلع alert فيه: <b class="mono">${esc(" Hello "+x)}</b>`,v:[['x',q(x),'نص']]}];});
+
+/* slide 13 */
+const nospace=()=>{$('d-nospace').textContent=$('d-t1').value+$('d-t2').value;};
+['d-t1','d-t2'].forEach(i=>$(i).addEventListener('input',nospace));nospace();
+$('f13').addEventListener('submit',e=>{e.preventDefault();const x=$('d-t1').value,y=$('d-t2').value;fakeAlert("Full Name: " + (x+" "+y));});
+tracer('t13','c13',()=>{const x=$('d-t1').value,y=$('d-t2').value,r=x+" "+y;return[
+{l:[4,5,11],t:'تعريف الدالة <code>display</code> (سطر 4 لين 11). ما تتنفذ إلا لما تنستدعى.'},
+{l:[15],t:'سطر 15: النموذج اسمه <b>myform</b>.'},
+{l:[17,18],t:`سطر 17 و18: خانتين، <b>t1</b> للاسم الأول و <b>t2</b> للاسم الأخير. كتبتوا <span class="mono">${esc(x)}</span> و <span class="mono">${esc(y)}</span>.`},
+{l:[19],t:'سطر 19: تضغطون <b>Display Name</b>، و <code>onclick</code> يستدعي <code>display( )</code>.'},
+{l:[6],t:'سطر 6: نعرف ثلاث متغيرات: x و y و result. للحين ما فيهم قيم.',v:[['x','',''],['y','',''],['result','','']].map(a=>[a[0],'(فاضي)','—'])},
+{l:[7],t:`سطر 7: x ياخذ قيمة t1.`,v:[['x',q(x),'نص'],['y','(فاضي)','—'],['result','(فاضي)','—']]},
+{l:[8],t:`سطر 8: y ياخذ قيمة t2.`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['result','(فاضي)','—']]},
+{l:[9],t:`سطر 9: <code>x + " " + y</code> = <span class="mono">${esc(q(x))} + " " + ${esc(q(y))}</span>. لأنهم نصوص، الـ + يلصقهم، والـ <code>" "</code> تحط مسافة بينهم.`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['result',q(r),'نص']]},
+{l:[10],t:`سطر 10: يطلع alert فيه: <b class="mono">${esc("Full Name: "+r)}</b>`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['result',q(r),'نص']]}];});
+
+/* slide 14 */
+const raw=()=>$('c-raw').checked;
+const drawCalc=()=>{
+ const x=$('c-t1').value,y=$('c-t2').value;
+ $('c-with').textContent=isNum(x)&&isNum(y)?String(parseInt(x)+parseInt(y)):'—';
+ $('c-without').textContent=x+y;
+ const ls=L14.slice();if(raw())ls[8]=' tot= x + y;';codes.c14.cur=ls;codes.c14.draw(ls);
+};
+['c-t1','c-t2'].forEach(i=>$(i).addEventListener('input',drawCalc));
+const calcSteps=(ids,cid,isWrite)=>()=>{const x=$(ids[0]).value,y=$(ids[1]).value,useRaw=!isWrite&&raw();
+ const tot=useRaw?x+y:parseInt(x)+parseInt(y);
+ const s=[
+ {l:[4,5,11],t:'تعريف الدالة <code>calc</code> (سطر 4 لين 11). ما تتنفذ إلا لما تنستدعى.'},
+ {l:[15],t:'سطر 15: النموذج اسمه <b>myform</b>.'},
+ {l:[17,18],t:`سطر 17 و18: خانة <b>t1</b> فيها <span class="mono">${esc(x)}</span> وخانة <b>t2</b> فيها <span class="mono">${esc(y)}</span>. (الثانية مكتوب جنبها Item 1 بالغلط.)`},
+ {l:[19],t:'سطر 19: تضغطون <b>Calculate Total</b>، و <code>onclick</code> يستدعي <code>calc( )</code>.'},
+ {l:[6],t:'سطر 6: نعرف x و y و tot.',v:[['x','(فاضي)','—'],['y','(فاضي)','—'],['tot','(فاضي)','—']]},
+ {l:[7],t:`سطر 7: x ياخذ قيمة t1. انتبهوا: حتى لو كتبتوا رقم، يوصل <b>نص</b>.`,v:[['x',q(x),'نص'],['y','(فاضي)','—'],['tot','(فاضي)','—']]},
+ {l:[8],t:`سطر 8: y ياخذ قيمة t2، وهو بعد نص.`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['tot','(فاضي)','—']]},
+ useRaw?
+ {l:[9],t:`سطر 9 (بدون parseInt): <span class="mono">${esc(q(x))} + ${esc(q(y))}</span>. لأنهم نصوص، الـ + <b>يلصقهم</b>، فـ tot = <b class="mono">${esc(q(tot))}</b>. وهذا ليس المجموع.`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['tot',q(tot),'نص']]}
+ :{l:[9],t:`سطر 9: <code>parseInt</code> يحول كل نص لعدد صحيح: <span class="mono">${esc(String(parseInt(x)))} + ${esc(String(parseInt(y)))}</span>، فـ tot = <b class="mono">${esc(String(tot))}</b>.`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['tot',String(tot),'رقم']]},
+ isWrite?
+ {l:[10],t:`سطر 10: <code>document.write</code> يشتغل <b>بعد</b> ما الصفحة خلصت تحميل، فيمسح كل HTML الموجود، وما يبقى في الصفحة إلا: <b class="mono">${esc("Total Price = "+tot)}</b>`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['tot',String(tot),'رقم']]}
+ :{l:[10],t:`سطر 10: يطلع alert فيه: <b class="mono">${esc("Total Price = "+tot)}</b>`,v:[['x',q(x),'نص'],['y',q(y),'نص'],['tot',useRaw?q(tot):String(tot),useRaw?'نص':'رقم']]}];
+ return s;};
+const tr14=tracer('t14','c14',calcSteps(['c-t1','c-t2'],'c14',false));
+$('c-raw').addEventListener('change',()=>{drawCalc();tr14.reset();});
+drawCalc();
+$('f14').addEventListener('submit',e=>{e.preventDefault();const x=$('c-t1').value,y=$('c-t2').value;
+ if(raw()){fakeAlert("Total Price = "+(x+y));return;}
+ if(!isNum(x)||!isNum(y)){fakeAlert('اكتبوا رقم في الخانتين');return;}
+ fakeAlert("Total Price = "+(parseInt(x)+parseInt(y)));});
+
+/* slide 15 */
+$('f15').addEventListener('submit',e=>{e.preventDefault();const x=$('w-t1').value,y=$('w-t2').value;
+ if(!isNum(x)||!isNum(y)){fakeAlert('اكتبوا رقم في الخانتين');return;}
+ $('w-out').textContent="Total Price = "+(parseInt(x)+parseInt(y));
+ $('f15').hidden=true;$('w-out').hidden=false;$('w-back').disabled=false;});
+$('w-back').onclick=()=>{$('f15').hidden=false;$('w-out').hidden=true;$('w-back').disabled=true;};
+tracer('t15','c15',calcSteps(['w-t1','w-t2'],'c15',true));
+
+/* quiz */
+const norm=s=>s.toLowerCase().replace(/[\s"“”'()؛;]/g,'');
+const WQ=[
+['في سلايد 12 كتبتوا <b>Omar</b> وضغطتوا Say Hello. ايش يطلع في الـ alert؟','Hello Omar',['hellomar']],
+['في سلايد 13: t1 = <b>Ali</b> و t2 = <b>Salim</b>. ايش يطلع؟','Full Name: Ali Salim',['fullname:alisalim','alisalim']],
+['في سلايد 14 كتبتوا <b>15</b> و <b>25</b>. ايش يطلع؟','Total Price = 40',['totalprice=40','40']],
+['نفس سلايد 14 بس شلنا parseInt: 15 و 25. ايش يطلع؟','Total Price = 1525 (النصوص انلصقت)',['totalprice=1525','1525']],
+['اكتبوا السطر اللي ياخذ قيمة الخانة <b>t2</b> من النموذج <b>myform</b>.','document.myform.t2.value',['document.myform.t2.value']],
+['كم <code>parseInt("9.75")</code>؟ وكم <code>parseFloat("9.75")</code>؟','parseInt يعطي 9، و parseFloat يعطي 9.75',['9و9.75','99.75','9,9.75','9-9.75']],
+['في سلايد 14 لو كتبتوا <b>2.5</b> و <b>1.5</b>، ايش يطلع؟ وايش لازم نستخدم عشان يطلع 4؟','Total Price = 3، لأن parseInt ياخذ العدد الصحيح بس (2 + 1). مع parseFloat يطلع 4.',['3']],
+['في سلايد 15 كتبتوا 15 و 25 وضغطتوا الزر. ايش يبقى في الصفحة؟','Total Price = 40 بس. النموذج كله ينمسح لأن document.write اشتغل بعد تحميل الصفحة.',['totalprice=40']],
+['ايش الحدث اللي يستدعي الدالة في أمثلة سلايد 12 لين 15؟ وين ينكتب؟','onclick، وينكتب في زر الـ submit، مثل onclick="hi( );"',['onclick']]];
+const MQ=[
+['في <code>document.myform.t1.value</code>، كلمة <b>myform</b> هي:',['اسم الدالة','name حق النموذج','قيمة الخانة','اسم الصفحة'],1],
+['لو غيرنا <code>name="t1"</code> إلى <code>name="price"</code>، السطر يصير:',['document.myform.t1.value','document.price.t1.value','document.myform.price.value','document.myform.value.price'],2],
+['ليش سلايد 13 ما يستخدم parseInt؟',['لأنه ينسى','لأننا نبي نلصق الاسمين (String concatenation)','لأن parseInt للأسماء بس','لأن alert ما يقبل أرقام'],1],
+['فايدة <code>" "</code> في <code>x + " " + y</code>:',['تجمع الرقمين','مسافة بين الاسم الأول والأخير','تمسح الصفحة','تحول النص لرقم'],1],
+['اللي ينكتب في خانة النموذج يوصل للجافاسكربت:',['رقم دايما','نص (string)','عدد عشري','ما يوصل'],1],
+['parseFloat يحول النص إلى:',['عدد صحيح','عدد عشري (فيه فاصلة)','نص','حدث'],1],
+['document.write داخل دالة يستدعيها زر بعد تحميل الصفحة:',['يضيف تحت النموذج','يمسح كل HTML الموجود','يطلع alert','ما يسوي شي'],1],
+['متى تشتغل الدالة <code>hi( )</code> في سلايد 12؟',['أول ما الصفحة تفتح','لما ينضغط زر Say Hello (onclick)','لما نكتب في الخانة','ما تشتغل أبدا'],1],
+['ناتج <code>parseInt("20") + parseInt("30")</code>:',['2030','50','"50"','20'],1],
+['الخطأ اللي في سلايد 14 و15:',['parseInt مكتوب غلط','Item 1 Price مكتوبة مرتين، والثانية المفروض Item 2 Price','ما فيه form','الزر بدون onclick'],1]];
+const drawQuiz=()=>{
+ $('wq').innerHTML=WQ.map((w,i)=>`<div class="q"><p>${i+1}. ${w[0]}</p><textarea id="wq${i}" aria-label="جوابكم للسؤال ${i+1}"></textarea><div class="btns"><button type="button" data-w="${i}">شوفوا الجواب</button></div><div class="ans" id="wa${i}" hidden></div></div>`).join('');
+ $('mq').innerHTML=MQ.map((m,i)=>`<div class="q"><p>${i+1}. ${m[0]}</p><div class="opts">${m[1].map((o,j)=>`<label for="mq${i}_${j}"><input type="radio" name="mq${i}" id="mq${i}_${j}" value="${j}"><span>${esc(o)}</span></label>`).join('')}</div><div class="ans" id="ma${i}" hidden></div></div>`).join('');
+ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w,w=WQ[i],me=norm($('wq'+i).value),a=$('wa'+i);
+  const good=me&&w[2].some(k=>me.includes(norm(k)));
+  a.innerHTML=(me?(good?'<b class="ok">صح، أحسنتم.</b> ':'<b class="bad">قارنوا جوابكم:</b> '):'')+'الجواب: <b>'+esc(w[1])+'</b>';a.hidden=false;});
+ document.querySelectorAll('#mq input').forEach(r=>r.addEventListener('change',()=>{const i=+r.name.slice(2),m=MQ[i];
+  document.querySelectorAll(`input[name=mq${i}]`).forEach(x=>{const lb=x.parentElement;lb.classList.remove('ok','no');if(+x.value===m[2])lb.classList.add('ok');if(x.checked&&+x.value!==m[2])lb.classList.add('no');});
+  const a=$('ma'+i);a.hidden=false;a.innerHTML=+r.value===m[2]?'<b class="ok">صح.</b>':'<b class="bad">ليس هذا.</b> الصح: '+esc(m[1][m[2]]);score();}));
+ score();};
+const score=()=>{let done=0,ok=0;MQ.forEach((m,i)=>{const c=document.querySelector(`input[name=mq${i}]:checked`);if(c){done++;if(+c.value===m[2])ok++;}});$('score').textContent=`النتيجة: ${ok} من ${done} (من ${MQ.length} سؤال)`;};
+$('qReset').onclick=drawQuiz;
+drawQuiz();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
