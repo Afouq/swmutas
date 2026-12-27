@@ -310,3 +310,4 @@ nav a[hidden]{display:none}
 .iglink{display:inline-flex;align-items:center;gap:8px;margin:2px 0 4px;padding:6px 14px;min-height:40px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-weight:600;font-size:16px}.iglink:hover{background:rgba(255,255,255,.24)}
 .counts{gap:10px;width:100%;max-width:360px;justify-self:end}.count{padding:12px 16px;border-radius:14px}.count .n,.count.vac .n{font-size:clamp(34px,5vw,48px);margin:2px 0}.count .t{font-size:16px}.count small,.count .d{font-size:13px}.count.vac .vacmsg{font-size:16px;margin-top:4px}@media(max-width:760px){.counts{max-width:none;justify-self:stretch}}
 .vnopop{position:absolute;top:0;inset-inline-end:0;inset-inline-start:auto;right:0;width:80px;height:64px;background:transparent;z-index:2}
+.vcall{margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.vcall .vcomtg{margin-top:0}

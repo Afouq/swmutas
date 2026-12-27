@@ -735,7 +735,7 @@ function vcAdminHTML() {
   let h = '<section class="vcnote' + (l.length ? ' on' : '') + '"><h3>🔔 استفسارات ونقاشات المشتركين' + (l.length ? ' <span class="tag">' + l.length + ' جديد</span>' : '') + '</h3>';
   if (!l.length) return h + '<p class="meta">ما في استفسارات جديدة.</p></section>';
   const vt = id => { const v = (vids || []).find(x => x.id === id); return v ? v.title : 'فيديو'; };
-  h += '<ul>' + l.slice(0, 30).map(c => '<li><b>' + esc(c.byName || 'طالب') + '</b> <span class="meta">في «' + esc(vt(c.vid)) + '» · ' + esc(ago(c.at)) + (c.parent ? ' · ردّ' : '') + '</span><p>' + esc(c.body) + '</p><button class="lnk" data-vcgo="' + esc(c.vid) + '">افتح النقاش</button></li>').join('') + '</ul>';
+  h += '<ul>' + l.slice(0, 30).map(c => '<li><b>' + esc(c.byName || 'طالب') + '</b> <span class="meta">' + (+c.at < VC_ONE && vt(c.vid) ? 'في «' + esc(vt(c.vid)) + '» · ' : '') + esc(ago(c.at)) + (c.parent ? ' · ردّ' : '') + '</span><p>' + esc(c.body) + '</p><button class="lnk" data-vcgo="' + esc(c.vid) + '">افتح النقاش</button></li>').join('') + '</ul>';
   return h + '<button class="ghost" data-vcseen>تم، شفتها</button></section>';
 }
 function verifyBox() {
@@ -933,7 +933,8 @@ function vidRender() {
 async function vcomSend(key) {
   const t = document.querySelector('[data-vcbody="' + key + '"]'); const body = (t ? t.value : '').trim().slice(0, 2000);
   if (!body || !fb || !me) return;
-  const [vid, parent] = key.split('|');
+  const parent = key.split('|')[1], vid = vcVid();
+  if (!vid) return;
   const d = { vid, body, by: me.uid, byName: (account?.username || me.displayName || 'طالب').slice(0, 30), at: Date.now() };
   if (parent) d.parent = parent;
   try { await fb.addDoc(fb.collection(fb.db, 'vidComments'), d); if (t) t.value = ''; vcomReply = null; vidMsg = ''; }
@@ -944,15 +945,21 @@ async function vcomDel(id) {
   if (!confirm('تحذفون هذا التعليق؟')) return;
   try { const b = fb.writeBatch(fb.db); b.delete(fb.doc(fb.db, 'vidComments', id)); for (const r of vcoms.filter(x => x.parent === id && (admin || x.by === me.uid))) b.delete(fb.doc(fb.db, 'vidComments', r.id)); await b.commit(); } catch (e) { vidMsg = 'ما قدرنا نحذفه.'; vidRender(); }
 }
-function vcomBox(v) {
-  const l = vcoms.filter(c => c.vid === v.id), top = l.filter(c => !c.parent), n = l.length;
-  const head = '<button class="vcomtg" data-vcom="' + esc(v.id) + '" aria-expanded="' + vcomOpen.has(v.id) + '">💬 الاستفسارات والنقاشات' + (n ? ' (' + n + ')' : '') + '</button>';
-  if (!vcomOpen.has(v.id)) return head;
-  const one = (c, reply) => '<div class="vcom' + (reply ? ' vrep' : '') + '"><div class="meta"><b>' + esc(c.byName || 'طالب') + '</b> · ' + esc(ago(c.at)) + '</div><p>' + esc(c.body) + '</p>' +
+// مكان واحد للاستفسارات فوق الفيديوهات، والطلاب يكتبون الشابتر في سؤالهم.
+// القديمة (قبل VC_ONE) كانت تحت كل فيديو، فتظهر معها اسم الفيديو.
+const VC_ONE = 1798338660125;
+const vcVid = () => (vids && vids[0] ? vids[0].id : '');
+function vcomBox() {
+  const mine = new Set((vids || []).map(v => v.id)), l = vcoms.filter(c => admin || mine.has(c.vid));
+  const top = l.filter(c => !c.parent).sort((a, b) => b.at - a.at), n = l.length, open = vcomOpen.has('all');
+  const vt = id => { const v = (vids || []).find(x => x.id === id); return v ? v.title : ''; };
+  const head = '<button class="vcomtg" data-vcom="all" aria-expanded="' + open + '">💬 الاستفسارات والنقاشات' + (n ? ' (' + n + ')' : '') + '</button>';
+  if (!open) return head;
+  const one = (c, reply) => '<div class="vcom' + (reply ? ' vrep' : '') + '"><div class="meta"><b>' + esc(c.byName || 'طالب') + '</b> · ' + esc(ago(c.at)) + (!reply && +c.at < VC_ONE && vt(c.vid) ? ' · عن «' + esc(vt(c.vid)) + '»' : '') + '</div><p>' + esc(c.body) + '</p>' +
     '<div class="vcact">' + (reply ? '' : '<button class="lnk" data-vcrep="' + esc(c.id) + '">ردّ</button>') + (me && (c.by === me.uid || admin) ? ' <button class="lnk" data-vcdel="' + esc(c.id) + '">حذف</button>' : '') + '</div></div>';
   const form = (key, ph) => '<div class="vcform"><textarea data-vcbody="' + esc(key) + '" rows="2" maxlength="2000" dir="auto" placeholder="' + ph + '"></textarea><button class="add" data-vcsend="' + esc(key) + '">إرسال</button></div>';
-  return head + '<div class="vcoms">' + (top.length ? top.map(c => one(c) + l.filter(r => r.parent === c.id).map(r => one(r, true)).join('') + (vcomReply === c.id ? '<div class="vrep">' + form(v.id + '|' + c.id, 'اكتبوا ردكم…') + '</div>' : '')).join('') : '<p class="meta">ما في استفسارات للحين. كونوا أول من يسأل عن هذا الدرس.</p>') +
-    form(v.id, 'اكتبوا استفساركم أو تعليقكم على هذا الدرس…') + '</div>';
+  return head + '<div class="vcoms">' + form('all', 'اكتبوا استفساركم، وحددوا الشابتر. مثلًا: Chapter 4: كيف نسوي external CSS؟') +
+    (top.length ? top.map(c => one(c) + l.filter(r => r.parent === c.id).sort((a, b) => a.at - b.at).map(r => one(r, true)).join('') + (vcomReply === c.id ? '<div class="vrep">' + form('all|' + c.id, 'اكتبوا ردكم…') + '</div>' : '')).join('') : '<p class="meta">ما في استفسارات للحين. كونوا أول من يسأل.</p>') + '</div>';
 }
 function vidsView() {
   let h = '<h2>نافذة المشتركين 🔒</h2><p class="meta">فيديوهات الشرح وملفات الأكتيفيتيز للمشتركين.</p>';
@@ -971,12 +978,12 @@ function vidsView() {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
       if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><label>الرابط<input data-vl="' + esc(v.id) + '" dir="ltr" value="' + esc(v.id.startsWith('g') && /^(gdoc|gsht|gsld)_/.test(v.id) ? embedUrl(v.id).replace('/preview', '/edit') : 'https://drive.google.com/file/d/' + v.id + '/view') + '"></label><label>النوع<select data-vk="' + esc(v.id) + '"><option value="video"' + (isFile(v) ? '' : ' selected') + '>🎬 فيديو</option><option value="file"' + (v.kind === 'file' ? ' selected' : '') + '>📄 ملف أكتيفيتيز</option><option value="pdf"' + (isPdf(v) ? ' selected' : '') + '>📑 PDF (عرض بس)</option></select></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
       return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && v.kind === 'file' ? ' <a class="ghost vdl" target="_blank" rel="noopener" href="' + dlUrl(id) + '">⬇️ تنزيل</a>' : '') + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
-        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe>' + (isPdf(v) ? '<div class="vnopop" aria-hidden="true"></div>' : '') + '</div>' : '') + vcomBox(v) + '</div>';
+        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe>' + (isPdf(v) ? '<div class="vnopop" aria-hidden="true"></div>' : '') + '</div>' : '') + '</div>';
     }).join('') + '</div>').join(''); };
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(v => v.kind === 'file'), pl = vids.filter(isPdf);
     // شرح تفاعلي تحت الفيديوهات (لمشتركين مادة الويب والمشرفين)
     const ix = (admin || vids.some(v => /web/i.test(v.course || ''))) ? '<h3 class="vsec">🧩 شرح تفاعلي</h3><p class="meta">صفحة تجربون فيها أمثلة السلايدات بأنفسكم، مع تتبع للكود وأسئلة تسميع.</p><div class="vlist"><div class="vitem"><div class="vhead"><b>Chapter 12: النماذج مع JavaScript</b><span><button class="add" data-ixopen>' + (ixOpen ? 'سكّر' : '🧩 افتح') + '</button> <a class="lnk" target="_blank" rel="noopener" href="interactive/forms-js.html">افتح في صفحة كاملة</a></span></div>' + (ixOpen ? '<div class="vframe vdoc"><iframe src="interactive/forms-js.html" title="النماذج مع JavaScript"></iframe></div>' : '') + '</div></div>' : '';
-    body += (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
+    body += '<section class="vcall">' + vcomBox() + '</section>' + (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
       (fl.length ? '<h3 class="vsec">📄 ملفات الأكتيفيتيز</h3><p class="meta">الملف ينفتح هنا داخل الموقع.</p>' + listOf(fl) : '') +
       (pl.length ? '<h3 class="vsec">📑 ملفات PDF</h3><p class="meta">الملفات هذي للعرض داخل الموقع بس.</p>' + listOf(pl) : '');
   }
@@ -1240,7 +1247,7 @@ $('#main').addEventListener('click', async e => {
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.go) { location.hash = d.go; return; }
   if ('vcseen' in d) { try { localStorage.setItem(VC_SEEN, Date.now()); } catch (x) { } render(); return; }
-  if (d.vcgo) { vcomOpen.add(d.vcgo); location.hash = 'videos'; return; }
+  if (d.vcgo) { vcomOpen.add('all'); location.hash = 'videos'; return; }
   if (d.fdept) { fDept = d.fdept; if (fDept !== 'it') fLvl = 0; try { localStorage.setItem('utas-fdept', fDept); localStorage.setItem('utas-flvl', fLvl); } catch (x) { } if (fDept !== 'it') setDept(fDept); render(); return; }
   if (d.flvl) { fLvl = +d.flvl; try { localStorage.setItem('utas-flvl', fLvl); } catch (x) { } render(); return; }
   if (d.pomo) { pomoAct(d.pomo); return; }
