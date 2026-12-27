@@ -1024,6 +1024,15 @@ async function freeComDel(id) {
   if (!confirm('تحذفون هذا التعليق؟')) return;
   try { const b = fb.writeBatch(fb.db); b.delete(fb.doc(fb.db, 'freeComments', id)); for (const r of fComs.filter(x => x.parent === id && (admin || x.by === me.uid))) b.delete(fb.doc(fb.db, 'freeComments', r.id)); await b.commit(); } catch (e) { fMsg = 'ما قدرنا نحذفه.'; render(); }
 }
+// مشاركة رابط الفيديو في الموقع نفسه (ليس رابط Drive)
+async function shareVid(path, title) {
+  const url = location.origin + location.pathname + '#' + path, isFree = path.startsWith('free/');
+  const text = (title ? title + ' · ' : '') + 'ملتقى طلاب UTAS' + (isFree ? '' : ' (للمشتركين)');
+  try { if (navigator.share) { await navigator.share({ title: text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { }
+  const m = ok ? 'انسخ رابط الفيديو، الصقوه وين ما تبون.' : 'انسخوا هذا الرابط: ' + url;
+  if (isFree) fMsg = m; else vidMsg = m; render();
+}
 function freeComBox() {
   const top = fComs.filter(c => !c.parent).sort((a, b) => b.at - a.at), n = fComs.length;
   let h = '<button class="vcomtg" data-fcom aria-expanded="' + fComOpen + '">💬 الاستفسارات والنقاشات' + (n ? ' (' + n + ')' : '') + '</button>';
@@ -1045,8 +1054,8 @@ function freeView() {
   h += Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
     const id = VID_RE.test(v.driveId || '') ? v.driveId : '', i = fVids.indexOf(v);
     if (admin && fEdit === v.id) return '<div class="vitem vediting"><label>العنوان<input data-ft="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-fc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" maxlength="80"></label><label>الرابط<input data-fl="' + esc(v.id) + '" dir="ltr" value="' + esc('https://drive.google.com/file/d/' + v.id + '/view') + '"></label><div class="ract"><button class="add" data-fsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-fedit="">إلغاء</button> <button class="ghost" data-fup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-fdown="' + esc(v.id) + '"' + (i < fVids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-fdel="' + esc(v.id) + '">حذف</button></div></div>';
-    return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + (id ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
-      (fOpen === v.id && id ? '<div class="vframe"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe></div>' : '') + '</div>';
+    return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button></span></div>' +
+      (fOpen === v.id && id ? '<div class="vframe"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe><div class="vnopop" aria-hidden="true"></div></div>' : '') + '</div>';
   }).join('') + '</div>').join('');
   if (admin) h += '<section class="vadm"><h3>إضافة فيديوهات (للمشرفين بس)</h3><p class="meta">الصقي روابط Google Drive، وكل سطر بدون رابط يصير عنوان للروابط اللي بعده. لازم كل فيديو في Drive يكون مشارك «Anyone with the link»، عشان يشتغل للكل.</p>' +
     '<textarea data-fpaste rows="6" dir="auto" placeholder="شابتر 2&#10;https://drive.google.com/file/d/…/view"></textarea>' +
@@ -1069,13 +1078,13 @@ function vidsView() {
     const listOf = items => { const groups = {}; for (const v of items) (groups[v.course || ''] = groups[v.course || ''] || []).push(v); return Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
       const id = VID_RE.test(v.driveId || '') ? v.driveId : '';
       if (admin && vedit === v.id) { const i = vids.indexOf(v); return '<div class="vitem vediting"><label>العنوان<input data-vt="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-vc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" list="vcourses" maxlength="80"></label><label>الرابط<input data-vl="' + esc(v.id) + '" dir="ltr" value="' + esc(v.id.startsWith('g') && /^(gdoc|gsht|gsld)_/.test(v.id) ? embedUrl(v.id).replace('/preview', '/edit') : 'https://drive.google.com/file/d/' + v.id + '/view') + '"></label><label>النوع<select data-vk="' + esc(v.id) + '"><option value="video"' + (isFile(v) ? '' : ' selected') + '>🎬 فيديو</option><option value="file"' + (v.kind === 'file' ? ' selected' : '') + '>📄 ملف أكتيفيتيز</option><option value="pdf"' + (isPdf(v) ? ' selected' : '') + '>📑 PDF (عرض بس)</option></select></label><div class="ract"><button class="add" data-vsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-vedit="">إلغاء</button> <button class="ghost" data-vup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-vdown="' + esc(v.id) + '"' + (i < vids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-vdel="' + esc(v.id) + '">حذف</button></div></div>'; }
-      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && v.kind === 'file' ? ' <a class="ghost vdl" target="_blank" rel="noopener" href="' + dlUrl(id) + '">⬇️ تنزيل</a>' : '') + (id && !isFile(v) ? ' <a class="lnk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">افتح في Drive</a>' : '') + '</span></div>' +
-        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe>' + (isPdf(v) ? '<div class="vnopop" aria-hidden="true"></div>' : '') + '</div>' : '') + '</div>';
+      return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-vedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-vplay="' + esc(v.id) + '">' + (vidOpen === v.id ? 'سكّر' : isFile(v) ? '📄 افتح' : '▶ شغّل') + '</button>' + (id && v.kind === 'file' ? ' <a class="ghost vdl" target="_blank" rel="noopener" href="' + dlUrl(id) + '">⬇️ تنزيل</a>' : '') + (!isFile(v) ? ' <button class="ghost" data-share="videos/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button>' : '') + '</span></div>' +
+        (vidOpen === v.id && id ? '<div class="vframe' + (isFile(v) ? ' vdoc' : '') + '"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe>' + (v.kind !== 'file' ? '<div class="vnopop" aria-hidden="true"></div>' : '') + '</div>' : '') + '</div>';
     }).join('') + '</div>').join(''); };
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(v => v.kind === 'file'), pl = vids.filter(isPdf);
     // شرح تفاعلي تحت الفيديوهات (لمشتركين مادة الويب والمشرفين)
     const ix = (admin || vids.some(v => /web/i.test(v.course || ''))) ? '<h3 class="vsec">🧩 شرح تفاعلي</h3><p class="meta">صفحة تجربون فيها أمثلة السلايدات بأنفسكم، مع تتبع للكود وأسئلة تسميع.</p><div class="vlist"><div class="vitem"><div class="vhead"><b>Chapter 12: النماذج مع JavaScript</b><span><button class="add" data-ixopen>' + (ixOpen ? 'سكّر' : '🧩 افتح') + '</button> <a class="lnk" target="_blank" rel="noopener" href="interactive/forms-js.html">افتح في صفحة كاملة</a></span></div>' + (ixOpen ? '<div class="vframe vdoc"><iframe src="interactive/forms-js.html" title="النماذج مع JavaScript"></iframe></div>' : '') + '</div></div>' : '';
-    body += '<section class="vcall">' + vcomBox() + '</section>' + (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
+    body += '<section class="vcall">' + vcomBox() + '</section>' + (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو، تأكدوا إنكم داخلين في Google بنفس الإيميل اللي انضاف لكم، وحدّثوا الصفحة.</p>' + listOf(vl) : '') + ix +
       (fl.length ? '<h3 class="vsec">📄 ملفات الأكتيفيتيز</h3><p class="meta">الملف ينفتح هنا داخل الموقع.</p>' + listOf(fl) : '') +
       (pl.length ? '<h3 class="vsec">📑 ملفات PDF</h3><p class="meta">الملفات هذي للعرض داخل الموقع بس.</p>' + listOf(pl) : '');
   }
@@ -1300,7 +1309,7 @@ frm.addEventListener('click', e => {
 });
 
 /* ---------- events ---------- */
-function route() { const h = location.hash.slice(1); vidMsg = ''; view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'free', 'calendar', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = view === 'summaries' && homeDept() ? '@' + homeDept() : ''; render(); }
+function route() { let h = location.hash.slice(1); vidMsg = ''; const sm = h.match(/^(free|videos)\/([A-Za-z0-9_-]{10,100})$/); if (sm) { h = sm[1]; if (h === 'free') fOpen = sm[2]; else vidOpen = sm[2]; setTimeout(() => { const e = document.querySelector('[data-' + (h === 'free' ? 'f' : 'v') + 'play="' + sm[2] + '"]'); if (e) e.closest('.vitem').scrollIntoView({ block: 'start' }); }, 1500); } view = h === 'files' ? 'summaries' : ['plan', 'rate', 'admin', 'videos', 'free', 'calendar', 'finals', 'summaries', 'questions', 'schedule'].includes(h) ? h : 'home'; chip = view === 'summaries' && homeDept() ? '@' + homeDept() : ''; render(); }
 addEventListener('hashchange', route);
 /* ---------- side menu ---------- */
 (() => {
@@ -1365,6 +1374,7 @@ $('#main').addEventListener('click', async e => {
   if (d.vcdel) { vcomDel(d.vcdel); return; }
   if ('ixopen' in d) { ixOpen = !ixOpen; render(); return; }
   if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
+  if (d.share) { shareVid(d.share, d.stitle || ''); return; }
   if (d.fplay) { fOpen = fOpen === d.fplay ? null : d.fplay; render(); return; }
   if ('fadd' in d) { freeAdd(); return; }
   if ('fedit' in d) { fEdit = d.fedit || null; fMsg = ''; render(); return; }
