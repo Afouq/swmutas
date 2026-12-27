@@ -1084,9 +1084,11 @@ function vidsView() {
     const vl = vids.filter(v => !isFile(v)), fl = vids.filter(v => v.kind === 'file'), pl = vids.filter(isPdf);
     // شرح تفاعلي تحت الفيديوهات (لمشتركين مادة الويب والمشرفين)
     const ix = (admin || vids.some(v => /web/i.test(v.course || ''))) ? '<h3 class="vsec">🧩 شرح تفاعلي</h3><p class="meta">صفحة تجربون فيها أمثلة السلايدات بأنفسكم، مع تتبع للكود وأسئلة تسميع.</p><div class="vlist"><div class="vitem"><div class="vhead"><b>Chapter 12: النماذج مع JavaScript</b><span><button class="add" data-ixopen>' + (ixOpen ? 'سكّر' : '🧩 افتح') + '</button> <a class="lnk" target="_blank" rel="noopener" href="interactive/forms-js.html">افتح في صفحة كاملة</a></span></div>' + (ixOpen ? '<div class="vframe vdoc"><iframe src="interactive/forms-js.html" title="النماذج مع JavaScript"></iframe></div>' : '') + '</div></div>' : '';
+    // ملخصات PDF محفوظة في ملفات الموقع (لمشتركين مادة الويب والمشرفين)
+    const sp = (admin || vids.some(v => /web/i.test(v.course || ''))) ? '<h3>Web Development I</h3><div class="vlist"><div class="vitem"><div class="vhead"><b>الملخص الخطير للوقت القصير</b><span><a class="add vdl" target="_blank" rel="noopener" href="files/web-codes-summary.pdf">📑 افتح</a></span></div></div></div>' : '';
     body += '<section class="vcall">' + vcomBox() + '</section>' + (vl.length ? '<h3 class="vsec">🎬 الفيديوهات</h3><p class="meta">إذا ما اشتغل الفيديو هنا، اضغطوا «افتح في Drive» وادخلوا بنفس الإيميل.</p>' + listOf(vl) : '') + ix +
       (fl.length ? '<h3 class="vsec">📄 ملفات الأكتيفيتيز</h3><p class="meta">الملف ينفتح هنا داخل الموقع.</p>' + listOf(fl) : '') +
-      (pl.length ? '<h3 class="vsec">📑 ملفات PDF</h3><p class="meta">الملفات هذي للعرض داخل الموقع بس.</p>' + listOf(pl) : '');
+      ((pl.length || sp) ? '<h3 class="vsec">📑 ملفات PDF</h3><p class="meta">الملفات هذي للعرض داخل الموقع بس.</p>' + sp + listOf(pl) : '');
   }
   h += msg + body;
   if (admin) {
