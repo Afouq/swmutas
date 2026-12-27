@@ -167,6 +167,31 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.by == request.auth.uid || isAdmin());
     }
 
+    // Free explanation videos: everyone can watch the list, only admins add or change it.
+    match /freeVideos/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'course', 'driveId', 'order', 'at'])
+        && str(request.resource.data.title, 150) && request.resource.data.title.size() > 0
+        && str(request.resource.data.course, 80)
+        && request.resource.data.driveId == id && id.matches('^[A-Za-z0-9_-]{10,100}$')
+        && request.resource.data.order is int && request.resource.data.at is number;
+      allow delete: if isAdmin();
+    }
+
+    // One inquiries section for the free videos: everyone can read, signed-in students can write.
+    match /freeComments/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['body', 'by', 'byName', 'at', 'parent'])
+        && request.resource.data.by == request.auth.uid
+        && str(request.resource.data.body, 2000) && request.resource.data.body.size() > 0
+        && str(request.resource.data.byName, 30) && request.resource.data.at is number
+        && (!('parent' in request.resource.data) || str(request.resource.data.parent, 40));
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.by == request.auth.uid || isAdmin());
+    }
+
     // Visitor counter: each browser adds 1 once a day. Only +1 is allowed, only for today / this month (Muscat time) / all time.
     // Nobody but admins can read the counts, and nobody can delete them.
     match /visits/{id} {
