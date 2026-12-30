@@ -1043,18 +1043,26 @@ function freeComBox() {
   h += '<div class="vcoms">' + (me ? form('q', 'اكتبوا استفساركم، وحددوا المادة والشابتر. مثلًا: Chapter 4: كيف نسوي external CSS؟') : '<p class="meta">سجّلوا دخول عشان تكتبون استفسار. <button class="lnk" data-signin>تسجيل الدخول</button></p>');
   return h + (top.length ? top.map(c => one(c) + fComs.filter(r => r.parent === c.id).sort((a, b) => a.at - b.at).map(r => one(r, true)).join('') + (fReply === c.id ? '<div class="vrep">' + form('r|' + c.id, 'اكتبوا ردكم…') + '</div>' : '')).join('') : '<p class="meta">ما في استفسارات للحين. كونوا أول من يسأل.</p>') + '</div>';
 }
+// فيديوهات مرفوعة في المستودع نفسه (v/…)، تتشغل بمشغل الموقع بدون Drive.
+const REPO_FREE = [
+  ...[3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => ({ f: pad(i + 1) + '-lecture-' + n, t: 'المحاضرة ' + n })),
+  { f: '09-lab-6', t: 'لاب 6' }, { f: '10-lab-9', t: 'لاب 9' }, { f: '11-lab-10', t: 'لاب 10' },
+  { f: '12-lab-11-security-policies', t: 'لاب 11: سياسات الأمن' }, { f: '13-lab-11-backup', t: 'لاب 11: الباك أب' }
+].map((x, i) => ({ id: 'infosec-' + x.f, title: x.t, course: 'Introduction to Information Security', src: 'v/infosec/' + x.f + '.mp4', repo: true, order: i }));
 function freeView() {
   let h = '<h2>فيديوات الشرح 🎬</h2><p class="meta">فيديوهات شرح مجانية للكل، بدون اشتراك.</p>' + (fMsg ? '<div class="note">' + esc(fMsg) + '</div>' : '');
   if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
   if (fVids === null) return h + '<p class="meta">جاري التحميل…</p>';
   if (fErr && admin) h += '<div class="note">ما قدرنا نحمّل الفيديوهات. تأكدي إن قواعد Firestore الجديدة منشورة.</div>';
   h += '<section class="vcall">' + freeComBox() + '</section>';
-  if (!fVids.length) h += empty(admin ? 'ما في فيديوهات للحين. الصقي الروابط تحت.' : 'ما في فيديوهات للحين.');
-  const groups = {}; for (const v of fVids) (groups[v.course || ''] = groups[v.course || ''] || []).push(v);
+  const all = [...REPO_FREE, ...fVids];
+  if (!all.length) h += empty(admin ? 'ما في فيديوهات للحين. الصقي الروابط تحت.' : 'ما في فيديوهات للحين.');
+  const groups = {}; for (const v of all) (groups[v.course || ''] = groups[v.course || ''] || []).push(v);
   h += Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
     const id = VID_RE.test(v.driveId || '') ? v.driveId : '', i = fVids.indexOf(v);
-    if (admin && fEdit === v.id) return '<div class="vitem vediting"><label>العنوان<input data-ft="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-fc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" maxlength="80"></label><label>الرابط<input data-fl="' + esc(v.id) + '" dir="ltr" value="' + esc('https://drive.google.com/file/d/' + v.id + '/view') + '"></label><div class="ract"><button class="add" data-fsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-fedit="">إلغاء</button> <button class="ghost" data-fup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-fdown="' + esc(v.id) + '"' + (i < fVids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-fdel="' + esc(v.id) + '">حذف</button></div></div>';
-    return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button></span></div>' +
+    if (admin && fEdit === v.id && !v.repo) return '<div class="vitem vediting"><label>العنوان<input data-ft="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-fc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" maxlength="80"></label><label>الرابط<input data-fl="' + esc(v.id) + '" dir="ltr" value="' + esc('https://drive.google.com/file/d/' + v.id + '/view') + '"></label><div class="ract"><button class="add" data-fsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-fedit="">إلغاء</button> <button class="ghost" data-fup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-fdown="' + esc(v.id) + '"' + (i < fVids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-fdel="' + esc(v.id) + '">حذف</button></div></div>';
+    return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin && !v.repo ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button></span></div>' +
+      (fOpen === v.id && v.repo ? '<div class="vframe"><video src="' + esc(v.src) + '" controls autoplay playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false"></video></div>' : '') +
       (fOpen === v.id && id ? '<div class="vframe"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe><div class="vnopop" aria-hidden="true"></div></div>' : '') + '</div>';
   }).join('') + '</div>').join('');
   if (admin) h += '<section class="vadm"><h3>إضافة فيديوهات (للمشرفين بس)</h3><p class="meta">الصقي روابط Google Drive، وكل سطر بدون رابط يصير عنوان للروابط اللي بعده. لازم كل فيديو في Drive يكون مشارك «Anyone with the link»، عشان يشتغل للكل.</p>' +
