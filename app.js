@@ -1048,7 +1048,9 @@ const REPO_FREE = [
   ...[3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => ({ f: pad(i + 1) + '-lecture-' + n, t: 'المحاضرة ' + n })),
   { f: '09-lab-6', t: 'لاب 6' }, { f: '10-lab-9', t: 'لاب 9' }, { f: '11-lab-10', t: 'لاب 10' },
   { f: '12-lab-11-security-policies', t: 'لاب 11: سياسات الأمن' }, { f: '13-lab-11-backup', t: 'لاب 11: الباك أب' }
-].map((x, i) => ({ id: 'infosec-' + x.f, title: x.t, course: 'Introduction to Information Security', src: 'v/infosec/' + x.f + '.mp4', repo: true, order: i }));
+].map((x, i) => ({ id: 'infosec-' + x.f, title: x.t, course: 'Introduction to Information Security', src: 'v/infosec/' + x.f + '.mp4', repo: true, order: i })).concat([
+  { id: 'os-chapters-4-9', title: 'شرح Chapter 4 لين Chapter 9', course: 'Principles of Operating Systems', src: 'v/os/os-chapters-4-9.mp4', repo: true, order: 100 }
+]);
 function freeView() {
   let h = '<h2>فيديوات الشرح 🎬</h2><p class="meta">فيديوهات شرح مجانية للكل، بدون اشتراك.</p>' + (fMsg ? '<div class="note">' + esc(fMsg) + '</div>' : '');
   if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
