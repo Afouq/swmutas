@@ -318,3 +318,4 @@ nav a[hidden]{display:none}
 .qzw{margin:8px 0 0;font-size:14px}.qzw.ok{color:#1f9d55}.qzw.bad{color:#d64545}
 .qzr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.qzr summary{cursor:pointer;font-weight:600}.qzr div{margin-top:6px}
 .qz .en{direction:ltr;unicode-bidi:isolate}
+.qzen,.qzb[dir=ltr],.qzr summary[dir=ltr]{text-align:left}

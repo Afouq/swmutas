@@ -1057,8 +1057,12 @@ try { qzAns = JSON.parse(localStorage.getItem('swm-secq-v1') || '{}') || {}; } c
 const LAB_Q = { '09-lab-6': ['Lab 6', [0, 1, 2, 3, 4, 5]], '10-lab-9': ['Lab 9', [6, 7]], '11-lab-10': ['Lab 10', [8]], '12-lab-11-security-policies': ['Lab 11 · Part 1', [9]], '13-lab-11-backup': ['Lab 11 · Part 2', [10]] };
 function qzLoad() {
   if (qzData || qzLoading) return; qzLoading = true;
-  const s = document.createElement('script'); s.src = 'v/infosec/quiz.js?v=20261231a';
-  s.onload = () => { const L = window.SECQ || [];
+  const s = document.createElement('script'); s.src = 'v/infosec/quiz.js?v=20261231b';
+  s.onload = () => { const L = window.SECQ || [], EN = window.SECQ_EN || {};
+    // الأسئلة والخيارات بالإنجليزي، والشرح والأجوبة تظل بالعربي
+    for (const x of L) { const e = EN[x.id]; if (!e) continue;
+      x.ch.forEach((c, i) => { const t = e.q[i]; if (t && t[1].length === c.o.length) { c.q = t[0]; c.o = t[1].slice(); } });
+      x.rc.forEach((r, i) => { if (e.r[i]) r[0] = e.r[i]; }); }
     // نفس خلط الخيارات اللي في موقع المذاكرة، عشان الجواب الصح ما يكون دايم في نفس المكان
     for (const x of L) x.ch.forEach((c, i) => { let h = 0; for (const ch of x.id + i + c.h) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const idx = c.o.map((_, k) => k); for (let k = idx.length - 1; k > 0; k--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (k + 1); [idx[k], idx[j]] = [idx[j], idx[k]]; }
@@ -1078,10 +1082,10 @@ function qzHTML(v) {
   const z = qzFor(v); if (!z) return '<p class="meta">جاري تحميل الأسئلة…</p>';
   let h = '<div class="qz">' + (z.ch.length ? '<h4>📝 أسئلة (' + z.ch.length + ')</h4>' : '');
   h += z.ch.map((c, i) => { const k = v.id + '|' + i, a = qzAns[k], done = typeof a === 'number';
-    return '<div class="qzq"><div class="meta">' + esc(c.h) + (c.s ? ' · ' + esc(c.s) : '') + '</div><p>' + c.q + '</p><div class="qzo">' +
-      c.o.map((o, j) => '<button class="qzb' + (done && j === c.a ? ' ok' : done && j === a ? ' bad' : '') + '" data-qa="' + esc(k + '|' + j) + '"' + (done ? ' disabled' : '') + '>' + o + '</button>').join('') + '</div>' +
+    return '<div class="qzq"><div class="meta">' + esc(c.h) + (c.s ? ' · ' + esc(c.s) : '') + '</div><p dir="ltr" class="qzen">' + c.q + '</p><div class="qzo">' +
+      c.o.map((o, j) => '<button dir="ltr" class="qzb' + (done && j === c.a ? ' ok' : done && j === a ? ' bad' : '') + '" data-qa="' + esc(k + '|' + j) + '"' + (done ? ' disabled' : '') + '>' + o + '</button>').join('') + '</div>' +
       (done ? '<p class="qzw ' + (a === c.a ? 'ok' : 'bad') + '">' + (a === c.a ? '✓ صح. ' : '✗ غلط. ') + c.w + '</p>' : '') + '</div>'; }).join('');
-  if (z.rc.length) h += '<h4>🧠 بطاقات التسميع (' + z.rc.length + ')</h4><p class="meta">جاوبوا في بالكم، وبعدين اضغطوا على السؤال عشان تشوفون الجواب.</p>' + z.rc.map(r => '<details class="qzr"><summary>' + r[0] + '</summary><div>' + r[1] + '</div></details>').join('');
+  if (z.rc.length) h += '<h4>🧠 بطاقات التسميع (' + z.rc.length + ')</h4><p class="meta">جاوبوا في بالكم، وبعدين اضغطوا على السؤال عشان تشوفون الجواب.</p>' + z.rc.map(r => '<details class="qzr"><summary dir="ltr">' + r[0] + '</summary><div>' + r[1] + '</div></details>').join('');
   const n = z.ch.filter((c, i) => typeof qzAns[v.id + '|' + i] === 'number').length, ok = z.ch.filter((c, i) => qzAns[v.id + '|' + i] === c.a).length;
   if (n) h += '<p class="meta">جاوبتوا ' + n + ' من ' + z.ch.length + '، والصح ' + ok + '. <button class="lnk" data-qreset="' + esc(v.id) + '">أعيد الأسئلة</button></p>';
   return h + '</div>';

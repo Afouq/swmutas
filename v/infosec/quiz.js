@@ -980,3 +980,205 @@ rc:[
 ]});
 
 return LEC; })();
+// English text for the InfoSec questions (question + options) and recall-card questions.
+// Options are in the same order as quiz.js before shuffling. Explanations and answers stay in Arabic.
+window.SECQ_EN = {
+l3: { q: [
+ ["The manager said: \"Sara can view the sales files only.\" What is this?", ["Authorization", "Access Control", "ACL"]],
+ ["The receptionist can see all employees' salaries, even though the job doesn't need it. This is:", ["Correct Implementation", "A violation of Least Privilege", "Normal, no problem"]],
+ ["Which component answers the question \"What are you allowed to do?\"", ["Identification", "Authentication", "Authorization", "Audit"]],
+ ["An employee's contract ended, so we disabled their account. Which function?", ["Deny", "Revoke", "Limit", "Allow"]],
+ ["Tariq wants the project file private: only he can read, write and execute, and Amal and all other employees have no access. Which permission?", ['<span class="en">rwx rwx rwx</span>', '<span class="en">rwx --- ---</span>', '<span class="en">r-x r-x r-x</span>', '<span class="en">rwx r-x ---</span>']],
+ ["Which port does SSH use?", ["21", "143", "22", "20"]],
+ ["Tariq has his bank account open in one tab. In another tab, a malicious gaming site sent a hidden request to the bank to transfer money. The bank executed it because the session was active. What is the attack?", ["Clickjacking", "CSRF", "SQL Injection", "Man-in-the-Middle"]],
+ ["Amal clicked a Claim Prize button, but a hidden layer on top of it was linked to Delete Account at the bank. What is the other name for this attack?", ["Pretexting", "user interface redressing", "Phishing", "Denial of Service"]],
+ ["Tariq is an Engineer. He tried to log in at 11 PM from his phone in a coffee shop and was denied because the time and device don't match the rules. Which model?", ["DAC", "RBAC", "MAC", "ABAC"]],
+ ["In Bell-LaPadula, a user with Secret clearance wants to write to an Unclassified file. What is the ruling?", ["Allowed", "Denied: No Write Down", "Denied: No Read Up", "Denied: No Write Up"]],
+ ["Ahmed is a consultant who opened confidential information for Bank A, so the system blocked him from competitor Bank B. Which model?", ["Bell-LaPadula", "Biba", "Brewer and Nash", "RBAC"]]
+], r: [
+ "What is the difference between Authorization and Access Control?",
+ "Define the Principle of Least Privilege.",
+ "Put in order: Audit, Authorization, Identification, Authentication",
+ "What is the difference between Deny and Revoke?",
+ "What does rwx r-x --- mean?",
+ "Port numbers: FTP, IMAP and SSH?",
+ "When does a Confused deputy happen? And who is the deputy in CSRF?",
+ "What is the other name for Clickjacking?",
+ "Who decides in DAC, MAC, RBAC and ABAC?",
+ "What are the rules of Bell-LaPadula and Biba?",
+ "What does Brewer and Nash prevent?"
+]},
+l4: { q: [
+ ["Which step comes after Identification, Authentication and Authorization?", ["Encryption", "Accountability", "Revoke", "Identification again"]],
+ ["To know \"who performed the action and with what permission\", Accountability depends on:", ["identification, authentication and access control", "the antivirus only", "the backup", "the firewall only"]],
+ ["An employee says \"I didn't delete the file\", but the logs prove it was them. Which benefit is this?", ["Deterrence", "Nonrepudiation", "Admissibility of records", "Redundancy"]],
+ ["According to the slide, what creates deterrence?", ["The attacker knowing nothing about the system", "The attacker's certainty of getting caught", "The system being fast", "The files being encrypted only"]],
+ ["A device rejected the traffic coming from the attack source. This is:", ["IDS", "IPS", "Logging", "Audit"]],
+ ["For digital forensics evidence to be accepted in court, we must have:", ["a documented chain of custody", "a strong password", "a daily backup", "a VPN"]],
+ ["In the scenario, what proved that the logs were not changed?", ["The firewall", "The hash function", "The VPN", "The badge"]],
+ ["Which of these does the slide mention as an example of something we audit?", ["Software licensing", "Screen color", "Internet speed", "Number of employees"]],
+ ["Why do we call Logging reactive?", ["Because it stops the attack before it happens", "Because we see what happened after it happens", "Because it encrypts the data", "Because users edit it"]]
+], r: [
+ "What does Accountability mean?",
+ "List the four benefits of Accountability.",
+ "How do we achieve Nonrepudiation? (3 ways)",
+ "What is a Hash function?",
+ "What is the difference between IDS and IPS?",
+ "What do we need for forensics evidence to be accepted in court?",
+ "Two examples of things we audit.",
+ "Why is Logging a reactive tool? And who can access the logs?"
+]},
+l5: { q: [
+ ["According to the slide, where do we rely on cryptography?", ["Only in the military", "In phones, email and online shopping", "Only in banks", "We don't use it every day"]],
+ ["A hacker captured \"x89!pQ#z\" and is trying to break it without the decryption key. This is:", ["Decryption", "Cryptanalysis", "Encryption", "Cryptology"]],
+ ["We want to make sure a file was not changed. Which tool?", ["Encryption", "Hash functions", "Digital certificates", "VPN"]],
+ ["When can we read the ciphertext?", ["Right away", "After decrypting it with the key", "If we make the font bigger", "It can never be read"]],
+ ["What is the main problem with symmetric encryption?", ["It is very slow", "key exchange", "It uses two keys", "It doesn't encrypt files"]],
+ ["Khalid wants to send a secret message to Fatima, and only Fatima should read it. Which key does he encrypt with?", ["Khalid's Private Key", "Fatima's Public Key", "Fatima's Private Key", "Khalid's Public Key"]],
+ ["Khalid wants to add a digital signature so Fatima can be sure the message is from him. Which key does he sign with?", ["Fatima's Public Key", "Khalid's Public Key", "Khalid's Private Key", "Fatima's Private Key"]],
+ ["What type is RSA?", ["Symmetric", "Asymmetric", "Hash function", "Firewall"]],
+ ["The receiver hashed the message and the result was different from the hash that came with it. What does this mean?", ["The message was not changed", "The message was modified", "The key was lost", "We must encrypt it again"]],
+ ["The sender encrypts the hash with which key to produce the digital signature?", ["The sender's public key", "The sender's private key", "The receiver's public key", "No key is needed"]],
+ ["Who signs the certificate?", ["The user themselves", "Certificate Authority (CA)", "The firewall", "Any website"]]
+], r: [
+ "What is the difference between Cryptanalysis and Cryptology?",
+ "The four goals and the tool for each one?",
+ "What is the difference between symmetric and asymmetric?",
+ "DES, 3DES and AES: their numbers?",
+ "Which key do I encrypt with for someone? And which key do I sign with?",
+ "What is RSA and where is it used?",
+ "The other name for hash functions? And examples?",
+ "The steps of a digital signature?",
+ "What is a certificate?"
+]},
+l6: { q: [
+ ["Encryption, in relation to OPSEC, is:", ["The whole process", "A small part of the process", "Not related", "A replacement for it"]],
+ ["What is the second step in the OPSEC process?", ["Assessment of risks", "Analysis of threats", "Application of countermeasures", "Analysis of vulnerabilities"]],
+ ["For a software company, what is the critical information according to the slide?", ["The list of employees", "The source code", "The logo color", "The company address"]],
+ ["In the source code example, who are the main threats?", ["New employees and customers", "Attackers and competitors", "The government", "There is no threat"]],
+ ["\"Anyone can access the code and change it without special permission.\" Is this a threat or a vulnerability?", ["Threat", "Vulnerability", "Risk", "Countermeasure"]],
+ ["We have a threat, but no vulnerability that matches it. What is the situation?", ["High risk", "We have no risk", "We must stop work", "A new vulnerability"]],
+ ["In the source code example, what did we work on to reduce the risk?", ["The threat", "The vulnerability", "We deleted the code", "We did nothing"]],
+ ["\"The employee noticed they were connected to an unsecured public Wi-Fi.\" Which step is this?", ["Analysis of threats", "Analysis of vulnerabilities", "Assessment of risks", "Application of countermeasures"]],
+ ["Haas' First law \"Know the Threat\" matches which step?", ["First: Identification", "Second: Analysis of threats", "Fourth: Assessment of risks", "Fifth: Countermeasures"]],
+ ["According to the slide, which of these is a sign that the house is empty?", ["Mail piling up in the mailbox", "The door is locked", "The internet is on", "The AC is off"]]
+], r: [
+ "List the five OPSEC steps in order.",
+ "Which step may be the most important?",
+ "What is the difference between a threat and a vulnerability?",
+ "What do we need to have a risk?",
+ "To reduce the risk, do we have to reduce both?",
+ "What is the countermeasure in the coffee shop scenario?",
+ "The three Haas' Laws?"
+]},
+l7: { q: [
+ ["An employee clicked a malicious link because they didn't know it was dangerous. This behavior is:", ["maliciously", "ignorance", "innocently only", "Not related to security"]],
+ ["According to the slide, what can cancel all layers of security?", ["A DDoS attack", "One click from a user", "A power outage", "A system update"]],
+ ["A hospital handles patient data. Which law?", ["PCI-DSS", "FERPA", "HIPAA", "SSL"]],
+ ["What did companies that do annual training only find?", ["Employees became experts", "People forget quickly and their behavior doesn't change", "Attacks stopped", "No difference"]],
+ ['Does <span class="en">Pass1</span> follow the rules?', ["Yes", "No: fewer than 8 characters and no symbol", "No: no number", "No: no capital letter"]],
+ ["In the slide's story, where did the attacker start to reach the company?", ["From the firewall", "From a breach of a forum database", "From a stolen laptop", "From the Wi-Fi"]],
+ ["An attacker called saying he is a coworker's brother, mentioned names and details, and asked for information. This is:", ["Tailgating", "Pretexting", "Phishing", "Malware"]],
+ ["An email to a specific employee, in her manager's name, after the attacker gathered information about the company. This is:", ["Regular Phishing", "Spear phishing", "Tailgating", "Pretexting by phone"]],
+ ["What is the other name for Tailgating?", ["Piggybacking", "Baiting", "Spoofing", "Pretexting"]],
+ ["According to the slide, which of these is a common source of malware?", ["Shortened links like bit.ly", "Official updates", "The firewall", "The backup"]]
+], r: [
+ "The three ways people may behave wrongly?",
+ "Why do we say the human is the weakest link?",
+ "What are PCI-DSS, HIPAA and FERPA for?",
+ "Password strength rules? And expiration?",
+ "What is the risk of password syncing?",
+ "What is the difference between Phishing and Spear phishing?",
+ "What is Pretexting?",
+ "What is the other name for Tailgating? And why does it happen?",
+ "Types of malware?"
+]},
+l8: { q: [
+ ["According to the slide, what do we reduce before installing technical security devices?", ["The number of employees", "single points of failure", "Passwords", "The backups"]],
+ ["What is the main benefit of segmentation if a breach happens?", ["It speeds up the internet", "The breach stays in the same subnet", "It removes the need for a firewall", "It encrypts the data"]],
+ ["A company switched to another ISP during a DDoS attack. This is an example of:", ["Choke point", "Redundancy", "Segmentation", "DMZ"]],
+ ["Where exactly is the firewall placed?", ["Inside every file", "On the border where the level of trust changes", "In the backup", "On the user's device only"]],
+ ["Which firewall inspects the payload (the packet content)?", ["Packet Filtering", "Stateful", "Deep packet inspection (DPI)", "Personal"]],
+ ["Which device belongs in the DMZ?", ["Web server", "The accountant's computer", "The payroll database", "The manager's laptop"]],
+ ["A new attack has no signature yet. Who detects it?", ["Signature-Based", "Anomaly-Based", "No one", "The backup"]],
+ ["A Wi-Fi named Cafe_WiFi_Free disguised as the cafe's network, but set up by an attacker. This is:", ["Public Hotspot", "Rogue Access Point", "WPA3", "VPN"]],
+ ["According to the slide, malware is what type of disaster?", ["Natural", "Man-made", "Not a disaster", "Physical control"]],
+ ["What is the safe place where people gather during an evacuation called?", ["DMZ", "rally point", "choke point", "subnet"]],
+ ["Which backup copies what changed since the last full or the last incremental?", ["Full", "Differential", "Incremental", "Copy"]],
+ ["Order the priority in physical security:", ["Equipment, then Data, then People", "People, then Data, then Equipment", "Data, then People, then Equipment", "All equally important"]]
+], r: [
+ "What does segmentation do?",
+ "What is the difference between a choke point and redundancy?",
+ "What is the difference between Packet filtering, Stateful, DPI and Proxy?",
+ "What is the DMZ?",
+ "HIDS and NIDS? Signature and Anomaly?",
+ "What is the difference between a Public Hotspot and a Rogue AP? And WPA3 and WPA2?",
+ "Three things a VPN does?",
+ "What is the difference between BCP and DRP?",
+ "The three types of physical controls?",
+ "Differential or Incremental: which one is from the last full only?"
+]},
+l9: { q: [
+ ["According to the slide, what happens if we don't protect the operating system?", ["No problem", "We don't have a foundation for strong security", "Applications become faster", "The firewall is enough"]],
+ ["What is the name for all the ways a system can be attacked?", ["attack surface", "choke point", "state table", "baseline"]],
+ ["Changing or disabling the guest account that comes with the system. Which method is this?", ["Perform updates", "Alter default accounts", "Remove unnecessary software", "Turn on logging"]],
+ ["What is anomaly detection in anti-malware called?", ["signatures", "heuristics", "hardening", "bounds checking"]],
+ ["Which of these is a programming vulnerability in the slide?", ["Race conditions", "Rally point", "DMZ", "Tailgating"]],
+ ["According to the slide, what prevents a buffer overflow?", ["bounds checking", "encryption", "backup", "VPN"]],
+ ["In the ATM example, what should the balance be?", ["70$", "80$", "50$", "100$"]],
+ ["A password built into the application that doesn't change is called:", ["hard-coded password", "default account", "hash", "token"]],
+ ["What is the risk if we implement encryption badly?", ["The program only gets slower", "A false sense of security", "No risk", "The hash changes"]]
+], r: [
+ "What is the attack surface? And what does hardening do?",
+ "The six ways of hardening?",
+ "Ports: 22, 53, 80 and 443?",
+ "The other name for anomaly in anti-malware?",
+ "Explain the buffer overflow with the slide's example.",
+ "What is a race condition? And the ATM example?",
+ "hellobob and H3lloBob!: how long do they take?",
+ "The two most famous algorithms and why?"
+]},
+l10: { q: [
+ ["The controller inside a car is of which type?", ["Mobile", "Embedded", "IoT", "Desktop"]],
+ ["An employee lost the work phone, and the company wants to wipe only its own data and keep the employee's personal photos. This is:", ["Jailbreaking", "Remote wipe of company data", "Denial-of-sleep", "Disable device"]],
+ ["According to the slide, why is a jailbreak dangerous?", ["It only drains the battery", "It opens a permanent hole down to the kernel", "It deletes the photos", "It stops the internet"]],
+ ["According to the slide, how long does the manufacturer usually update the phone?", ["Forever", "Two or three years", "One month", "Ten years"]],
+ ["Why is it hard to update embedded devices automatically?", ["Because they are often not on a network", "Because they are cheap", "Because they use WPA3", "Because they have no computer"]],
+ ["According to the slide, one way to know what an IoT device does:", ["Force it to pass through a choke point that we monitor", "Turn it off forever", "Jailbreak it", "Change its color"]],
+ ["An attack that keeps the sensor from sleeping until its battery runs out. This is:", ["DoS", "Denial-of-sleep (DoSL)", "Jailbreaking", "Physical intrusion"]],
+ ["What is the clearest difference between Embedded and IoT?", ["IoT is connected to the internet, and Embedded usually is not", "Embedded is bigger in size", "IoT has no computer", "No difference"]]
+], r: [
+ "Define IoT and Embedded.",
+ "What can MDM do?",
+ "What is jailbreaking and why is it dangerous?",
+ "What is the problem with phone updates?",
+ "Examples of embedded systems?",
+ "Three ways to know what an IoT device does?",
+ "The three IoT attacks?"
+]},
+labs: { q: [
+ ["Rail Fence is of which type?", ["Substitution", "Transposition", "Asymmetric", "Hash"]],
+ ['Encrypt <span class="en">CRYPTO</span> with Caesar and K=7:', ['<span class="en">JYFWAV</span>', '<span class="en">FUBSWR</span>', '<span class="en">JYFXAV</span>', '<span class="en">VHFUHW</span>']],
+ ["What is the difference between Caesar and Vigenère?", ["Caesar is a fixed shift, Vigenère's shift changes according to the keyword", "Vigenère is transposition", "Caesar uses two keys", "No difference"]],
+ ['<span class="en">MUSCAT</span> with Rail Fence depth 3 gives:', ['<span class="en">MAUCTS</span>', '<span class="en">MSAUCT</span>', '<span class="en">TACSUM</span>', '<span class="en">MUCATS</span>']],
+ ["In the Route cipher, if the grid isn't full, what do we do with the empty spaces?", ["Leave them empty", "Fill them with a letter like X", "Delete a row", "Repeat the first letter"]],
+ ["An email says \"If you don't reset within two hours, your account will be suspended.\" Which emotion does it exploit?", ["Greed", "Fear and Urgency", "Authority only", "It exploits nothing"]],
+ ["Email 3 (the manager from gmail wants gift cards). What is the verdict?", ["Legitimate because it's the manager", "Phishing: Authority and Urgency", "Legitimate because there is no link", "We can't tell"]],
+ ["How many profiles are in Windows Firewall, and what are they?", ["Two: Home and Work", "Three: Domain, Private and Public", "One: Public", "Four"]],
+ ["We blocked ICMP and allowed IP. From PC2 we pinged the server. What happens?", ["It succeeds", "No reply", "The server shuts down", "The page opens"]],
+ ["What is the Account lockout threshold in the lab?", ["3 invalid attempts", "12 attempts", "0", "90 days"]],
+ ["I want a full copy of the computer (Windows, programs and settings). Which one?", ["File History", "System Image", "Account lockout", "Firewall"]]
+], r: [
+ "Substitution or Transposition: Caesar, Vigenère, Rail Fence, Route?",
+ "Caesar's formula for encryption and decryption?",
+ "SECRET with Caesar and K=3?",
+ "SECRET with Vigenère and key WORD?",
+ "MUSCAT with Rail Fence depth 3?",
+ "HIDETHEGOLD with Route (3 columns, clockwise spiral)?",
+ "The four questions in Lab 9?",
+ "The four emotions that phishing exploits?",
+ "What is the difference between Accept, Reject and Drop?",
+ "In Lab 11 part 1: the minimum length and the threshold?",
+ "What is the difference between File History and System Image?"
+]}
+};
