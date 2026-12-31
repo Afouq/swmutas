@@ -1051,6 +1051,41 @@ const REPO_FREE = [
 ].map((x, i) => ({ id: 'infosec-' + x.f, title: x.t, course: 'Introduction to Information Security', src: 'v/infosec/' + x.f + '.mp4', repo: true, order: i })).concat([
   { id: 'os-chapters-4-9', title: 'شرح Chapter 4 لين Chapter 9', course: 'Principles of Operating Systems', src: 'v/os/os-chapters-4-9.mp4', repo: true, order: 100 }
 ]);
+// أسئلة أمن المعلومات تحت كل فيديو (v/infosec/quiz.js، نفس أسئلة موقع المذاكرة)
+let qzData = null, qzLoading = false, qzOpen = null, qzAns = {};
+try { qzAns = JSON.parse(localStorage.getItem('swm-secq-v1') || '{}') || {}; } catch (e) { qzAns = {}; }
+const LAB_Q = { '09-lab-6': ['Lab 6', [0, 1, 2, 3, 4, 5]], '10-lab-9': ['Lab 9', [6, 7]], '11-lab-10': ['Lab 10', [8]], '12-lab-11-security-policies': ['Lab 11 · Part 1', [9]], '13-lab-11-backup': ['Lab 11 · Part 2', [10]] };
+function qzLoad() {
+  if (qzData || qzLoading) return; qzLoading = true;
+  const s = document.createElement('script'); s.src = 'v/infosec/quiz.js?v=20261231a';
+  s.onload = () => { const L = window.SECQ || [];
+    // نفس خلط الخيارات اللي في موقع المذاكرة، عشان الجواب الصح ما يكون دايم في نفس المكان
+    for (const x of L) x.ch.forEach((c, i) => { let h = 0; for (const ch of x.id + i + c.h) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const idx = c.o.map((_, k) => k); for (let k = idx.length - 1; k > 0; k--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (k + 1); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+      c.o = idx.map(k => c.o[k]); c.a = idx.indexOf(c.a); });
+    qzData = L; if (view === 'free') render(); };
+  s.onerror = () => { qzLoading = false; };
+  document.head.appendChild(s);
+}
+function qzFor(v) {
+  if (!qzData || !v.id.startsWith('infosec-')) return null;
+  const f = v.id.slice(8), m = f.match(/lecture-(\d+)$/);
+  if (m) { const L = qzData.find(x => !x.lab && x.no === +m[1]); return L ? { ch: L.ch, rc: L.rc } : null; }
+  const lb = LAB_Q[f], L = qzData.find(x => x.lab); if (!lb || !L) return null;
+  return { ch: L.ch.filter(c => String(c.s || '').startsWith(lb[0])), rc: lb[1].map(i => L.rc[i]).filter(Boolean) };
+}
+function qzHTML(v) {
+  const z = qzFor(v); if (!z) return '<p class="meta">جاري تحميل الأسئلة…</p>';
+  let h = '<div class="qz">' + (z.ch.length ? '<h4>📝 أسئلة (' + z.ch.length + ')</h4>' : '');
+  h += z.ch.map((c, i) => { const k = v.id + '|' + i, a = qzAns[k], done = typeof a === 'number';
+    return '<div class="qzq"><div class="meta">' + esc(c.h) + (c.s ? ' · ' + esc(c.s) : '') + '</div><p>' + c.q + '</p><div class="qzo">' +
+      c.o.map((o, j) => '<button class="qzb' + (done && j === c.a ? ' ok' : done && j === a ? ' bad' : '') + '" data-qa="' + esc(k + '|' + j) + '"' + (done ? ' disabled' : '') + '>' + o + '</button>').join('') + '</div>' +
+      (done ? '<p class="qzw ' + (a === c.a ? 'ok' : 'bad') + '">' + (a === c.a ? '✓ صح. ' : '✗ غلط. ') + c.w + '</p>' : '') + '</div>'; }).join('');
+  if (z.rc.length) h += '<h4>🧠 بطاقات التسميع (' + z.rc.length + ')</h4><p class="meta">جاوبوا في بالكم، وبعدين اضغطوا على السؤال عشان تشوفون الجواب.</p>' + z.rc.map(r => '<details class="qzr"><summary>' + r[0] + '</summary><div>' + r[1] + '</div></details>').join('');
+  const n = z.ch.filter((c, i) => typeof qzAns[v.id + '|' + i] === 'number').length, ok = z.ch.filter((c, i) => qzAns[v.id + '|' + i] === c.a).length;
+  if (n) h += '<p class="meta">جاوبتوا ' + n + ' من ' + z.ch.length + '، والصح ' + ok + '. <button class="lnk" data-qreset="' + esc(v.id) + '">أعيد الأسئلة</button></p>';
+  return h + '</div>';
+}
 function freeView() {
   let h = '<h2>فيديوات الشرح 🎬</h2><p class="meta">فيديوهات شرح مجانية للكل، بدون اشتراك.</p>' + (fMsg ? '<div class="note">' + esc(fMsg) + '</div>' : '');
   if (!configured) return h + empty('الفيديوهات تحتاج ربط الموقع بـ Firebase.');
@@ -1063,7 +1098,7 @@ function freeView() {
   h += Object.entries(groups).map(([c, l]) => (c ? '<h3>' + esc(c) + '</h3>' : Object.keys(groups).length > 1 ? '<h3>فيديوهات ثانية</h3>' : '') + '<div class="vlist">' + l.map(v => {
     const id = VID_RE.test(v.driveId || '') ? v.driveId : '', i = fVids.indexOf(v);
     if (admin && fEdit === v.id && !v.repo) return '<div class="vitem vediting"><label>العنوان<input data-ft="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-fc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" maxlength="80"></label><label>الرابط<input data-fl="' + esc(v.id) + '" dir="ltr" value="' + esc('https://drive.google.com/file/d/' + v.id + '/view') + '"></label><div class="ract"><button class="add" data-fsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-fedit="">إلغاء</button> <button class="ghost" data-fup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-fdown="' + esc(v.id) + '"' + (i < fVids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-fdel="' + esc(v.id) + '">حذف</button></div></div>';
-    return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin && !v.repo ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button></span></div>' +
+    return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin && !v.repo ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button>' + (v.id.startsWith('infosec-') ? ' <button class="ghost" data-qopen="' + esc(v.id) + '">' + (qzOpen === v.id ? 'سكّر الأسئلة' : '📝 الأسئلة') + '</button>' : '') + '</span></div>' + (qzOpen === v.id ? qzHTML(v) : '') +
       (fOpen === v.id && v.repo ? '<div class="vframe"><video src="' + esc(v.src) + '" controls autoplay playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false"></video></div>' : '') +
       (fOpen === v.id && id ? '<div class="vframe"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe><div class="vnopop" aria-hidden="true"></div></div>' : '') + '</div>';
   }).join('') + '</div>').join('');
@@ -1386,6 +1421,9 @@ $('#main').addEventListener('click', async e => {
   if (d.vcdel) { vcomDel(d.vcdel); return; }
   if ('ixopen' in d) { ixOpen = !ixOpen; render(); return; }
   if (d.vplay) { vidOpen = vidOpen === d.vplay ? null : d.vplay; render(); return; }
+  if (d.qopen) { qzOpen = qzOpen === d.qopen ? null : d.qopen; qzLoad(); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.qa) { const p = d.qa.split('|'), k = p[0] + '|' + p[1]; if (typeof qzAns[k] !== 'number') { qzAns[k] = +p[2]; try { localStorage.setItem('swm-secq-v1', JSON.stringify(qzAns)); } catch (e) { } } const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.qreset) { for (const k of Object.keys(qzAns)) if (k.startsWith(d.qreset + '|')) delete qzAns[k]; try { localStorage.setItem('swm-secq-v1', JSON.stringify(qzAns)); } catch (e) { } const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.share) { shareVid(d.share, d.stitle || ''); return; }
   if (d.fplay) { fOpen = fOpen === d.fplay ? null : d.fplay; render(); return; }
   if ('fadd' in d) { freeAdd(); return; }
