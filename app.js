@@ -274,7 +274,7 @@ function render() {
   else if (view === 'rate') m.innerHTML = rateView();
   else if (view === 'calendar') m.innerHTML = calView();
   else if (view === 'videos') { m.innerHTML = vidsView(); for (const [k, v] of kept) { const [a, b] = k.split('='), e = m.querySelector('[data-' + a + '="' + b + '"]'); if (e && e.value !== v && v) e.value = v; } }
-  else if (view === 'free') { freeStart(); m.innerHTML = freeView(); for (const [k, v] of kept) { const [a, b] = k.split('='), e = m.querySelector('[data-' + a + '="' + b + '"]'); if (e && e.value !== v && v) e.value = v; } }
+  else if (view === 'free') { freeStart(); m.innerHTML = freeView(); vqAttach(); for (const [k, v] of kept) { const [a, b] = k.split('='), e = m.querySelector('[data-' + a + '="' + b + '"]'); if (e && e.value !== v && v) e.value = v; } }
   else if (view === 'admin') { m.innerHTML = adminView(); if (admin && !users && !usersBusy && !usersErr) loadUsers(); if (admin && !visits && !visitsBusy && !visitsErr) loadVisits(); }
   else if (view === 'news') m.innerHTML = '<h2>الإعلانات</h2>' + list('announcement', 'ما في إعلانات للحين.');
   else if (view === 'summaries' && chip[0] !== '@') m.innerHTML = '<h2>الملخصات والملفات</h2>' + NEED_NOTE + '<p class="meta">اختاروا تخصصكم، وتطلع لكم ملخصاته وملفاته مع المتطلبات الجامعية والمساندة.</p><div class="deptpick">' + deptOrder().map(([k, n]) => '<button class="add" data-dept="' + k + '">' + esc(k === 'it' || k === 'fnd' ? 'قسم ' + n : n) + '</button>').join('') + '</div>';
@@ -1072,6 +1072,58 @@ function qzLoad() {
   s.onerror = () => { qzLoading = false; };
   document.head.appendChild(s);
 }
+// أسئلة داخل الفيديو: وقت نهاية قسم كل سؤال (بالثواني، لحظة مسح اللوح بعد آخر لوح للقسم)
+const VQ_T = {
+  'lecture-3': [126, 169, 242, 284, 363, 425, 503, 542, 651, 788, 836],
+  'lecture-4': [66, 100, 198, 264, 328, 360, 413, 495, 581],
+  'lecture-5': [57, 141, 189, 226, 335, 400, 440, 463, 516, 539, 576],
+  'lecture-6': [66, 103, 137, 184, 228, 276, 315, 359, 399, 437],
+  'lecture-7': [59, 120, 163, 205, 266, 327, 422, 524, 595, 634],
+  'lecture-8': [88, 126, 203, 235, 369, 411, 470, 579, 697, 754, 858, 887],
+  'lecture-9': [57, 79, 228, 296, 324, 365, 432, 474, 518],
+  'lecture-10': [68, 139, 172, 236, 324, 422, 472, 509],
+  'lab-6': [43, 179, 281, 370, 514], 'lab-9': [149, 274], 'lab-10': [93, 197],
+  'lab-11-security-policies': [129], 'lab-11-backup': [140]
+};
+const vqKey = id => id.replace(/^infosec-\d+-/, '');
+let vqOff = new Set();
+function vqShow(box, v, ci, vid, done) {
+  const z = qzFor(v), c = z && z.ch[ci]; if (!c) { vid.play(); return; }
+  const k = v.id + '|' + ci;
+  const draw = a => {
+    const ans = typeof a === 'number';
+    box.innerHTML = '<div class="vqin"><div class="meta">سؤال ' + (ci + 1) + ' من ' + z.ch.length + ' · ' + esc(c.h) + '</div><p dir="ltr" class="qzen">' + c.q + '</p><div class="qzo">' +
+      c.o.map((o, j) => '<button dir="ltr" class="qzb' + (ans && j === c.a ? ' ok' : ans && j === a ? ' bad' : '') + '" data-vqa="' + j + '"' + (ans ? ' disabled' : '') + '>' + o + '</button>').join('') + '</div>' +
+      (ans ? '<p class="qzw ' + (a === c.a ? 'ok' : 'bad') + '">' + (a === c.a ? '✓ صح. ' : '✗ غلط. ') + c.w + '</p>' : '') +
+      '<div class="vqact"><button class="add" data-vqgo>' + (ans ? '▶ كمّل الفيديو' : 'تخطي السؤال') + '</button> <button class="lnk" data-vqoff>وقّف الأسئلة في هذا الفيديو</button></div></div>';
+    box.hidden = false;
+  };
+  draw(null);
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+    if ('vqa' in b.dataset) { const a = +b.dataset.vqa; if (typeof qzAns[k] !== 'number') { qzAns[k] = a; try { localStorage.setItem('swm-secq-v1', JSON.stringify(qzAns)); } catch (x) { } } draw(a); return; }
+    if ('vqoff' in b.dataset) vqOff.add(v.id);
+    if ('vqgo' in b.dataset || 'vqoff' in b.dataset) { box.hidden = true; box.innerHTML = ''; vid.play(); }
+  };
+}
+function vqAttach() {
+  for (const vid of document.querySelectorAll('video[data-vq]')) {
+    if (vid.dataset.vqOn) continue; vid.dataset.vqOn = '1';
+    const v = REPO_FREE.find(x => x.id === vid.dataset.vq), T = VQ_T[vqKey(vid.dataset.vq)], box = vid.parentNode.querySelector('.vq');
+    if (!v || !T || !box) continue;
+    qzLoad();
+    const done = new Set(); let last = 0;
+    vid.addEventListener('timeupdate', () => {
+      const t = vid.currentTime, prev = last; last = t;
+      if (vid.paused || vqOff.has(v.id) || !qzData || t - prev > 2 || t < prev) return;
+      const ci = T.findIndex((x, i) => !done.has(i) && prev < x - 0.6 && t >= x - 0.6);
+      if (ci < 0) return;
+      done.add(ci); vid.pause();
+      try { if (document.fullscreenElement) document.exitFullscreen(); else if (vid.webkitDisplayingFullscreen) vid.webkitExitFullscreen(); } catch (e) { }
+      vqShow(box, v, ci, vid, done);
+    });
+  }
+}
 function qzFor(v) {
   if (!qzData || !v.id.startsWith('infosec-')) return null;
   const f = v.id.slice(8), m = f.match(/lecture-(\d+)$/);
@@ -1105,7 +1157,7 @@ function freeView() {
     if (admin && fEdit === v.id && !v.repo) return '<div class="vitem vediting"><label>العنوان<input data-ft="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-fc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" maxlength="80"></label><label>الرابط<input data-fl="' + esc(v.id) + '" dir="ltr" value="' + esc('https://drive.google.com/file/d/' + v.id + '/view') + '"></label><div class="ract"><button class="add" data-fsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-fedit="">إلغاء</button> <button class="ghost" data-fup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-fdown="' + esc(v.id) + '"' + (i < fVids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-fdel="' + esc(v.id) + '">حذف</button></div></div>';
     return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin && !v.repo ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button>' + (v.id.startsWith('infosec-') ? ' <button class="ghost" data-qopen="' + esc(v.id) + '">' + (qzOpen === v.id ? 'سكّر الأسئلة' : '📝 الأسئلة') + '</button> <button class="ghost" data-ixsec="' + esc(v.id) + '">' + (ixSec === v.id ? 'سكّر الموقع التفاعلي' : '🧩 الموقع التفاعلي') + '</button>' : '') + '</span></div>' + (qzOpen === v.id ? qzHTML(v) : '') +
       (ixSec === v.id ? '<div class="vframe vdoc"><iframe src="study/infosec.html#' + ixHash(v.id) + '" title="الموقع التفاعلي: ' + esc(v.title) + '"></iframe></div>' : '') +
-      (fOpen === v.id && v.repo ? '<div class="vframe"><video src="' + esc(v.src) + '" controls autoplay playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false"></video></div>' : '') +
+      (fOpen === v.id && v.repo ? '<div class="vframe"><video' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') ? ' data-vq="' + esc(v.id) + '"' : '') + ' src="' + esc(v.src) + '" controls autoplay playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false"></video>' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') ? '<div class="vq" hidden></div>' : '') + '</div>' : '') +
       (fOpen === v.id && id ? '<div class="vframe"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe><div class="vnopop" aria-hidden="true"></div></div>' : '') + '</div>';
   }).join('') + '</div>').join('');
   if (admin) h += '<section class="vadm"><h3>إضافة فيديوهات (للمشرفين بس)</h3><p class="meta">الصقي روابط Google Drive، وكل سطر بدون رابط يصير عنوان للروابط اللي بعده. لازم كل فيديو في Drive يكون مشارك «Anyone with the link»، عشان يشتغل للكل.</p>' +

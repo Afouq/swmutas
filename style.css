@@ -319,3 +319,6 @@ nav a[hidden]{display:none}
 .qzr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.qzr summary{cursor:pointer;font-weight:600}.qzr div{margin-top:6px}
 .qz .en{direction:ltr;unicode-bidi:isolate}
 .qzen,.qzb[dir=ltr],.qzr summary[dir=ltr]{text-align:left}
+.vq{position:absolute;inset:0;z-index:3;background:rgba(255,255,255,.97);overflow:auto;padding:10px 12px;color:#111}
+.vq .vqin{max-width:720px;margin:0 auto;display:grid;gap:6px}.vq .qzb{min-height:34px;padding:6px 10px;font-size:14px}
+.vq .vqact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
