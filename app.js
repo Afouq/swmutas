@@ -1086,7 +1086,7 @@ const VQ_T = {
   'lab-11-security-policies': [129], 'lab-11-backup': [140]
 };
 const vqKey = id => id.replace(/^infosec-\d+-/, '');
-let vqOff = new Set();
+let vqOff = new Set(), vqAsked = new Set();
 function vqShow(box, v, ci, vid, done) {
   const z = qzFor(v), c = z && z.ch[ci]; if (!c) { vid.play(); return; }
   const k = v.id + '|' + ci;
@@ -1112,6 +1112,15 @@ function vqAttach() {
     const v = REPO_FREE.find(x => x.id === vid.dataset.vq), T = VQ_T[vqKey(vid.dataset.vq)], box = vid.parentNode.querySelector('.vq');
     if (!v || !T || !box) continue;
     qzLoad();
+    // قبل ما يبدأ الفيديو: الطالب يختار يبي الأسئلة تطلع ولا لا
+    if (!vqAsked.has(v.id)) {
+      vid.pause();
+      box.innerHTML = '<div class="vqin vqask"><p><b>تبون الأسئلة تطلع داخل الفيديو؟</b></p><p class="meta">الفيديو يوقف في آخر كل قسم ويطلع لكم سؤال منه.</p><div class="vqact"><button class="add" data-vqy>▶ مع الأسئلة</button> <button class="ghost" data-vqn>▶ بدون أسئلة</button></div></div>';
+      box.hidden = false;
+      box.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        vqAsked.add(v.id); if ('vqn' in b.dataset) vqOff.add(v.id); else vqOff.delete(v.id);
+        box.hidden = true; box.innerHTML = ''; vid.play(); };
+    }
     const done = new Set(); let last = 0;
     vid.addEventListener('timeupdate', () => {
       const t = vid.currentTime, prev = last; last = t;
@@ -1157,7 +1166,7 @@ function freeView() {
     if (admin && fEdit === v.id && !v.repo) return '<div class="vitem vediting"><label>العنوان<input data-ft="' + esc(v.id) + '" value="' + esc(v.title) + '" maxlength="150"></label><label>المادة<input data-fc="' + esc(v.id) + '" value="' + esc(v.course || '') + '" maxlength="80"></label><label>الرابط<input data-fl="' + esc(v.id) + '" dir="ltr" value="' + esc('https://drive.google.com/file/d/' + v.id + '/view') + '"></label><div class="ract"><button class="add" data-fsave="' + esc(v.id) + '">حفظ</button> <button class="ghost" data-fedit="">إلغاء</button> <button class="ghost" data-fup="' + esc(v.id) + '"' + (i ? '' : ' disabled') + ' aria-label="فوق">↑</button> <button class="ghost" data-fdown="' + esc(v.id) + '"' + (i < fVids.length - 1 ? '' : ' disabled') + ' aria-label="تحت">↓</button> <button class="lnk" data-fdel="' + esc(v.id) + '">حذف</button></div></div>';
     return '<div class="vitem"><div class="vhead"><b>' + esc(v.title) + '</b><span>' + (admin && !v.repo ? '<button class="ghost" data-fedit="' + esc(v.id) + '">✏️ تعديل</button> ' : '') + '<button class="add" data-fplay="' + esc(v.id) + '">' + (fOpen === v.id ? 'سكّر' : '▶ شغّل') + '</button>' + ' <button class="ghost" data-share="free/' + esc(v.id) + '" data-stitle="' + esc(v.title) + '">🔗 مشاركة</button>' + (v.id.startsWith('infosec-') ? ' <button class="ghost" data-qopen="' + esc(v.id) + '">' + (qzOpen === v.id ? 'سكّر الأسئلة' : '📝 الأسئلة') + '</button> <button class="ghost" data-ixsec="' + esc(v.id) + '">' + (ixSec === v.id ? 'سكّر الموقع التفاعلي' : '🧩 الموقع التفاعلي') + '</button>' : '') + '</span></div>' + (qzOpen === v.id ? qzHTML(v) : '') +
       (ixSec === v.id ? '<div class="vframe vdoc"><iframe src="study/infosec.html#' + ixHash(v.id) + '" title="الموقع التفاعلي: ' + esc(v.title) + '"></iframe></div>' : '') +
-      (fOpen === v.id && v.repo ? '<div class="vframe"><video' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') ? ' data-vq="' + esc(v.id) + '"' : '') + ' src="' + esc(v.src) + '" controls autoplay playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false"></video>' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') ? '<div class="vq" hidden></div>' : '') + '</div>' : '') +
+      (fOpen === v.id && v.repo ? '<div class="vframe"><video' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') ? ' data-vq="' + esc(v.id) + '"' : '') + ' src="' + esc(v.src) + '" controls' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') && !vqAsked.has(v.id) ? '' : ' autoplay') + ' playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false"></video>' + (VQ_T[vqKey(v.id)] && v.id.startsWith('infosec-') ? '<div class="vq" hidden></div>' : '') + '</div>' : '') +
       (fOpen === v.id && id ? '<div class="vframe"><iframe src="' + embedUrl(id) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe><div class="vnopop" aria-hidden="true"></div></div>' : '') + '</div>';
   }).join('') + '</div>').join('');
   if (admin) h += '<section class="vadm"><h3>إضافة فيديوهات (للمشرفين بس)</h3><p class="meta">الصقي روابط Google Drive، وكل سطر بدون رابط يصير عنوان للروابط اللي بعده. لازم كل فيديو في Drive يكون مشارك «Anyone with the link»، عشان يشتغل للكل.</p>' +
